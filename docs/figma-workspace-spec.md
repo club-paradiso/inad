@@ -618,3 +618,11 @@ Existing variables are not renamed. The CA, GB and NZ chrome values override the
 
 - **미완료**: `08 — Mobile`·`11 — Prototype`의 시작 프레임과 컴포넌트 세트에는 반영하지 않았다(기존 섹션은 읽기 전용).
 
+
+## 18. 근거 대조와 회고 (2026-12-13)
+
+참조한 기존 프레임은 [데스크톱](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=25-4), [태블릿](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=27-4), [휴대폰](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=28-4)이다. 외부 전송 자동 승인 검토에서 실행 화면 업로드가 거절돼 Figma 원본은 갱신하지 않았다. 이 변경의 비교 기준은 [브라우저 캡처](audit/evidence-desk-2026-12/README.md)다.
+
+- 1440×1000에서 좌측의 어두운 대기 공간과 밝은 기록 영역을 구분하고 여권·숙박 문서에 각각 발급 성격을 드러내는 지면을 사용한다. 서류 사진과 대기 인물의 원본은 유지한다.
+- 1024px 이상에서 문서 곁에 결과가 열리면 인터뷰 상단은 상태와 다시 읽기 위주로 줄인다. 문서를 바꾸면 전체 결과를 다시 표시한다. 390×844에서는 기존 단일 DOM 과업 전환을 사용한다.
+- 진술과 인용문은 본문 크기를 따르며 대조·닫기에는 기존 size-touch 값 44px을 쓴다. 대조 결과의 상태 텍스트, 출처와 근거가 색상 없이도 읽혀야 한다. 토큰 파일과 서류 사진용 원본은 변경하지 않았다.

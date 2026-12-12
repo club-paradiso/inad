@@ -59,10 +59,19 @@ export function renderTop() {
   renderWorkloadOnly(); renderChallengeHud(); renderCampaignHud();
 }
 export function renderAudioButton() { const b = byId('audioBtn'); if (!b) return; b.innerHTML = `<span class="sound-led" aria-hidden="true"></span>${state.audio ? '음향 켬' : '음향 끔'}`; b.classList.toggle('sound-muted', !state.audio); b.setAttribute('aria-pressed', String(state.audio)); b.title = state.audio ? '효과음·안내방송 차임·입국심사장 현장음 사용 중' : '음향이 꺼져 있습니다'; }
+let queueOwner, queueIndex;
 export function renderQueue() {
-  const strip = byId('queueStrip'); if (!strip) return; const items = session.queue.slice(state.caseIndex, state.caseIndex + 10);
+  const strip = byId('queueStrip'); if (!strip || !state.started) return;
+  if (queueOwner === session.queue && queueIndex === state.caseIndex && strip.childElementCount) return;
+  queueOwner = session.queue; queueIndex = state.caseIndex;
+  const items = session.queue.slice(state.caseIndex, state.caseIndex + 10);
   strip.innerHTML = items.map((q, i) => { const t = getTraveler(q.travelerId); return `<div class="qperson ${i === 0 ? 'current' : ''}" title="${i === 0 ? '현재 호출 승객' : '대기 승객'}"><img src="${t.portrait}" alt="" loading="lazy" decoding="async"><small>${screeningNo(state.caseIndex + i)}</small></div>`; }).join('');
 }
 export function preloadQueueImages() { session.queue.slice(state.caseIndex, state.caseIndex + 10).forEach((q) => { const t = getTraveler(q.travelerId); if (!imageCache.has(t.id)) { const im = new Image(); im.src = t.portrait; imageCache.set(t.id, im); } }); }
-export function startClock() { const tick = () => { const d = new Date(); const c = byId('clock'); if (c) c.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':'); renderWorkloadOnly(); }; tick(); setInterval(tick, 1000); }
+export function startClock() { const tick = () => { const d = new Date(); const c = byId('clock'); if (c) c.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':'); renderWorkloadOnly(); }; let timer;
+  const sync = () => {
+    clearInterval(timer);
+    if (!document.hidden) { tick(); timer = setInterval(tick, 1000); }
+  };
+  document.addEventListener('visibilitychange', sync); sync(); }
 export function showCallout(onSkip) { const e = byId('callout'); if (!e) return; setText('callNo', screeningNo()); setText('callText', '12번 심사대로 오십시오.'); e.classList.add('on'); setTimeout(() => { if (e.classList.contains('on')) e.classList.remove('on'); }, 1050); byId('skipCall').onclick = () => { e.classList.remove('on'); onSkip && onSkip(); }; }

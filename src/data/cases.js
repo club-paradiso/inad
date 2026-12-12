@@ -211,6 +211,13 @@ export const CASES = [
     "컨퍼런스 개최정보 및 등록자료 상호 일치."
    ]
   },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose", "DOC_E-ARRIVAL", "LOOKUP_public"],
+   "여행계획": ["QUESTION_return", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_funds"],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa"]
+  },
   "evidence": {
    "신원": [
     "ok",
@@ -515,6 +522,13 @@ export const CASES = [
     "특이사항 없음."
    ]
   },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose", "DOC_E-ARRIVAL"],
+   "여행계획": ["QUESTION_return", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_budget", "DOC_HOTEL"],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa"]
+  },
   "evidence": {
    "신원": [
     "ok",
@@ -683,7 +697,8 @@ export const CASES = [
    {
     "id": "keta",
     "cat": "추가소명",
-    "q": "K-ETA를 제출하지 않은 이유를 알고 있습니까?",
+    "q": "이번 입국에 K-ETA가 필요하다고 생각하셨습니까?",
+    "intentAlias": "K-ETA를 제출하지 않은 이유를 알고 있습니까?",
     "a": "등록외국인이라 이번 귀국에는 K-ETA가 필요하지 않는 것으로 알고 있습니다.",
     "reveal": "depth",
     "requires": [
@@ -776,6 +791,13 @@ export const CASES = [
     "정상",
     "조회 필요 정보 없음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_residence", "DOC_RESIDENCE CARD"],
+   "여행계획": ["QUESTION_trip", "LOOKUP_history"],
+   "체재능력": ["QUESTION_residence", "LOOKUP_visa"],
+   "국내관계": ["QUESTION_address", "DOC_RESIDENCE CARD", "LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "DOC_RESIDENCE CARD", "QUESTION_residence"]
   },
   "evidence": {
    "신원": [
@@ -1056,6 +1078,13 @@ export const CASES = [
     "해당 업체 법인 공개정보 확인."
    ]
   },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_business", "DOC_BUSINESS"],
+   "여행계획": ["QUESTION_return", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_pay"],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "DOC_ABTC"]
+  },
   "evidence": {
    "신원": [
     "ok",
@@ -1189,7 +1218,8 @@ export const CASES = [
    {
     "id": "return",
     "cat": "여행·체류",
-    "q": "귀국 항공권이 없는 이유는 무엇입니까?",
+    "q": "귀국편은 어떻게 준비하셨습니까?",
+    "intentAlias": "귀국 항공권이 없는 이유는 무엇입니까?",
     "a": "나중에 필요할 때 사려고 합니다.",
     "reveal": "travel"
    },
@@ -1203,7 +1233,7 @@ export const CASES = [
    {
     "id": "contact",
     "cat": "국내관계",
-    "q": "국내 연락처 010-0000-0202는 누구입니까?",
+    "q": "국내 연락처로 누구의 번호를 적으셨습니까?",
     "a": "친구의 친구입니다. 정확한 이름은 모릅니다.",
     "reveal": "contact"
    },
@@ -1227,7 +1257,8 @@ export const CASES = [
    {
     "id": "addressOwner",
     "cat": "국내관계",
-    "q": "신고한 구로구 주택의 거주자는 누구입니까?",
+    "q": "신고하신 숙소에는 누가 살고 있습니까?",
+    "intentAlias": "신고한 구로구 주택의 거주자는 누구입니까?",
     "a": "아까 말한 친구의 친구가 산다고 들었습니다. 이름은 잘 모릅니다.",
     "reveal": "depth",
     "requires": [
@@ -1249,7 +1280,8 @@ export const CASES = [
    {
     "id": "returnMoney",
     "cat": "재정",
-    "q": "귀국 항공권을 나중에 살 비용은 어떻게 마련합니까?",
+    "q": "귀국 항공권 비용은 어떻게 마련하실 계획입니까?",
+    "intentAlias": "귀국 항공권을 나중에 살 비용은 어떻게 마련합니까?",
     "a": "한국에 있는 동안 돈이 생기면 살 생각도 했습니다.",
     "reveal": "depth",
     "requires": [
@@ -1371,6 +1403,13 @@ export const CASES = [
     "주의",
     "신고 체류지는 숙박업소가 아닌 개인주택. 숙소제공 관계 소명되지 않음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose"],
+   "여행계획": ["QUESTION_return", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_funds"],
+   "국내관계": ["QUESTION_contact", "QUESTION_addressOwner", "LOOKUP_contact", "LOOKUP_public"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
   },
   "evidence": {
    "신원": [
@@ -1527,7 +1566,8 @@ export const CASES = [
    {
     "id": "hotel",
     "cat": "여행·체류",
-    "q": "호텔 예약자가 본인이 아닌 이유는 무엇입니까?",
+    "q": "호텔은 누가 어떤 방식으로 예약했습니까?",
+    "intentAlias": "호텔 예약자가 본인이 아닌 이유는 무엇입니까?",
     "a": "같이 여행하는 친구가 두 사람 숙소를 한 번에 예약했습니다.",
     "reveal": "stay"
    },
@@ -1688,6 +1728,13 @@ export const CASES = [
     "정상",
     "호텔 영업정보 정상."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_hotel", "QUESTION_bookingName", "DOC_HOTEL", "LOOKUP_contact"],
+   "여행계획": ["QUESTION_return", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_funds"],
+   "국내관계": ["QUESTION_hotel", "QUESTION_bookingName", "DOC_HOTEL", "LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
   },
   "evidence": {
    "신원": [
@@ -1863,7 +1910,8 @@ export const CASES = [
    {
     "id": "alex",
     "cat": "국내관계",
-    "q": "Alex의 성명·국적·관계·연락 경위를 설명해 주십시오.",
+    "q": "친구의 이름과 국적, 처음 연락한 경위를 설명해 주십시오.",
+    "intentAlias": "Alex의 성명·국적·관계·연락 경위를 설명해 주십시오.",
     "a": "SNS에서 알게 됐고 본명은 잘 모릅니다.",
     "reveal": "depth",
     "requires": [
@@ -1874,7 +1922,8 @@ export const CASES = [
    {
     "id": "massage",
     "cat": "직업",
-    "q": "마사지샵에서 “도와준다”는 것이 어떤 활동입니까?",
+    "q": "한국에서 구체적으로 어떤 활동을 하실 예정입니까?",
+    "intentAlias": "마사지샵에서 “도와준다”는 것이 어떤 활동입니까?",
     "a": "손님 응대나 마사지 일을 조금 할 수도 있습니다. 돈은 상황을 봐서 받을 수 있습니다.",
     "reveal": "depth",
     "requires": [
@@ -1885,7 +1934,8 @@ export const CASES = [
    {
     "id": "returnPlan",
     "cat": "여행·체류",
-    "q": "왕복표가 있는데 예정대로 귀국할 계획입니까?",
+    "q": "귀국 일정에 변경 가능성이 있습니까?",
+    "intentAlias": "왕복표가 있는데 예정대로 귀국할 계획입니까?",
     "a": "일이 잘 되면 조금 더 있고 싶습니다.",
     "reveal": "depth",
     "requires": [
@@ -1999,6 +2049,13 @@ export const CASES = [
     "경고",
     "신고한 호텔 상호가 주소지에서 확인되지 않음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_work", "QUESTION_massage"],
+   "여행계획": ["LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_funds"],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
   },
   "evidence": {
    "신원": [
@@ -2288,6 +2345,13 @@ export const CASES = [
     "법인등기·사업장 공개정보와 초청장 일치."
    ]
   },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose", "QUESTION_inspection", "DOC_INVITATION"],
+   "여행계획": ["LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_pay"],
+   "국내관계": ["QUESTION_company", "DOC_INVITATION", "LOOKUP_contact", "LOOKUP_public"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
+  },
   "evidence": {
    "신원": [
     "ok",
@@ -2445,7 +2509,8 @@ export const CASES = [
    {
     "id": "trueName",
     "cat": "기본사항",
-    "q": "생체정보와 여권 정보가 일치하지 않습니다. 다른 신원을 사용한 적이 있습니까?",
+    "q": "이 여권과 다른 신원을 사용한 적이 있습니까?",
+    "intentAlias": "생체정보와 여권 정보가 일치하지 않습니다. 다른 신원을 사용한 적이 있습니까?",
     "a": "아니요. 이 여권은 제 여권이라고 들었습니다.",
     "reveal": "depth",
     "requires": [
@@ -2467,7 +2532,8 @@ export const CASES = [
    {
     "id": "companion",
     "cat": "국내관계",
-    "q": "동일 예약군의 다른 승객과 관계가 있습니까?",
+    "q": "같이 예약하신 분이 있다면 어떤 관계입니까?",
+    "intentAlias": "동일 예약군의 다른 승객과 관계가 있습니까?",
     "a": "공항에서 처음 봤습니다. 잘 모르는 사람입니다.",
     "reveal": "depth",
     "requires": [
@@ -2478,7 +2544,7 @@ export const CASES = [
    {
     "id": "messages",
     "cat": "추가소명",
-    "q": "자발적으로 제시한 예약 화면에 “새 이름으로 통과”라는 메시지가 있습니다. 설명해 주십시오.",
+    "q": "예약과 관련해서 어떤 메시지를 주고받았습니까?",
     "a": "여행사 직원이 보낸 메시지입니다. 무슨 뜻인지 정확히 모릅니다.",
     "reveal": "depth",
     "requires": [
@@ -2489,7 +2555,7 @@ export const CASES = [
    {
     "id": "destroy",
     "cat": "추가소명",
-    "q": "조사 전 휴대전화 메시지를 삭제하려 한 이유는 무엇입니까?",
+    "q": "휴대전화 메시지를 삭제한 적이 있습니까?",
     "a": "긴장해서 정리하려 했을 뿐입니다.",
     "reveal": "depth",
     "requires": [
@@ -2607,6 +2673,13 @@ export const CASES = [
     "치명",
     "감식 결과: 전자서명 불일치, 데이터페이지 변조 흔적, 타인 명의 진정여권 부정사용 정황. 출입국사범 조사 필요."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_identity", "LOOKUP_forensic"],
+   "여행계획": ["LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["LOOKUP_pnr", "DOC_PNR"],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "LOOKUP_forensic"]
   },
   "evidence": {
    "신원": [
@@ -2804,7 +2877,8 @@ export const CASES = [
    {
     "id": "workPlan",
     "cat": "직업",
-    "q": "한국에서 어떤 일을 하고 싶다고 생각했습니까?",
+    "q": "한국에서 하고 싶은 일이 있습니까?",
+    "intentAlias": "한국에서 어떤 일을 하고 싶다고 생각했습니까?",
     "a": "공장이나 식당에서 일해서 돈을 보내고 싶었습니다.",
     "reveal": "depth",
     "requires": [
@@ -2815,7 +2889,8 @@ export const CASES = [
    {
     "id": "claimTiming",
     "cat": "추가소명",
-    "q": "난민신청은 언제부터 생각했습니까?",
+    "q": "난민신청을 고려했다면 언제부터였습니까?",
+    "intentAlias": "난민신청은 언제부터 생각했습니까?",
     "a": "입국이 어려울 수 있다는 말을 듣고 여기서 신청하면 머물 수 있다고 생각했습니다.",
     "reveal": "depth",
     "requires": [
@@ -2907,6 +2982,13 @@ export const CASES = [
     "정상",
     "안보·범죄 규제정보 없음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose", "QUESTION_funds", "QUESTION_workPlan", "QUESTION_refugee"],
+   "여행계획": ["LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": ["QUESTION_funds"],
+   "국내관계": ["LOOKUP_contact", "DOC_E-ARRIVAL"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
   },
   "evidence": {
    "신원": [
@@ -3092,7 +3174,8 @@ export const CASES = [
    {
     "id": "otherDocs",
     "cat": "추가소명",
-    "q": "여권·귀국편·체류지는 모두 정상인데 생체정보 절차만 거부하는 것이 맞습니까?",
+    "q": "다른 서류는 문제없이 제출할 수 있습니까?",
+    "intentAlias": "여권·귀국편·체류지는 모두 정상인데 생체정보 절차만 거부하는 것이 맞습니까?",
     "a": "네. 다른 서류에는 문제가 없습니다.",
     "reveal": "depth",
     "requires": [
@@ -3188,6 +3271,13 @@ export const CASES = [
     "정상",
     "특이사항 없음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_official", "DOC_E-ARRIVAL"],
+   "여행계획": ["LOOKUP_pnr"],
+   "체재능력": [],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_visa", "DOC_VISA"]
   },
   "evidence": {
    "신원": [
@@ -3338,7 +3428,8 @@ export const CASES = [
    {
     "id": "date",
     "cat": "과거입국",
-    "q": "강제퇴거에 따라 출국한 날짜를 기억합니까?",
+    "q": "당시 한국에서 출국한 날짜를 기억합니까?",
+    "intentAlias": "강제퇴거에 따라 출국한 날짜를 기억합니까?",
     "a": "2023년 8월 중순이었습니다.",
     "reveal": "depth",
     "requires": [
@@ -3348,7 +3439,8 @@ export const CASES = [
    {
     "id": "order",
     "cat": "과거입국",
-    "q": "당시 단순 출국명령이 아니라 강제퇴거명령을 받은 사실을 알고 있었습니까?",
+    "q": "당시 받은 서류가 출국명령과 강제퇴거명령 중 어느 것인지 알고 있었습니까?",
+    "intentAlias": "당시 단순 출국명령이 아니라 강제퇴거명령을 받은 사실을 알고 있었습니까?",
     "a": "당시 서류를 받았지만 두 절차의 차이는 잘 몰랐습니다.",
     "reveal": "depth",
     "requires": [
@@ -3468,6 +3560,13 @@ export const CASES = [
     "정상",
     "현재 여행목적 자체의 별도 이상 없음."
    ]
+  },
+  "discloseAfter": {
+   "입국목적": ["QUESTION_purpose", "DOC_E-ARRIVAL"],
+   "여행계획": ["QUESTION_hotel", "LOOKUP_pnr", "DOC_PNR"],
+   "체재능력": [],
+   "국내관계": ["LOOKUP_contact"],
+   "입국자격": ["LOOKUP_history"]
   },
   "evidence": {
    "신원": [

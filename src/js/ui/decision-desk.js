@@ -11,11 +11,23 @@ import { notify } from '../services/bus.js';
 export const ARM_MS = 4000;
 const ARM_HINT = '다시 눌러 확정';
 let armed = null, armTimer = 0;
-// Touch is decided per device *and* per activation: a touchscreen laptop reports pointer: fine (trackpad)
-// but a finger tap arrives as pointerType 'touch'. Keyboard/mouse activations on fine pointers run directly.
-let lastPointerType = '';
-if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { lastPointerType = e.pointerType || ''; }, true);
-const coarse = () => (!!window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || lastPointerType === 'touch' || lastPointerType === 'pen';
+// PointerEvent.click identifies this activation. Older Safari can send a MouseEvent
+// after pen/touch, so remember its matching down target for that click only.
+// A keyboard/assistive click (detail 0) must never inherit a prior pointer.
+let pendingTap = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    pendingTap = ['touch', 'pen'].includes(e.pointerType) ? e.target.closest?.('button') : null;
+  }, true);
+  for (const type of ['pointercancel', 'keydown']) document.addEventListener(type, () => { pendingTap = null; }, true);
+}
+function needsTap(btn, event) {
+  const match = pendingTap === btn;
+  pendingTap = null;
+  if (['touch', 'pen'].includes(event?.pointerType)) return true;
+  if (event?.detail === 0) return false;
+  return match || !!window.matchMedia?.('(pointer: coarse)').matches;
+}
 
 export function isArmed(btn) { return !!btn && armed === btn; }
 export function disarm() {
@@ -27,8 +39,8 @@ export function disarm() {
 }
 // Returns true when the activation may proceed; false when it only armed the control.
 // A control that was re-rendered in between (new element) has to be armed again — the safe direction.
-export function confirmTouch(btn) {
-  if (!coarse() || !btn) return true;
+export function confirmTouch(btn, event) {
+  if (!btn || !needsTap(btn, event)) { disarm(); return true; }
   if (armed === btn && btn.isConnected) { disarm(); return true; }
   disarm(); armed = btn; btn.classList.add('armed'); btn.setAttribute('aria-pressed', 'true');
   const hint = document.createElement('span'); hint.className = 'arm-hint'; hint.textContent = ARM_HINT; btn.appendChild(hint);
@@ -37,7 +49,7 @@ export function confirmTouch(btn) {
   armTimer = setTimeout(disarm, ARM_MS);
   return false;
 }
-export function guardDecision(fn) { return function (e) { if (!confirmTouch(e?.currentTarget)) return; fn(e); }; }
+export function guardDecision(fn) { return function (e) { if (!confirmTouch(e?.currentTarget, e)) return; fn(e); }; }
 
 // The special button is the way back into a procedure screen. Only the refugee path changes legal state
 // (PRIMARY → 입국재심, 난민신청 접수) and is touch-armed; the others reopen a screen and are navigation.

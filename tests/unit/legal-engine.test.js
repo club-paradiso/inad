@@ -115,7 +115,7 @@ test('legal-engine P0-3: thin decision advisory messages translate raw action to
   assert.match(thin.advisory.msg, /전산 조회 · 국내관계/);
 });
 
-test('legal-engine P1-1: Statement Lock + unlocked follow-up interrogation satisfies routine question checklist without thin penalty', () => {
+test('legal-engine P1-1: unrelated checks remain missing after contact and job questions', () => {
   const c = byId('ICN-S2-005');
   const performedWithLock = [
     'SECONDARY',
@@ -128,5 +128,15 @@ test('legal-engine P1-1: Statement Lock + unlocked follow-up interrogation satis
   ];
   const verdict = legal.validateRefusal(c, 'SIM-A12-PUR', performedWithLock);
   assert.equal(verdict.ok, true);
-  assert.equal(verdict.thin, undefined);
+  assert.equal(verdict.thin, true);
+  assert.deepEqual(verdict.missing, ['QUESTION_return', 'QUESTION_funds', 'LOOKUP_pnr', 'QUESTION_occupation', 'QUESTION_addressOwner']);
+});
+
+test('claim-specific alternatives credit only their own review item', () => {
+  const c = byId('ICN-S1-001');
+  assert.deepEqual(legal.missingRequirements(c, ['LOCK_ticket']), c.required);
+  assert.deepEqual(legal.missingRequirements(c, ['LOCK_ticket', 'LOOKUP_pnr']), ['QUESTION_purpose', 'QUESTION_agenda']);
+  assert.deepEqual(legal.missingRequirements(byId('ICN-S1-004'), ['LOCK_card', 'QUESTION_abtc', 'LOOKUP_visa']), ['QUESTION_pay']);
+  const critical = byId('ICN-S3-009');
+  assert.deepEqual(legal.missingRequirements(critical, ['LOCK_ticket', 'LOOKUP_pnr', 'UNLOCK_Q_purchase']), critical.required);
 });

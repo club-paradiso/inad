@@ -18,9 +18,9 @@ const ROW_HINT = {
   '신원': '여권 판독·생체정보 대조',
   '입국자격': '사증·자격 조회 또는 입국 근거 서류',
   '입국목적': '방문 목적 질문 또는 목적 증빙',
-  '여행계획': '귀국·체류 일정 질문, 항공·숙박 자료',
+  '여행계획': '귀국 일정 질문 또는 항공 예약 확인',
   '체재능력': '체재비·결제수단 질문',
-  '국내관계': '국내 연락처·숙소 질문 또는 조회',
+  '국내관계': '국내 연락처·숙소 확인',
   '동행일정': '동행인 진술 교차확인'
 };
 const Q_REVEAL = { purpose: ['입국목적'], stay: ['여행계획'], travel: ['여행계획'], funds: ['체재능력'], contact: ['국내관계'], phone: ['국내관계'], basis: ['입국자격'], exempt: ['입국자격'], identity: ['신원'], bio: ['신원'], docs: ['입국자격'], history: ['입국자격'], refugee: ['입국목적'], party: ['동행일정'] };
@@ -39,6 +39,16 @@ function rowsForQuestion(q) {
 export function establishedRows(c, st) {
   const rows = new Set(['신원']); // the passport reader and the biometric capture run at the counter for every arrival
   const asked = setOf(st?.asked), looked = setOf(st?.looked), performed = st?.performed || [];
+  if (c.discloseAfter) {
+    // Declared sources scope each authored row. Asking about a domestic job
+    // does not establish cash on hand, and a hotel says nothing about a seat.
+    const read = new Set(c.docs.filter((_, i) => performed.includes('DOC_READ_' + i)).map(d => d.k));
+    const available = token => token.startsWith('QUESTION_') ? asked.has(token.slice(9))
+      : token.startsWith('LOOKUP_') ? looked.has(token.slice(7))
+      : token.startsWith('DOC_') && read.has(token.slice(4));
+    for (const [key, paths] of Object.entries(c.discloseAfter)) if (paths.some(available)) rows.add(key);
+    return rows;
+  }
   for (const q of c.questions || []) if (asked.has(q.id)) rowsForQuestion(q).forEach((r) => rows.add(r));
   for (const k of looked) (LOOKUP_ROWS[k] || []).forEach((r) => rows.add(r));
   (c.docs || []).forEach((d, i) => { if (performed.includes('DOC_READ_' + i)) (DOC_ROWS[d.k] || []).forEach((r) => rows.add(r)); });
@@ -48,6 +58,13 @@ export function establishedRows(c, st) {
   for (const [row, kinds] of Object.entries(RECORD_FALLBACK)) if (!askable.has(row) && kinds.some((k) => looked.has(k))) rows.add(row);
   // An entry-ban finding lives in the immigration record: a document or a statement cannot establish it.
   if (rows.has('입국자격') && /입국금지|강제퇴거/.test((c.evidence?.['입국자격'] || [])[2] || '') && !looked.has('history')) rows.delete('입국자격');
+  // Generated visitors: a job back home cannot establish paid activity
+  // on this visit. Only the specific answer can disclose that assessment.
+  if (c.sessionVariant === 'generated-refuse-purposeMismatch') {
+    if (asked.has('detail')) rows.add('입국목적');
+    else rows.delete('입국목적');
+  }
+  if (!asked.has('funds')) rows.delete('체재능력');
   return rows;
 }
 
@@ -55,7 +72,8 @@ export function establishedRows(c, st) {
 export function disclosedEvidence(c, st) {
   const full = evidenceNow(c, { looked: setOf(st?.looked), asked: setOf(st?.asked) });
   const rows = establishedRows(c, st); const out = {};
-  for (const [k, v] of Object.entries(full)) out[k] = rows.has(k) ? v : [UNKNOWN_TONE, UNKNOWN_LABEL, ROW_HINT[k] || '진술·서류·조회로 확인'];
+  if (!c.discloseAfter && !hasReturnSource(c, st)) rows.delete('여행계획');
+  for (const [k, v] of Object.entries(full)) out[k] = rows.has(k) ? v : [UNKNOWN_TONE, UNKNOWN_LABEL, c.discloseAfter?.[k]?.length === 0 ? '별도 확인 자료 없음' : ROW_HINT[k] || '진술·서류·조회로 확인'];
   return out;
 }
 
@@ -84,5 +102,9 @@ export function declaredPurpose(c, st) {
   const p = String(c?.purpose || '');
   return (st?.refugeeStep || 0) > 0 ? p : p.split('→')[0].trim();
 }
-// Return/onward booking is known once the itinerary row has been established (PNR, travel document or question).
-export function knownReturn(c, st) { return establishedRows(c, st).has('여행계획') ? c.return : null; }
+// Lodging can be reviewed without knowing the return itinerary.
+function hasReturnSource(c, st) {
+  return setOf(st?.asked).has('return') || setOf(st?.looked).has('pnr') ||
+    c.docs.some((d, i) => d.k === 'PNR' && st?.performed?.includes('DOC_READ_' + i));
+}
+export function knownReturn(c, st) { return hasReturnSource(c, st) ? c.return : null; }

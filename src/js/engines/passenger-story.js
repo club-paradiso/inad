@@ -58,7 +58,8 @@ export function storyFor(c, seed, group = null) {
 export function applyReviewAnomaly(c, name) {
   const spec = REVIEW_ANOMALIES[name]; const [kind, tone, text] = spec.lookup;
   c.anomaly = name;
-  putQuestion(c, { id: 'detail', cat: spec.question.cat, q: spec.question.q, a: spec.question.a, reveal: 'depth', requires: spec.question.requires });
+  putQuestion(c, { id: 'detail', cat: spec.question.cat, q: spec.question.general || spec.question.q,
+    ...(spec.question.general ? { observedPrompt: { doc: spec.doc, text: spec.question.q } } : {}), a: spec.question.a, reveal: 'depth', requires: spec.question.requires });
   c.lookups[kind] = [tone, text];
   c.clues = spec.clues.map(([trigger, title, body, clueKind], i) => ({ id: 'n' + (i + 1), trigger, title, text: body, kind: clueKind, key: true }));
   if (spec.returnDelivery) c.returnDelivery = spec.returnDelivery;

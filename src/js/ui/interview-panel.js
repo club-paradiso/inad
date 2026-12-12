@@ -10,9 +10,10 @@ import { suggestQuestions } from '../engines/suggestion-engine.js';
 import { communicationReady } from '../engines/language-engine.js';
 import { liveRecord } from '../engines/interview-engine.js';
 import { currentLockedStatement } from './statement-lock.js';
-import { showTask } from './task-nav.js';
+import { showTask, followsRecord } from './task-nav.js';
 import { inspectionStep } from '../engines/inspection-workflow.js';
 import { getLocale } from '../services/i18n.js';
+import { resolveLogQuestionId } from '../engines/statement-lock-engine.js';
 import { currentCoachStep } from './coach.js';
 
 const SUGGEST = '__suggest';
@@ -31,19 +32,53 @@ const msgHTML = (x, t, i, pending = false) => {
   const off = x.offRecord ? ' off-record' : '';
   const avatar = x.type === 'alien' ? `<img class="msgavatar" src="${t?.portrait || ''}" alt="">` : `<span class="msgavatar" aria-hidden="true">${x.type === 'officer' ? '심' : x.type === 'interpreter' ? '통' : 'SYS'}</span>`;
   const label = `<b>${WHO[x.type] || '시스템'}${x.type === 'alien' && x.behaviorLabel ? `<span class="behavior-event">${esc(x.behaviorLabel)}</span>` : ''}${x.type === 'interpreter' && x.languageLabel ? `<span class="language-event">${esc(x.languageLabel)}</span>` : ''}</b>`;
-  const isAlien = x.type === 'alien' && !pending;
+  const isAlien = x.type === 'alien' && !pending && !x.offRecord && resolveLogQuestionId(x);
   const locked = currentLockedStatement()?.logIndex === i;
-  const lockBtn = isAlien ? `<button type="button" class="msg-lock-btn ${locked ? 'active' : ''}" data-lock-i="${i}" title="진술 대조" aria-label="진술 대조: 증거자료와 대조">대조</button>` : '';
+  const lockBtn = isAlien ? `<button type="button" class="msg-lock-btn ${locked ? 'active' : ''}" data-lock-i="${i}" aria-pressed="${locked}" aria-label="${getLocale() === 'en' ? 'Compare statement' : '진술 대조'} · ${i + 1}">${getLocale() === 'en' ? 'Compare' : '대조'}</button>` : '';
   let body;
   if (pending) body = '답변을 준비하고 있습니다';
   else if (x.type === 'officer' && x.utterance && x.utterance !== x.text && !x.offRecord) body = `${esc(x.utterance)}<span class="heard">기록 질문 · ${esc(x.text)}</span>`;
   else body = `${x.lead ? `<span class="lead">${esc(x.lead)}</span> ` : ''}${esc(x.type === 'officer' && x.offRecord && x.utterance ? x.utterance : x.text)}`;
   return `<div class="msg ${x.type} ${x.type === 'alien' ? (x.behaviorClass || '') : ''}${off}${pending ? ' pending' : ''}${locked ? ' lock-selected' : ''}" data-i="${i}"${pending ? ' aria-hidden="true"' : ''}>${avatar}${label}${lockBtn}<div class="msgtext">${body}</div></div>`;
 };
+function followReplies(log, count) {
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  jump.id = 'latestReply';
+  jump.hidden = true;
+  count.before(jump);
+  log.tabIndex = 0;
+  jump.onclick = () => {
+    log.scrollTop = log.scrollHeight;
+    log.focus({ preventScroll: true });
+    jump.hidden = true;
+  };
+  log.addEventListener('scroll', () => {
+    if (!log.clientHeight) return;
+    const follow = followsRecord(log);
+    log.dataset.follow = String(follow);
+    if (follow) jump.hidden = true;
+  }, { passive: true });
+  // Let the transcript settle after the coach, comparison or keyboard changes its height.
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
+    if (log.clientHeight && log.dataset.follow === 'true') log.scrollTop = log.scrollHeight;
+  }).observe(log);
+  return jump;
+}
+
 export function renderLog() {
-  const e = byId('log'), c = current(), t = c ? getTraveler(c.travelerId) : null, logs = state.logs;
-  const keep = e.scrollTop, atBottom = e.scrollHeight - e.scrollTop - e.clientHeight < 24;
+  const e = byId('log'), logs = state.logs;
+  const count = byId('logCount');
+  const label = getLocale() === 'en' ? String(logs.length) : `${logs.length}건`;
+  if (count.textContent !== label) count.textContent = label;
   const same = shownLog.list === logs && shownLog.n <= logs.length && e.childElementCount === shownLog.n;
+  // Both log and changed are emitted for a turn. Don't force layout or touch
+  // the live region a second time when the reply is already on screen.
+  if (same && shownLog.n === logs.length && !shownLog.pending.size) return;
+  const c = current(), t = c ? getTraveler(c.travelerId) : null;
+  const jump = byId('latestReply') || followReplies(e, count);
+  const atBottom = followsRecord(e);
+  const oldPending = shownLog.pending.size;
   if (same) {
     // replies that were held back are swapped in place (a text change the live region announces once)
     for (const i of [...shownLog.pending]) if (!isHeld(i, logs[i])) { const el = e.children[i]; if (el) el.outerHTML = msgHTML(logs[i], t, i); shownLog.pending.delete(i); }
@@ -52,13 +87,25 @@ export function renderLog() {
     shownLog.pending = new Set();
     e.innerHTML = logs.map((x, i) => { const p = isHeld(i, x); if (p) shownLog.pending.add(i); return msgHTML(x, t, i, p); }).join('');
   }
-  // Follow new statements, but do not yank the reader back to the bottom when nothing was added.
-  const grew = !same || logs.length !== shownLog.n; shownLog.list = logs; shownLog.n = logs.length;
-  byId('logCount').textContent = `${logs.length}건`; if (grew || atBottom) e.scrollTop = e.scrollHeight; else e.scrollTop = keep;
+  const newReply = same && (oldPending > shownLog.pending.size ||
+    (logs.length > shownLog.n && logs.slice(shownLog.n).some((x, k) => x.type === 'alien' && !isHeld(shownLog.n + k, x))));
+  shownLog.list = logs; shownLog.n = logs.length;
+  e.dataset.follow = String(!same || atBottom);
+  if (!same || atBottom) {
+    if (e.clientHeight) e.scrollTop = e.scrollHeight;
+    jump.hidden = true;
+  } else if (newReply) {
+    jump.textContent = getLocale() === 'en' ? 'New reply ↓' : '새 답변 ↓';
+    jump.hidden = false;
+  }
 }
 
 // Beginner wayfinding is presentation only: it never submits a verdict or reveals hidden facts.
 // Only already-unlocked suggested questions are offered, and experienced players keep the full desk.
+function promptText(q) {
+  const prompt = q.observedPrompt;
+  return prompt && current()?.docs.some((doc, i) => doc.k === prompt.doc && state.performed.includes('DOC_READ_' + i)) ? prompt.text : q.q;
+}
 function renderNextStep(suggestions, onSuggest) {
   const el = byId('liveNextStep');
   const scope = byId('liveInputScope');
@@ -94,7 +141,7 @@ function renderNextStep(suggestions, onSuggest) {
     action = () => { showTask('interview'); byId('langInterp')?.click(); };
   } else if (!hasQuestion && next) {
     step = t('1 · 첫 질문', '1 · First question'); detail = t('준비된 질문으로 대화를 시작하세요. 다른 표현으로 직접 물어도 됩니다.', 'Start with an available question, or try your own phrasing.');
-    label = t('이 질문하기 · ', 'Ask · ') + next.q;
+    label = t('이 질문하기 · ', 'Ask · ') + promptText(next);
     action = () => {
       if (!communicationReady(next).ok && state.language && !state.language.interpreterActive) byId('langInterp')?.click();
       onSuggest(next, false);
@@ -136,7 +183,7 @@ function appendInterviewQuestion(box, questionButton, q, needsInterp, ask) {
   interpret.className = 'qbtn-interp-link';
   interpret.dataset.interpAsk = q.id;
   interpret.textContent = '통역 연결 후 질문';
-  interpret.setAttribute('aria-label', `통역 연결 후 질문: ${q.q}`);
+  interpret.setAttribute('aria-label', `통역 연결 후 질문: ${promptText(q)}`);
   interpret.disabled = state.ended;
   interpret.onclick = () => {
     if (!state.language?.interpreterActive) byId('langInterp')?.click();
@@ -175,7 +222,7 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
         const needsInterp = !comm.ok && state.language && !state.language.interpreterActive;
         const langBadge = needsInterp ? ` · <span class="qbtn-lang-badge" title="이 답변을 사실확인으로 기록하려면 정확한 이해가 필요합니다">답변 확인에 통역 필요</span>` : '';
         b.className = `qbtn suggest ${s.reason}${needsInterp ? ' needs-interp' : ''}`; b.dataset.qid = q.id;
-        b.innerHTML = `${esc(q.q)}<em>${esc(q.cat)}${REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
+        b.innerHTML = `${esc(promptText(q))}<em>${esc(q.cat)}${REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
         b.onclick = () => onSuggest(q, false);
         appendInterviewQuestion(box, b, q, needsInterp, () => onSuggest(q, false));
       }
@@ -195,8 +242,8 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
     const unlockedByLock = state.performed.includes(`UNLOCK_Q_${q.id}`);
     b.type = 'button'; b.dataset.qid = q.id; b.className = 'qbtn ' + ((q.requires || []).length ? 'branch ' : '') + (wasAsked ? ' asked' : '') + (needsInterp ? ' needs-interp' : '') + (unlockedByLock ? ' lock-unlocked' : ''); b.disabled = state.ended;
     b.innerHTML = wasAsked
-      ? `${esc(q.q)}<em>${esc(q.cat)} · 재질문 · 반복 질문은 효율에 반영${langBadge}</em>`
-      : `${esc(q.q)}<em>${esc(q.cat)}${unlockedByLock ? ' · 모순 추궁 해금' : (q.requires ? ' · 추가 질문' : '')}${langBadge}</em>`;
+      ? `${esc(promptText(q))}<em>${esc(q.cat)} · 재질문 · 반복 질문은 효율에 반영${langBadge}</em>`
+      : `${esc(promptText(q))}<em>${esc(q.cat)}${unlockedByLock ? (getLocale() === 'en' ? ' · Follow-up' : ' · 대조 후속 질문') : (q.requires ? ' · 추가 질문' : '')}${langBadge}</em>`;
     b.onclick = () => onAsk(q, wasAsked);
     appendInterviewQuestion(box, b, q, needsInterp, () => onAsk(q, wasAsked));
   });

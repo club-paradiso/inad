@@ -11,7 +11,7 @@ import { openWorkGuide } from '../services/work-manual.js';
 import { refreshStatementLockCandidates } from './statement-lock.js';
 import { returnItineraryFor } from '../engines/return-itinerary-engine.js';
 import { mrzCheckDigit, simMrz } from '../engines/mrz.js';
-import { documentFields, documentNameOnRecord, documentRecordKind, documentIsRequestable, documentDisplayStatus, biometricDisplay } from '../engines/document-evidence-model.js';
+import { visaHolderRows, passportPrintedRows, documentFields, documentNameOnRecord, documentRecordKind, documentIsRequestable, documentDisplayStatus, biometricDisplay } from '../engines/document-evidence-model.js';
 
 export function docFieldMap(d) { const m = {}; (d.fields || []).forEach((r) => { m[r[0]] = r[1]; }); return m; }
 export function docFieldRows(d, limit = Infinity) {
@@ -20,28 +20,6 @@ export function docFieldRows(d, limit = Infinity) {
       <span class="field-label">${esc(r[0])}</span><span class="field-value" title="${esc(r[1])}">${esc(r[1])}</span>
       <button type="button" class="doc-compare-btn" aria-label="${esc(r[0])} 항목을 진술과 대조" title="진술과 대조" ${state.ended ? 'disabled' : ''}>⇄</button>
     </div>`).join('');
-}
-// A visa record names its holder by the passport it was issued against. The holder rows mirror the
-// passport the passenger presented, so they never add a discrepancy the case did not author.
-export function visaHolderRows(d, c) {
-  const passport = (c?.docs || []).find((x) => x.k === 'PASSPORT'); const fm = docFieldMap(d); const pf = docFieldMap(passport || {});
-  const rows = d.fields || [];
-  const holder = [];
-  if (!fm['성명'] && pf['성명']) holder.push(['성명', pf['성명']]);
-  if (!fm['여권번호'] && pf['여권번호']) holder.push(['여권번호', pf['여권번호']]);
-  return [...holder, ...rows];
-}
-// Printed passport data that the authored document does not list separately (birth date, sex, expiry)
-// comes from the passport holder's own record. A field the document itself prints always wins.
-export function passportPrintedRows(d, pp) {
-  const fm = docFieldMap(d); const rows = [];
-  const c = current();
-  const dob = c?.dob || pp?.passport?.birthDate; const sex = c?.sex || pp?.passport?.sex;
-  if (!fm['생년월일'] && dob) rows.push(['생년월일', dob]);
-  const sexLabel = { M: 'M · 남', F: 'F · 여', X: 'X' }[sex] || '';
-  if (!fm['성별'] && sexLabel) rows.push(['성별', sexLabel]);
-  if (!fm['만료일'] && pp?.passport?.expiry) rows.push(['만료일', pp.passport.expiry]);
-  return rows;
 }
 export { mrzCheckDigit, simMrz };
 export function flightRoute(c, d) { const fm = docFieldMap(d); const raw = fm['입국편'] || fm['입국'] || fm['편명'] || c.arrival || ''; const source = (c.arrival || '').match(/([A-Z]{3})\s*→\s*([A-Z]{3})/); return { flight: (raw.match(/[A-Z]{1,3}\d{2,4}/) || [raw.split(' · ')[0] || 'FLIGHT'])[0], from: source ? source[1] : 'ORG', to: source ? source[2] : 'ICN' }; }
@@ -97,7 +75,7 @@ function renderReturnEvidencePanel(c) {
 
 export function documentHTML(d, c, t, pp) {
   const k = d.k, fm = docFieldMap(d), cls = d.alert ? ' alert' : '';
-  if (k === 'PASSPORT') { const mrz = simMrz(pp, c, d); return `<div class="docsheet doc-passport${cls}"><div class="passport-head"><div><div class="micro">TRAVEL DOCUMENT · SIMULATION</div><div class="passport-country">${esc(fm['국적'] || '국적 미기재')}</div></div><div class="passport-kind"><b>PASSPORT</b><span class="micro">${esc(t.nationality.code)} · ${esc(t.passport.type || '일반여권')}</span></div></div><div class="passport-main"><div class="passport-photo-wrap">${docPhotoHTML(pp, 'passport-photo', '여권 사진')}</div><div class="passport-fields"><div class="passport-name doc-field" data-doc-key="${esc(d.k)}" data-field-name="성명" data-field-val="${esc(documentNameOnRecord(d))}"><span class="field-label">Name / 서류상 성명</span><div class="field-value">${esc(documentNameOnRecord(d) || '성명 미기재')}</div><button type="button" class="doc-compare-btn" aria-label="성명 항목을 진술과 대조" title="진술과 대조" ${state.ended ? 'disabled' : ''}>⇄</button></div><div class="doc-grid-fields">${docFieldRows({ ...d, fields: [...(d.fields || []).filter((r) => r[0] !== '성명'), ...passportPrintedRows(d, pp)] })}</div></div></div><div class="mrz" aria-label="게임용 MRZ, 체크디지트는 서류에 인쇄된 값으로 계산">${esc(mrz[0])}<br>${esc(mrz[1])}</div><p class="doc-footnote">게임용 MRZ · 체크디지트는 서류에 인쇄된 값으로 계산 · 진위 판정은 아님</p></div>`; }
+  if (k === 'PASSPORT') { const mrz = simMrz(pp, c, d); return `<div class="docsheet doc-passport${cls}"><div class="passport-head"><div><div class="micro">TRAVEL DOCUMENT · SIMULATION</div><div class="passport-country">${esc(fm['국적'] || '국적 미기재')}</div></div><div class="passport-kind"><b>PASSPORT</b><span class="micro">${esc(t.nationality.code)} · ${esc(t.passport.type || '일반여권')}</span></div></div><div class="passport-main"><div class="passport-photo-wrap">${docPhotoHTML(pp, 'passport-photo', '여권 사진')}</div><div class="passport-fields"><div class="passport-name doc-field" data-doc-key="${esc(d.k)}" data-field-name="성명" data-field-val="${esc(documentNameOnRecord(d))}"><span class="field-label">Name / 서류상 성명</span><div class="field-value">${esc(documentNameOnRecord(d) || '성명 미기재')}</div><button type="button" class="doc-compare-btn" aria-label="성명 항목을 진술과 대조" title="진술과 대조" ${state.ended ? 'disabled' : ''}>⇄</button></div><div class="doc-grid-fields">${docFieldRows({ ...d, fields: [...(d.fields || []).filter((r) => r[0] !== '성명'), ...passportPrintedRows(d, pp, c)] })}</div></div></div><div class="mrz" aria-label="게임용 MRZ, 체크디지트는 서류에 인쇄된 값으로 계산">${esc(mrz[0])}<br>${esc(mrz[1])}</div><p class="doc-footnote">게임용 MRZ · 체크디지트는 서류에 인쇄된 값으로 계산 · 진위 판정은 아님</p></div>`; }
   if (k === 'E-ARRIVAL') return `<div class="docsheet doc-earrival${cls}"><div class="ea-head"><div><b>전자입국신고</b><div class="ea-sub">e-Arrival Card · Republic of Korea</div></div><span>${screeningNo()}</span></div><div class="ea-body"><div><div class="ea-status">${esc(documentDisplayStatus(d))}</div><div class="doc-grid-fields">${docFieldRows(d)}</div></div><div><div class="fake-qr" aria-hidden="true"></div><div class="ea-ref">SIMULATION · ${screeningNo()}</div></div></div></div>`;
   if (k === 'PNR' || k === 'BOARDING') return renderBookingDocument(d, c, t);
   if (k === 'HOTEL' || k === 'STAY') {
@@ -140,7 +118,8 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
   const c = current(), traveler = getTraveler(c.travelerId);
   const reviews = state.documentReviews || {};
   const tally = Object.values(reviews).filter((s) => s === 'reviewed' || s === 'followup').length;
-  byId('doclist').innerHTML = c.docs.map((d, i) => {
+  const list = byId('doclist'), view = byId('docview');
+  const listHTML = c.docs.map((d, i) => {
     const status = reviews[i];
     // Review state is recorded automatically (P1): opening a document logs the viewing, opening
     // the enlarged view logs an enlarged review, not evidence corroboration.
@@ -148,8 +127,12 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
     const statusLabel = status === 'reviewed' ? tUI('확대 검토', 'Enlarged review') : status === 'followup' ? tUI('후속 확인', 'Follow-up') : opened ? tUI('열람됨', 'Opened') : tUI('미열람', 'Not opened');
     return `<button type="button" class="docitem ${i === state.selectedDoc ? 'on' : ''} ${d.alert ? 'alert' : ''} ${status ? 'doc-review-' + status : ''}" data-i="${i}" aria-pressed="${i === state.selectedDoc}"><span class="docico" aria-hidden="true">${docIcon(d.k)}</span><span class="doctext"><strong>${esc(d.t)}</strong><small><span class="doc-code">${esc(d.k)}</span>${d.alert ? '<em class="doc-flag">추가 확인</em>' : ''}<span class="doc-review-tag">${esc(statusLabel)}</span></small></span></button>`;
   }).join('');
-  $$('.docitem').forEach((b) => { b.onclick = () => onSelect(+b.dataset.i); });
-  markOverflow(byId('doclist'));
+  if (list._html !== listHTML || list._case !== state.logs) {
+    list.innerHTML = listHTML;
+    list._html = listHTML; list._case = state.logs;
+    $$('.docitem').forEach((b) => { b.onclick = () => onSelect(+b.dataset.i); });
+    markOverflow(list);
+  }
 
   const d = c.docs[state.selectedDoc]; if (!d) return;
   const pp = getTraveler(c.passportPortraitId || c.travelerId);
@@ -158,18 +141,25 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
   const openedSel = state.performed.includes('DOC_READ_' + state.selectedDoc);
   const statusLabel = status === 'reviewed' ? tUI('확대 검토 기록됨 · 진위 확정 아님', 'Enlarged review recorded · not authenticated') : status === 'followup' ? tUI('추가 확인 필요로 표시됨', 'Flagged for follow-up') : openedSel ? tUI('열람 기록됨 · 확대 검토는 별도 기록', 'Opened · enlarge to record a review') : tUI('아직 열람하지 않음', 'Not opened yet');
   const sources = availableCompareSources(state), summary = comparisonSummary(state);
-  if (comparisonDraft.owner !== state.comparisonNotes || comparisonDraft.docIndex !== state.selectedDoc) {
-    comparisonDraft = { owner: state.comparisonNotes, docIndex: state.selectedDoc, sourceId: sources[0]?.id || '', note: '' };
+  if (view._case !== state.logs) {
+    view._case = state.logs; view._drafts = new Map(); view._selected = null;
   }
+  if (view._selected !== d) {
+    if (view._selected) view._drafts.set(view._selected, { ...comparisonDraft, y: view.scrollTop, expanded: !!byId('crossPanel')?.open });
+    comparisonDraft = view._drafts.get(d) || { sourceId: sources[0]?.id || '', note: '', y: 0, expanded: false };
+  }
+  const changedDocument = view._selected !== d;
+  const y = changedDocument ? comparisonDraft.y : view.scrollTop;
+  view._selected = d;
   if (!sources.some((source) => source.id === comparisonDraft.sourceId)) comparisonDraft.sourceId = sources[0]?.id || '';
   const selectedSource = sources.find((source) => source.id === comparisonDraft.sourceId);
   const selectedKey = state.selectedDoc + '|' + comparisonDraft.sourceId;
   const savedComparison = (state.comparisonNotes || {})[selectedKey];
-  const openComparison = byId('crossPanel')?.open || false;
+  const openComparison = changedDocument ? comparisonDraft.expanded : byId('crossPanel')?.open || false;
   const docComparisons = Object.values(state.comparisonNotes || {}).filter((row) => row.docIndex === state.selectedDoc);
   const disabled = state.ended ? ' disabled' : '';
   const active = (key) => status === key ? ' aria-pressed="true"' : ' aria-pressed="false"';
-  byId('docview').innerHTML = `<div class="doc-review-overview"><b>${esc(tUI('서류 검토 기록', 'Document review log'))} ${tally}/${c.docs.length}</b><span>${esc(tUI('열람·확대 검토 기록 · 진위 미확정', 'Opening and enlarged review logged · not authenticated'))}${summary.followup ? ' · ' + esc(tUI('미확인 대조 ' + summary.followup + '건', summary.followup + ' cross-check(s) need follow-up')) : ''}</span></div>
+  const sheet = `<div class="doc-review-overview"><b>${esc(tUI('서류 검토 기록', 'Document review log'))} ${tally}/${c.docs.length}</b><span>${esc(tUI('열람·확대 검토 기록 · 진위 미확정', 'Opening and enlarged review logged · not authenticated'))}${summary.followup ? ' · ' + esc(tUI('미확인 대조 ' + summary.followup + '건', summary.followup + ' cross-check(s) need follow-up')) : ''}</span></div>
   <div class="doc-stage"><div class="doc-toolbar"><div class="doc-toolbar-left"><span class="doc-type-badge">${esc(d.k)}</span><span class="doc-validity review-pending ${d.alert ? 'alert' : ''}" data-record-kind="${esc(documentRecordKind(d))}">${esc(documentRecordKind(d) === 'internal' ? '기관 내부 기록 · 검토 필요' : documentRecordKind(d) === 'summary' ? '입국근거 요약 · 공식 증명서 아님' : '제출 자료 · 진위 미확인')}</span></div><div class="doc-toolbar-actions"><button type="button" class="doc-zoom" id="docGuideQuickBtn">${tUI('업무지침', 'Work guide')}</button><button type="button" class="doc-zoom" id="docZoom">${uiIcon('zoom')} ${tUI('확대', 'Enlarge')}</button></div></div>${documentHTML(d, c, traveler, pp)}</div>
   ${renderReturnEvidencePanel(c)}
   ${renderDocumentRequestPanel(d, state.selectedDoc)}
@@ -181,7 +171,8 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
       <button type="button" id="docReviewFollowup" data-review="${status === 'followup' ? 'unreviewed' : 'followup'}"${active('followup')}${disabled}>${status === 'followup' ? tUI('추가 확인 표시 취소', 'Clear follow-up flag') : tUI('추가 확인 필요로 표시', 'Flag for follow-up')}</button>
     </div>
   </section>
-  <details class="cross-panel" id="crossPanel"${openComparison ? ' open' : ''}>
+  `;
+  const cross = `<details class="cross-panel" id="crossPanel" ${openComparison ? ' open' : ''}>
     <summary>${tUI('진술·서류·조회 결과 대조', 'Compare statements, documents and records')} <small>${summary.total ? esc(tUI('기록 ' + summary.total + '건 · 미확인 ' + summary.followup + '건', summary.total + ' notes · ' + summary.followup + ' need follow-up')) : tUI('직접 비교하고 기록하기', 'Review and annotate')}</small></summary>
     <div class="cross-panel-body">
       <p class="doc-review-note">${tUI('승객이 실제로 말한 내용과 이미 실행한 조회 결과만 표시합니다. 자료 간 차이를 자동으로 범죄·위조 또는 입국불허 사유로 판정하지 않습니다.', 'Only actual passenger statements and completed lookups appear here. Differences are not automatically treated as fraud, an offense or grounds for refusal.')}</p>
@@ -208,6 +199,17 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
       </div>
     </div>
   </details>`;
+  // Preserve the paper, focused controls and a field picker when only the transcript changes.
+  if (changedDocument || sheet !== view._sheet) {
+    view.innerHTML = sheet + cross;
+  } else if (cross !== view._cross) {
+    byId('crossPanel').outerHTML = cross;
+  } else {
+    refreshStatementLockCandidates();
+    return;
+  }
+  view._sheet = sheet; view._cross = cross;
+  view.scrollTop = y;
   byId('docZoom').onclick = () => onZoom(d, documentHTML(d, c, traveler, pp), state.selectedDoc);
   const requestBtn = byId('docRequestOriginal');
   if (requestBtn) requestBtn.onclick = () => onRequestDocument?.(state.selectedDoc);
@@ -231,8 +233,8 @@ export function renderDocs({ onSelect, onZoom, onReview, onCompare, onRequestRet
   if (noteArea) noteArea.oninput = () => { comparisonDraft.note = noteArea.value; };
   $$('#crossPanel [data-compare]').forEach((b) => { b.onclick = () => {
     if (!comparisonDraft.sourceId || !onCompare) return;
-    onCompare(state.selectedDoc, comparisonDraft.sourceId, b.dataset.compare, noteArea?.value || '');
     if (b.dataset.compare === 'clear') comparisonDraft.note = '';
+    onCompare(state.selectedDoc, comparisonDraft.sourceId, b.dataset.compare, noteArea?.value || '');
   }; });
   $$('#docview [data-review]').forEach((b) => { b.onclick = () => onReview(state.selectedDoc, b.dataset.review); });
   refreshStatementLockCandidates();

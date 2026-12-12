@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { translateString } from '../../src/js/services/i18n.js';
+import { translateString } from '../../src/js/services/english-ui.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const src = fs.readFileSync(path.join(root, 'src/js/services/i18n.js'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'src/js/services/english-ui.js'), 'utf8');
 const start = src.indexOf('const EXACT'), end = src.indexOf('\n]);', start);
 const keys = [...src.slice(start, end).matchAll(/^\s*\[('(?:[^'\\]|\\.)*')\s*,/gm)].map((m) => m[1].slice(1, -1).replace(/\\'/g, "'"));
 const files = [];
-const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(js|html)$/.test(f) && !p.endsWith('i18n.js')) files.push(p); } };
+const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(js|html)$/.test(f) && !p.endsWith('english-ui.js')) files.push(p); } };
 walk(path.join(root, 'src'));
 const corpus = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 

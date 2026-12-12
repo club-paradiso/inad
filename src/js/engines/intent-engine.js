@@ -46,9 +46,9 @@ export const overlap = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; 
 const profiles = new WeakMap();
 function profile(q, caseId) {
   let p = profiles.get(q); if (p) return p;
-  const en = PERSONAS[caseId]?.en?.[q.id] || '';
+  const en = PERSONAS[caseId]?.intentEn?.[q.id] || PERSONAS[caseId]?.en?.[q.id] || '';
   // Korean question text and the persona's English gloss are separate views of the same question.
-  p = { views: [conceptsOf(q.q), en ? conceptsOf(en) : null].filter((x) => x && x.size), bigrams: koBigrams(q.q), tokens: enTokens(en) }; profiles.set(q, p); return p;
+  p = { views: [conceptsOf(q.intentAlias || q.q), en ? conceptsOf(en) : null].filter((x) => x && x.size), bigrams: koBigrams(q.intentAlias || q.q), tokens: enTokens(en) }; profiles.set(q, p); return p;
 }
 
 // Concept weights per case (inverse document frequency over the case's questions): a concept that only one
@@ -118,6 +118,9 @@ function followUp(route, t, c, ctx, scored) {
 export function resolveUtterance(text, c, ctx = null) {
   const t = normalizeUtterance(text);
   if (!t) return { kind: 'empty' };
+  // An exact, unique canonical prompt is the same command as selecting that prompt.
+  const exact = (c.questions || []).filter(q => normalizeUtterance(q.q) === t);
+  if (exact.length === 1) return { kind: 'question', questionId: exact[0].id, score: 1 };
   const scored = (c.questions || []).map((q) => ({ q, score: scoreQuestion(t, q, c.id, c) })).sort((a, b) => b.score - a.score);
   const best = scored[0], second = scored[1];
   // A short meta utterance ("통역 불러 주세요", "hello") wins unless a question clearly matched as well.

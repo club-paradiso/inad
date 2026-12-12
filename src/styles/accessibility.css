@@ -48,3 +48,8 @@ body.pref-reduce-motion :is(*, *::before, *::after) { animation-duration: .001ms
   .tasknav button, #skipCall, .tutorial-actions button, .segmented button, .setting-toggle { min-height: var(--size-touch); }
   .option-grid button { min-height: var(--size-touch); }
 }
+
+body.pref-font-large :is(.docsheet .doc-field .field-value, .case-trace p, .ev p, .stage-caption, .debrief li, .atlas-section p) { font-size: max(18px, 1.125rem); }
+:is(#modalClose, #moreBtn, #uiLanguageBtn, #startLanguageBtn, #askMic, #langInterp, #langKo, #langEn, #assistBtn, #coachBanner button, .docitem, .wb-tab) { min-height: 44px; min-width: 44px; }
+:focus-visible { scroll-margin-block: 12px; }
+body:has(#startOverlay:not(.hide)) .booth-stage { background-image: none; }

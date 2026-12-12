@@ -23,8 +23,8 @@
 .kpi.warn b { color: #ffd17a; }
 .kpi.good b { color: #8fe0b2; }
 .kpi.bad b { color: #ff9b9b; }
-.top-actions { display: flex; gap: 4px; align-items: center; }
-.iconbtn { height: 30px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--r-1); color: #fff; font-size: var(--fs-compact); font-weight: 600; white-space: nowrap; background: transparent; transition: background var(--t-fast) var(--ease); }
+.top-actions { justify-self: end; display: flex; gap: 4px; align-items: center; }
+.iconbtn { min-width: 44px; height: 44px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--r-1); color: #fff; font-size: var(--fs-compact); font-weight: 600; white-space: nowrap; background: transparent; transition: background var(--t-fast) var(--ease); }
 .iconbtn:hover { background: rgba(255, 255, 255, .12); }
 .iconbtn[aria-pressed="true"] { border-color: rgba(143, 224, 178, .7); }
 .sound-led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #8fe0b2; margin-right: 6px; vertical-align: 1px; }
@@ -89,10 +89,14 @@ html[lang="ko"] .doctext small:not(:has(.doc-flag)) { display: none; }
 .story-case-strip { display: flex; align-items: center; gap: 12px; padding: 4px var(--s-4); background: var(--info-soft); border-bottom: 1px solid var(--border); font-size: var(--fs-label); }
 .story-case-mark { font-size: var(--fs-meta); letter-spacing: .1em; color: var(--info); border: 1px solid var(--info); padding: 2px 6px; border-radius: var(--r-1); }
 .story-case-copy { display: flex; gap: 10px; align-items: baseline; min-width: 0; flex: 1; }
-.story-case-copy b { white-space: nowrap; }
+.story-case-copy b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .story-case-copy span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .story-case-status { color: var(--text-2); }
-.story-case-strip button { height: 24px; padding: 0 10px; border: 1px solid var(--info); color: var(--info); border-radius: var(--r-1); background: var(--elevated); font-size: var(--fs-label); font-weight: 600; }
+@media (max-width: 767px) {
+  .story-case-strip { gap: 8px; padding: 0 8px; }
+  .story-case-strip :is(.story-case-mark, .story-case-status, .story-case-copy span) { display: none; }
+}
+.story-case-strip button { min-height: var(--size-touch); padding: 0 10px; border: 1px solid var(--info); color: var(--info); border-radius: var(--r-1); background: var(--elevated); font-size: var(--fs-label); font-weight: 600; }
 
 /* ---- case header: identity · stage stepper · readiness / time ---- */
 .casebar { display: grid; grid-template-columns: minmax(240px, 1fr) auto auto auto; align-items: center; gap: var(--s-5); padding: 0 var(--s-4); background: var(--surface); border-bottom: 1px solid var(--border); min-width: 0; }

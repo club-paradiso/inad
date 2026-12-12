@@ -93,7 +93,7 @@ export function createLivingPortrait(host, { onState, img: existing = null } = {
     const m = rig.mouth, x0 = m.x0 * W, x1 = m.x1 * W, y = m.y * H, chinY = rig.chin.y * H, mw = x1 - x0, mx = (x0 + x1) / 2;
     const px = open * MOTION.jaw.maxOpen * H; const pad = mw * 0.42;
     const rx0 = Math.floor(x0 - pad), rw = Math.ceil(mw + pad * 2), srcBottom = chinY + (chinY - y) * 0.18, srcH = srcBottom - y;
-    ctx.save(); ctx.fillStyle = 'rgba(26,15,13,0.82)'; ctx.beginPath(); ctx.ellipse(mx, y + px * 0.5, mw * 0.27, Math.max(0.5, px * 0.42), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = 'rgba(26,15,13,0.45)'; ctx.beginPath(); ctx.ellipse(mx, y + px * 0.5, mw * 0.27, Math.max(0.5, px * 0.42), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     work.width = rw; work.height = Math.ceil(srcH + px + 4); wctx.clearRect(0, 0, work.width, work.height);
     wctx.drawImage(img, rx0, y, rw, srcH, 0, px, rw, srcH + px * 0.15);
     featherMask(wctx, rw / 2, px + srcH * 0.42, rw / 2, srcH * 0.62);

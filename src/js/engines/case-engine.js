@@ -18,7 +18,7 @@ import { knownEvidence } from './disclosure.js';
 import { returnItineraryFor } from './return-itinerary-engine.js';
 import { documentRequestCopy } from './document-evidence-model.js';
 import { availableCompareSources, safeComparisonNote } from './comparison-ledger.js';
-import { saveProgressSnapshot, saveBestGrade, loadMeta, saveMeta, clearProgressSave } from './save-engine.js';
+import { loadProgressSave, saveProgressSnapshot, saveBestGrade, loadMeta, saveMeta, clearProgressSave } from './save-engine.js';
 import { applySessionCareer, applyDailyMissions, evaluateAchievements, achievementById, challengeEvaluation, challengeCfg, gradeRank } from './achievement-engine.js';
 import { advanceCampaign, finalizeStoryForCase, storyIsAnchor, storyChapterDef, recordStoryAction, campaignArc } from './campaign-engine.js';
 import { bus, notify } from '../services/bus.js';
@@ -33,7 +33,7 @@ export function caseMinimum(c = current()) { return legal.caseMinimum(c, languag
 
 export function initCase(skipCall = false) {
   const c = current();
-  Object.assign(state, { stage: 'PRIMARY', asked: new Set(), questionCounts: new Map(), looked: new Set(), performed: [], logs: [], queries: [], selectedDoc: 0, documentReviews: {}, comparisonNotes: {}, qcat: '기본사항', ended: false, caseStart: Date.now(), caseWorkSeconds: 18, refugeeStep: 0, forensic: false, investigation: false, arrestReview: false, repatriationStep: 0, discoveredClues: new Set(), procedureMode: null });
+  Object.assign(state, { stage: 'PRIMARY', asked: new Set(), questionCounts: new Map(), looked: new Set(), performed: [], logs: [], queries: [], selectedDoc: 0, documentReviews: {}, comparisonNotes: {}, comparisonResults: [], qcat: '기본사항', ended: false, caseStart: Date.now(), caseWorkSeconds: 18, refugeeStep: 0, forensic: false, investigation: false, arrestReview: false, repatriationStep: 0, discoveredClues: new Set(), procedureMode: null });
   if (state.guidance === 'guided' && state.caseIndex < 6) state.guidedGuardUsed = false;
   state.caseRejected = 0; state.boothDepthNoted = false;
   state.behavior = makeBehavior(c); state.language = languageProfileFor(c); state.party = travelPartyFor(c);
@@ -46,12 +46,14 @@ export function initCase(skipCall = false) {
   maybeStartFieldEvent();
   if (storyIsAnchor(c)) { const d = storyChapterDef(); addLog('system', `캠페인 연계사건 플래그: ${d.title}. 이전 사건과의 연관성은 원자료 확인 전까지 추정하지 마십시오.`); }
   bus.emit('case:init', { c, skipCall });
+  bus.emit('analytics', { name: 'case_start', caseId: c.id });
   const tutorial = state.guidance === 'guided' && state.caseIndex === 0 && !state.tutorialPrimaryShown;
   if (tutorial) state.tutorialPrimaryShown = true;
   return { c, callout: !skipCall, tutorial };
 }
 
 export function ask(q, repeat = false) {
+  if (state.ended || !q || !(current()?.questions || []).includes(q)) return { ok: false, invalid: true };
   // Free access, gated disclosure: any question may be asked at any time. Until its disclosure
   // conditions are met the passenger stays with what is already on record — nothing is marked
   // asked or performed, no clue is discovered, and the turn costs nothing (the same invariant the
@@ -83,6 +85,7 @@ export function ask(q, repeat = false) {
 }
 
 export function lookup(kind) {
+  if (state.ended || (kind !== 'party' && !Array.isArray(current()?.lookups?.[kind]))) return { ok: false };
   const c = current(); if (kind === 'forensic' && !c.lookups.forensic) return { ok: false };
   if (kind === 'party' && !travelPartyFor(c)) { notify.toast('연결된 동행여행 기록이 없습니다.'); return { ok: false }; }
   const repeat = state.looked.has(kind); spendWork(kind === 'forensic' ? 28 : 14, repeat ? 'repeat' : 'lookup');
@@ -326,6 +329,8 @@ export function finishCase(label) {
   advanceFieldEventAfterCase();
   const last = state.caseIndex === session.queue.length - 1;
   saveProgressSnapshot(state.caseIndex + 1);
+  bus.emit('analytics', { name: 'case_complete', caseId: c.id });
+  if (last) bus.emit('analytics', { name: 'session_complete', mode: state.sessionMode === 'case' ? 'live' : state.sessionMode });
   bus.emit('changed');
   return { c, t, label, seconds, procedure, effEval, caseEff, last, report, storyResult, pressure: pressureInfo(), backlog: simulatedBacklog(), clue: c.clues ? clueStats(c) : null, party: travelPartyFor(c), challenge: challengeCfg().id !== 'none' ? { cfg: challengeCfg(), eval: challengeEvaluation(false) } : null };
 }
@@ -348,7 +353,14 @@ export function persistCompletedSession(grade, extra = {}) {
   if (isShift) {
     const prev = meta.best[state.difficulty]; if (!prev || gradeRank(grade) > gradeRank(prev.grade) || (grade === prev.grade && overall > prev.overall)) meta.best[state.difficulty] = { grade, overall, endedAt: sess.endedAt, seed: session.seed };
   }
-  saveMeta(meta); state.sessionSaved = true; clearProgressSave();
+  const checkpoint = isShift ? loadProgressSave() : null;
+  if (checkpoint?.seed === session.seed) sess.checkpointAt = checkpoint.savedAt;
+  state.sessionSaved = saveMeta(meta);
+  if (!state.sessionSaved) {
+    state.newDailyRewards = []; state.newAchievements = [];
+    return null;
+  }
+  if (isShift && checkpoint?.seed === session.seed) clearProgressSave();
   state.newAchievements.forEach((id) => { const a = achievementById(id); if (a) notify.toast(`업적 해금 · ${a.name}`); });
   if (isShift && state.campaignId !== 'none') advanceCampaign(sess);
   return sess;

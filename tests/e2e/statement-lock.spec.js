@@ -2,7 +2,7 @@
 // Tests the vertical slice on ICN-S2-005 (TRAN VAN MINH):
 // 1. Arming a statement for comparison from the transcript
 // 2. Comparing with document field / lookup terminal
-// 3. Detecting the illegal broker contradiction and discovering clue tm4
+// 3. Separating historical contact data from identity or employment
 // 4. Keyboard dismissal with Escape
 // 5. Accessible feedback without penalties on non-conflicting checks
 
@@ -12,7 +12,7 @@ import * as H from './helpers.js';
 const target = process.env.INAD_TARGET || 'dist';
 test.skip(target === 'legacy', 'v11 Statement Lock only');
 
-test('statement lock: select transcript statement, compare with terminal lookup, verify contradiction payoff', async ({ page }) => {
+test('statement lock: select transcript statement, compare with terminal lookup, verify bounded follow-up', async ({ page }) => {
   const errors = await H.openGame(page);
 
   // 1. Enter Live Interview directly via the primary hero action
@@ -57,22 +57,18 @@ test('statement lock: select transcript statement, compare with terminal lookup,
   // 6. Click the contact lookup result to execute the comparison!
   await lookupLine.click();
 
-  // 7. Verify successful contradiction payoff!
-  await expect(dock).toHaveClass(/lock-matched/);
-  await expect(dock).toContainText('연락처 불법알선 의혹 대조');
-  await expect(dock).toContainText('불법취업 알선 번호');
-
-  // Verify clue tm4 is discovered on the clue board
-  const clueBoard = page.locator('#clueBoard');
-  await expect(clueBoard).toContainText('연락처 이상');
-
-  // Verify alert log message
-  await expect(page.locator('#log .msg.alert').last()).toContainText('연락처 불법알선 의혹');
-
+  await expect(dock).toHaveAttribute('data-status', 'discrepancy');
+  await expect(dock).toContainText('과거 알선 사건');
+  await expect(dock).toContainText('관계는 확인되지 않았습니다');
+  await expect(page.locator('#clueBoard')).toContainText('연락처 이상');
+  const after = await H.getState(page);
+  expect(after.performed).toContain('UNLOCK_Q_addressOwner');
+  expect(after.performed).not.toContain('UNLOCK_Q_jobOffer');
+  await expect(page.locator('#log')).not.toContainText('불법취업 알선 번호로 확인');
   await H.expectNoErrors(errors);
 });
 
-test('statement lock: job offer statement compared with tourist visa doc creates critical contradiction', async ({ page }) => {
+test('statement lock: reading a listing is not acceptance of work', async ({ page }) => {
   const errors = await H.openGame(page);
 
   // Enter Live Interview
@@ -82,6 +78,16 @@ test('statement lock: job offer statement compared with tourist visa doc creates
   // In ICN-S2-005, asking occupation and contact lookup unlocks jobOffer
   await H.ask(page, 'purpose');
   await H.ask(page, 'occupation');
+  const occupation = page.locator('#log .msg.alien', { hasText: '최근 일을' });
+  await occupation.locator('.msg-lock-btn').click();
+  await page.locator('#doclist .docitem', { hasText: '사증' }).click();
+  await page.locator('#docview [data-doc-key="VISA"][data-field-name="체류자격"] .doc-compare-btn').click();
+  await expect(page.locator('#statementLockDock')).toHaveAttribute('data-status', 'unrelated');
+  await expect(page.locator('#clueBoard')).not.toContainText('취업 관련 정보');
+  const first = await H.getState(page);
+  expect(first.looked).toEqual([]);
+  expect(first.performed).not.toContain('UNLOCK_Q_jobOffer');
+  await page.keyboard.press('Escape');
   await H.lookup(page, 'contact');
   await H.ask(page, 'jobOffer');
 
@@ -97,16 +103,15 @@ test('statement lock: job offer statement compared with tourist visa doc creates
 
   // Switch to VISA document in workbench
   await page.locator('#doclist .docitem', { hasText: '사증' }).click();
-  const visaField = page.locator('#docview .doc-field[data-doc-key="VISA"]').first();
+  const visaField = page.locator('#docview .doc-field[data-doc-key="VISA"][data-field-name="체류자격"]');
   await expect(visaField).toBeVisible();
 
   // Compare job statement with VISA document!
   await visaField.click();
 
-  // Payoff: Critical contradiction detected!
-  await expect(dock).toHaveClass(/lock-matched/);
-  await expect(dock).toContainText('결정적 모순');
-  await expect(dock).toContainText('관광 사증과 취업 의도 불일치');
+  await expect(dock).toHaveAttribute('data-status', 'discrepancy');
+  await expect(dock).toContainText('약속했다는 진술은 없습니다');
+  await expect(dock).not.toContainText('결정적 모순');
 
   // Clue tm6 discovered
   await expect(page.locator('#clueBoard')).toContainText('취업 관련 정보');

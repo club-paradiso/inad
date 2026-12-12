@@ -45,11 +45,11 @@ export function normalizeGraph(g) {
 }
 
 export function compareFacts(scenario, factIdA, factIdB) {
-  if (!scenario || !factIdA || !factIdB || factIdA === factIdB) return { ok: false, reason: 'invalid' };
+  if (!scenario || !factIdA || !factIdB || factIdA === factIdB) return { ok: false, status: 'invalid', reason: 'invalid' };
   const facts = scenario.facts || [];
   const factA = facts.find((f) => f.id === factIdA);
   const factB = facts.find((f) => f.id === factIdB);
-  if (!factA || !factB) return { ok: false, reason: 'unknown' };
+  if (!factA || !factB) return { ok: false, status: 'invalid', reason: 'unknown' };
 
   const found = (scenario.comparisons || []).find((c) =>
     (c.facts[0] === factIdA && c.facts[1] === factIdB) ||
@@ -57,14 +57,14 @@ export function compareFacts(scenario, factIdA, factIdB) {
   );
 
   if (found) {
-    return { ok: true, found: true, comparison: { ...found, facts: [factA, factB] } };
+    return { ok: true, found: true, status: ({ MATCH: 'consistent', CONFLICT: 'conflict', MISSING: 'discrepancy', UNVERIFIED: 'discrepancy' })[found.type], comparison: { ...found, facts: [factA, factB] } };
   }
   return {
-    ok: true, found: false,
+    ok: true, found: false, status: 'unassessed',
     comparison: {
       id: null, findingId: null, type: RELATIONSHIP_TYPES.UNVERIFIED,
-      title: { ko: '직접 연관 미확인', en: 'No direct link' },
-      explanation: { ko: '직접적인 일치나 모순이 확인되지 않았습니다.', en: 'No direct link.' },
+      title: { ko: '자동 대조 범위 밖', en: 'No automatic check' },
+      explanation: { ko: '이 조합은 직접 검토하세요. 일치 여부는 판단하지 않았습니다.', en: 'Review the pair manually. Agreement has not been established.' },
       unlocks: {}, facts: [factA, factB]
     }
   };

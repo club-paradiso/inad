@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+import * as H from './helpers.js';
+
+test.skip(process.env.INAD_TARGET === 'legacy', 'evidence handovers are a modular feature');
+
+test('holiday handover needs a real record, supports correction and stays within a narrow phone', async ({ page }) => {
+  const errors = await H.openGame(page);
+  await H.setSeed(page, 271828);
+  await H.chooseStartOption(page, '[data-campaign="holiday"]');
+  await H.startShift(page);
+  await H.jumpTo(page, await H.findQueueIndex(page, (q) => q.caseId === 'ICN-S1-002'));
+  const button = page.locator('#storyDossierBtn'), body = page.locator('#modalBody');
+  await expect(page.locator('#storyCaseStrip')).not.toContainText('HJ-42');
+  await button.click();
+  await expect(body).not.toContainText('HJ-42');
+  await expect(body.locator('[data-story-action]')).toHaveCount(0);
+  await page.locator('#storyBack').click();
+  await page.locator('#doclist .docitem', { hasText: '항공예약' }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(body).toContainText('HJ-42');
+  await expect(body).not.toContainText('배정 예약군');
+  const before = (await H.getState(page)).caseWorkSeconds;
+  const archive = body.locator('[data-story-action="archive"]');
+  const advertised = Number((await archive.innerText()).match(/\+(\d+)초/)[1]);
+  expect(advertised).toBeGreaterThan(0);
+  await archive.click();
+  await expect(body).toContainText('배정 예약군');
+  await body.locator('[data-story-review="different"]').click();
+  await expect(body).toContainText('다시 읽어');
+  await body.locator('[data-story-review="same"]').click();
+  await expect(body).toContainText('셔틀 배정까지');
+  expect((await H.getState(page)).caseWorkSeconds).toBe(before + advertised);
+  expect(await body.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  expect(await body.locator('[data-story-review]').evaluateAll((els) => els.every((el) => el.offsetWidth >= 44 && el.offsetHeight >= 44))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await H.expectNoErrors(errors);
+});

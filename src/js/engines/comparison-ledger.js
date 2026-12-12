@@ -1,3 +1,5 @@
+import { RELATIONS } from './comparison-rules.js';
+
 // Visible-record comparison helpers. Only already displayed passenger replies and executed
 // lookup results may be offered; never consult hidden case answers, resolution or required actions.
 // The notes are examiner-entered training annotations, not verified facts or legal verdict inputs.
@@ -33,4 +35,38 @@ export function comparisonSummary(st) {
 
 export function safeComparisonNote(text) {
   return String(text ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+}
+
+// A view of this encounter only. Never copy player prose or raw utterances into a saved report.
+// Source labels are resolved after matching IDs; human annotations stay separate from findings.
+export function inspectionTrace(c, st) {
+  const sources = availableCompareSources(st);
+  const label = (ref) => {
+    if (ref?.type === 'doc') {
+      const doc = c.docs.find((d) => d.k === ref.key);
+      return doc?.k === ref.key ? [doc.t, ref.fieldName].join(' · ') : '';
+    }
+    const item = sources.find((s) => s.id === (ref?.type === 'lookup' ? 'lookup:' + ref.kind : 'statement:' + ref?.logIndex));
+    return item?.ko || '';
+  };
+  // Preserve each observation. Retire an earlier prompt only when a named
+  // confirming pair exists. Order does not matter. This projection never awards credit.
+  const records = (st.comparisonResults || []).filter((r) => r.caseId === c.id && r.status !== 'invalid'
+    && label(r.source) && label(r.target));
+  const explanations = new Map();
+  for (const r of records) {
+    if (r.status !== 'consistent' || !r.id) continue;
+    const rule = RELATIONS[c.id]?.find(item => item.id === r.id);
+    if (rule?.explains) explanations.set(rule.explains, label(r.target));
+  }
+  const pairs = records.map((r) => ({
+    from: label(r.source), to: label(r.target), status: r.status,
+    explainedBy: r.status === 'discrepancy' ? explanations.get(r.id) : undefined, detail: r.description
+  }));
+  const notes = Object.values(st.comparisonNotes || {}).flatMap((n) => {
+    const doc = c.docs[n.docIndex], source = sources.find((s) => s.id === n.sourceId);
+    return doc && source ? [{ from: source.ko, to: doc.t, status: n.status }] : [];
+  });
+  const flagged = c.docs.filter((_, i) => st.documentReviews?.[i] === 'followup').map((d) => d.t);
+  return { pairs, notes, flagged };
 }

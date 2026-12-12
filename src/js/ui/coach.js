@@ -42,8 +42,8 @@ export function currentCoachStep(c = current()) {
       : (en ? 'Check what the passenger just told you, one point at a time. Only actions such as questions and lookups add to the work clock; reading does not.' : '첫 진술에서 들은 내용을 하나씩 구체적으로 확인해 보세요. 처리시간은 질문·조회 같은 작업에만 붙고, 화면을 읽는 시간은 세지 않아요.') };
   }
   if (step === 'evidence') return { step: 2, target: 'statement_lock', text: en
-    ? 'Compare the answer with a document or relevant record. Agreement is useful too; a contradiction is not a goal.'
-    : '답변을 서류나 관련 전산자료와 대조하세요. 일치하는 내용도 확인 결과예요. 반드시 모순을 찾을 필요는 없어요.' };
+    ? 'Select Compare by a reply, then a document field. Do both refer to the same person and time?'
+    : '답변 옆 ‘대조’를 누르고 서류의 항목을 고르세요. 일치하는 내용도 근거가 됩니다.' };
   if (step === 'assessment') return { step: 3, target: 'decision', text: en
     ? 'Review the facts you have checked. Ask more if needed, or make your own decision. This guidance does not certify readiness.'
     : '확인한 사실을 판단 화면에서 검토하세요. 필요한 질문을 더 하거나 직접 결정할 수 있어요. 안내 단계는 정답·심사 완료를 뜻하지 않아요.' };

@@ -14,7 +14,14 @@ export const bus = {
   emit(type, payload) {
     const set = listeners.get(type);
     if (!set) return;
-    for (const fn of [...set]) fn(payload);
+    for (const fn of [...set]) {
+      if (type !== 'analytics') fn(payload);
+      else {
+        // Optional observers cannot interrupt a command or another observer. Domain
+        // exceptions still propagate. Never log the payload, even on rejection.
+        try { fn(payload)?.catch?.(() => {}); } catch { /* discard this sample */ }
+      }
+    }
   },
   clear() { listeners.clear(); }
 };

@@ -20,6 +20,12 @@
 /assets/app.*
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/english-ui.*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/field-notes.*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/atlas-*
   Cache-Control: public, max-age=31536000, immutable
 

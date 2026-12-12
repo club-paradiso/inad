@@ -1,7 +1,11 @@
 # INAD — 입국심사관 시뮬레이션 (v13.0)
 
 Fictional immigration-inspection simulation (Korean UI with a selectable English UI, vanilla HTML/CSS/JS, modular static web application). One DOM adapts from 320px phones to 1440px+ workstations (승객 · 인터뷰 · 자료 · 판단 task navigation on phones, workspace + inspector on tablets, three-zone desk on desktop).
-Production: https://inad-gray.vercel.app
+[Production](https://inad-gray.vercel.app) · [대조와 인계 개편, 검토 방법과 전후 화면](docs/audit/evidence-desk-2026-12/README.md)
+
+The Vercel production alias pointed to main at cdfc9bce on 2026-12-13 KST. A Cloudflare Worker and matching static headers are also configured in this repository. Check the host's active revision before comparing a preview with production.
+
+To play locally, run `npm ci`, `npm run build`, then `node scripts/static-server.js dist 4173`. Open http://127.0.0.1:4173/ and select the first inspection. No model or flight-data key is needed.
 
 **v10 Live Interview & Statement Lock (Next-Generation Rebuild):** talk to the passenger by typing, push-to-talk or suggestions; capture statements and cross-examine them against documents and system records with Statement Lock (진술 대조); the
 deterministic engines still decide every fact and verdict. Start screen → 인터뷰 시작. Docs: `docs/next-product-audit.md`, `docs/v11-playtest-guide.md`, `docs/v10-product-vision.md`,

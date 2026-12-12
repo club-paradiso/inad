@@ -46,7 +46,7 @@ test.describe('V11 Playtest Evaluation Suites (Cohorts A, B, C)', () => {
     await H.expectNoErrors(errors);
   });
 
-  test('Cohort B (Investigation / Statement Lock): Capture statement, match against lookup, trigger contradiction & avatar reaction', async ({ page }) => {
+  test('Cohort B (Investigation / Statement Lock): Capture statement, match against lookup, limit a contact history finding to its source', async ({ page }) => {
     const errors = await H.openGame(page);
 
     // 1. Launch introductory case (ICN-S2-005)
@@ -78,15 +78,18 @@ test.describe('V11 Playtest Evaluation Suites (Cohorts A, B, C)', () => {
     await expect(lookupLine).toBeVisible();
 
     // 6. Click lookup line to execute statement comparison
+    const before = await H.getState(page);
     await lookupLine.click();
 
-    // 7. Contradiction detected
-    await expect(dock).toHaveClass(/lock-matched/, { timeout: 5000 });
-    await expect(dock.locator('.lock-tag.conflict')).toBeVisible();
-
-    // 8. Avatar stage enters hesitant reaction state
-    const stageState = page.locator('#stageState');
-    await expect(stageState).toHaveAttribute('data-label', '머뭇거리는 중');
+    // A number's history calls for clarification. It cannot determine the
+    // current passenger's intent or manufacture an emotional reaction.
+    await expect(dock).toHaveAttribute('data-status', 'discrepancy');
+    await expect(dock.locator('.lock-tag')).toHaveText('추가 자료 필요');
+    await expect(dock.locator('.lock-result-body')).toContainText('관계는 확인되지 않았습니다');
+    const after = await H.getState(page);
+    expect(after.behavior).toEqual(before.behavior);
+    expect(after.score).toBe(before.score);
+    expect(after.performed).not.toContain('UNLOCK_Q_jobOffer');
 
     await H.expectNoErrors(errors);
   });

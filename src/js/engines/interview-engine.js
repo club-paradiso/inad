@@ -106,7 +106,7 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   // no line, no cost, no turn; the UI offers the question and resubmits it with the examiner's own words.
   if (route.kind === 'question' && !questionId && (route.score ?? 1) < CONFIRM_BELOW) {
     const q = c.questions.find((x) => x.id === route.questionId);
-    if (q && questionUnlocked(q) && !state.asked.has(q.id)) { bus.emit('analytics', { name: 'interview_confirm', source: src }); return { kind: 'confirm', candidates: [q.id], text: raw }; }
+    if (q && questionUnlocked(q) && !state.asked.has(q.id)) { return { kind: 'confirm', candidates: [q.id], text: raw }; }
   }
   // Typed or spoken words that land on a follow-up whose answer is not disclosable yet are offered as the
   // open question that would establish it (e.g. "who lives at the address?" → the contact question). The
@@ -118,7 +118,7 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
     if (q && !questionUnlocked(q)) {
       const pre = (q.requires || []).filter((r) => r.startsWith('QUESTION_') && !state.performed.includes(r))
         .map((r) => c.questions.find((x) => x.id === r.slice(9))).find((x) => x && questionUnlocked(x) && !state.asked.has(x.id));
-      if (pre) { bus.emit('analytics', { name: 'interview_confirm', source: src }); return { kind: 'confirm', candidates: [pre.id], text: raw }; }
+      if (pre) { return { kind: 'confirm', candidates: [pre.id], text: raw }; }
     }
   }
   rec.counts[src]++;
@@ -206,7 +206,8 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   // suggestions read lastKind (interpreter after a misunderstanding): refresh once it is known
   if (result.kind === 'language') bus.emit('changed');
   bus.emit('interview', { ...result, source: src });
-  bus.emit('analytics', { name: 'interview_turn', source: src, kind: result.kind, mode: turn.via });
+  bus.emit('analytics', { name: 'interview_turn', caseId: c.id, source: src });
+  if (['ambiguous', 'unknown', 'multi', 'repeatCheck'].includes(result.kind)) bus.emit('analytics', { name: 'interview_clarification' });
   return result;
 }
 

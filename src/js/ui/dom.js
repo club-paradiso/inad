@@ -3,13 +3,13 @@ export const $ = (s, root = document) => root.querySelector(s);
 export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 export const byId = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-export function setText(id, text) { const el = byId(id); if (el) el.textContent = text; }
+export function setText(id, text) { const el = byId(id); if (el && el.textContent !== String(text)) el.textContent = text; }
 export function fmtClock(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 export function fmtDate(ts) { try { return new Date(ts).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return '-'; } }
 
 // Keyboard focus across innerHTML re-renders: renderers rebuild whole lists, which destroys the control the
 // user just activated and drops focus to <body>. Capture a stable key before rendering, restore after.
-const FOCUS_KEYS = ['id', 'data-qid', 'data-cat', 'data-i', 'data-airport', 'data-proc-act', 'data-proc-q', 'data-proc-lu', 'data-lu', 'data-task', 'data-code'];
+const FOCUS_KEYS = ['id', 'data-qid', 'data-cat', 'data-i', 'data-airport', 'data-proc-act', 'data-proc-q', 'data-proc-lu', 'data-lu', 'data-task', 'data-code', 'data-compare', 'data-review'];
 export function focusKey(el = document.activeElement) {
   if (!el || el === document.body || el === document.documentElement) return null;
   for (const a of FOCUS_KEYS) { const v = el.getAttribute?.(a); if (v) return [a, v]; }

@@ -189,7 +189,7 @@ test('cloudflare dist/_headers mirrors the vercel.json security and caching cont
     const matching = rules.filter((r) => r.path !== '/*' && 'cache-control' in r.headers && globToRegExp(r.path).test(url));
     assert.ok(matching.length <= 1, `${url}: at most one Cache-Control rule matches (got ${matching.map((m) => m.path)})`);
     const cc = matching[0]?.headers['cache-control'] || 'public, max-age=0, must-revalidate'; // platform default for unlisted paths
-    if (/\/assets\/(app|style|atlas-[a-z]+)\.[a-f0-9]+\.(js|css)$/.test(url)) assert.match(cc, /max-age=31536000, immutable/, `${url} hashed bundle is immutable`);
+    if (/\/assets\/(app|style|atlas-[a-z]+|english-ui|field-notes)\.[a-f0-9]+\.(js|css)$/.test(url)) assert.match(cc, /max-age=31536000, immutable/, `${url} hashed bundle is immutable`);
     else if (/^\/assets\/(portraits|scenes|audio)\//.test(url)) { assert.match(cc, /stale-while-revalidate/); assert.ok(!cc.includes('immutable'), 'unhashed portraits are not immutable'); }
     else assert.match(cc, /must-revalidate/, `${url} revalidates`);
   }
@@ -259,6 +259,9 @@ test('v11: international case libraries ship as on-demand hashed files, not in t
   // Authored overseas case text stays out of the entry bundle.
   assert.ok(!js.includes('Avery Morgan'), 'case content is not inlined into app bundle');
   const dynamicImports = [...js.matchAll(/import\("([^"]+)"\)/g)].map((m) => m[1]);
-  // the only other on-demand file is the debrief field notes (its own test above)
-  assert.ok(dynamicImports.every((p) => /^\.\/(atlas-(ca|gb|nz)|field-notes)\.[a-f0-9]{8}\.js$/.test(p)), `only case libraries and field notes are dynamic: ${dynamicImports}`);
+  const dictionary = assets.find((p) => /^english-ui\.[a-f0-9]{8}\.js$/.test(p));
+  assert.ok(dictionary && dynamicImports.includes('./' + dictionary));
+  assert.ok(!html.includes(dictionary) && !js.includes('Change regular-duty posting'));
+  assert.ok(fs.readFileSync(path.join(distDir, 'assets', dictionary), 'utf8').includes('Change regular-duty posting'));
+  assert.ok(dynamicImports.every((p) => /^\.\/(atlas-(ca|gb|nz)|field-notes|english-ui)\.[a-f0-9]{8}\.js$/.test(p)), `only case libraries, English UI and field notes are dynamic: ${dynamicImports}`);
 });
