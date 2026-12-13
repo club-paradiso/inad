@@ -354,6 +354,7 @@
   .mclose { min-height: 36px; }
   .mb { padding: 14px 16px calc(16px + var(--safe-bottom)); }
   .report-person { grid-template-columns: 56px minmax(0, 1fr); }
+  .report-person .report { grid-template-columns: repeat(2, minmax(0,1fr)); overflow-wrap: anywhere; }
   .report-person img { width: 56px; height: 70px; }
   .docmodal { padding: 12px; }
   .docmodal th { width: 96px; }

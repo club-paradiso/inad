@@ -99,7 +99,7 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   const persona = personaFor(c.id);
   let route;
   if (questionId) route = (c.questions || []).some((q) => q.id === questionId) ? { kind: 'question', questionId } : { kind: 'unknown', candidates: [] };
-  else route = resolveUtterance(raw, c, { lastTopic: rec.memory.lastTopic });
+  else route = resolveUtterance(raw, c, { lastTopic: rec.memory.lastAnswered });
   if (route.kind === 'empty') return { kind: 'empty' };
   // A loose typed/spoken match to an open, not-yet-asked question is confirmed before anything is recorded:
   // a wrong route would put a question the examiner did not ask into the official record. Nothing happens yet —
@@ -116,10 +116,23 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   if (route.kind === 'question' && !questionId && (route.score ?? 1) < REDIRECT_BELOW) {
     const q = c.questions.find((x) => x.id === route.questionId);
     if (q && !questionUnlocked(q)) {
-      const pre = (q.requires || []).filter((r) => r.startsWith('QUESTION_') && !state.performed.includes(r))
-        .map((r) => c.questions.find((x) => x.id === r.slice(9))).find((x) => x && questionUnlocked(x) && !state.asked.has(x.id));
-      if (pre) { return { kind: 'confirm', candidates: [pre.id], text: raw }; }
+      const [pre] = openCandidates(c, [q.id]);
+      if (pre) return { kind: 'confirm', candidates: [pre], text: raw, prerequisite: true };
     }
+  }
+  // A clarification is an editor action, not an answer or a failed communication attempt.
+  const clarify = (kind, candidates) => {
+    bus.emit('analytics', { name: 'interview_clarification', caseId: c.id });
+    return { kind, candidates, clarification: true };
+  };
+  if (route.kind === 'question' && state.asked.has(route.questionId) &&
+      (via === 'model' || (!questionId && (route.score ?? 1) < REPEAT_CONFIRM_BELOW))) {
+    return clarify('repeatCheck', [route.questionId]);
+  }
+  const topic = route.kind === 'unknown' && !route.unavailable ? publicTopic(raw) : null;
+  const publicLine = topic && publicAnswer(c, topic);
+  if (route.kind === 'ambiguous' || (route.kind === 'unknown' && !route.offTopic && !publicLine)) {
+    return clarify(route.kind, openCandidates(c, route.candidates || []));
   }
   rec.counts[src]++;
   const turn = { at: state.caseWorkSeconds, source: src, kind: route.kind, questionId: route.questionId || null, via: via === 'model' ? 'model' : questionId ? 'button' : 'lexicon' };
@@ -131,13 +144,7 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   if (route.kind === 'question') {
     const q = c.questions.find((x) => x.id === route.questionId);
     const typed = !!raw && normalizeUtterance(raw) !== normalizeUtterance(q.q);
-    // a model-classified question is treated like a lexicon match: an already-answered one is confirmed first
-    const loose = via === 'model' || (!questionId && (route.score ?? 1) < REPEAT_CONFIRM_BELOW);
-    if (loose && state.asked.has(q.id)) {
-      heard(raw, src, rec, { offRecord: true }); addLog('officer', raw); rec.pending = null;
-      sayOffRecord(pick(persona.repeatCheck, n), 'confused', c, rec); bus.emit('changed');
-      result = { kind: 'repeatCheck', candidates: [q.id], mood: 'confused' };
-    } else if (!questionUnlocked(q)) {
+    if (!questionUnlocked(q)) {
       // Disclosure condition not met: the passenger stays with what is on record. Nothing is marked asked.
       rec.withheld++; heard(raw || q.q, src, rec, { matched: q.id, offRecord: true }); addLog('officer', raw || q.q); rec.pending = null;
       sayOffRecord(persona.withheld?.[q.id] || persona.withheldDefault, 'withheld', c, rec);
@@ -174,16 +181,16 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
     // Two questions in one breath: the passenger asks to take them one at a time; nothing is recorded or costed.
     rec.unmatched++; heard(raw, src, rec, { offRecord: true }); addLog('officer', raw); rec.pending = null;
     sayOffRecord(pick(persona.multi, n), 'considered', c, rec); bus.emit('changed');
-    result = { kind: 'multi', candidates: route.candidates.slice(0, 2), mood: 'considered' };
-  } else if (route.kind === 'unknown' && publicAnswer(c, publicTopic(raw))) {
+    result = { kind: 'multi', candidates: openCandidates(c, route.candidates.slice(0, 2)), mood: 'considered' };
+  } else if (publicLine) {
     // Not a question of this case, but the submitted documents answer it: say what is already on record.
     heard(raw, src, rec, { offRecord: true }); addLog('officer', raw); rec.pending = null;
-    sayOffRecord(publicAnswer(c, publicTopic(raw)), 'plain', c, rec); bus.emit('changed');
-    result = { kind: 'public', topic: publicTopic(raw), mood: 'plain' };
+    sayOffRecord(publicLine, 'plain', c, rec); bus.emit('changed');
+    result = { kind: 'public', topic, mood: 'plain' };
   } else {
-    // Not understood, or two questions fit equally: no fact is produced; the examiner rephrases or picks.
+    // A genuinely off-topic question can still get a conversational reply.
     rec.unmatched++; heard(raw, src, rec, { offRecord: true }); addLog('officer', raw); rec.pending = null;
-    sayOffRecord(pick(route.kind === 'unknown' && route.offTopic && persona.offTopic ? persona.offTopic : persona.clarify, n), 'confused', c, rec);
+    sayOffRecord(pick(persona.offTopic || persona.clarify, n), 'confused', c, rec);
     bus.emit('changed');
     result = { kind: route.kind, candidates: openCandidates(c, route.candidates || []), mood: 'confused' };
   }
@@ -207,7 +214,7 @@ export function submitUtterance({ text = '', questionId = null, source = 'text',
   if (result.kind === 'language') bus.emit('changed');
   bus.emit('interview', { ...result, source: src });
   bus.emit('analytics', { name: 'interview_turn', caseId: c.id, source: src });
-  if (['ambiguous', 'unknown', 'multi', 'repeatCheck'].includes(result.kind)) bus.emit('analytics', { name: 'interview_clarification' });
+  if (result.kind === 'multi') bus.emit('analytics', { name: 'interview_clarification', caseId: c.id });
   return result;
 }
 

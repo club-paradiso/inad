@@ -8,7 +8,7 @@ import { cues } from '../services/audio.js';
 import { bus } from '../services/bus.js';
 import { getLocale } from '../services/i18n.js';
 import { closeModal } from './modals.js';
-import { showTask } from './task-nav.js';
+import { showTask, isPhone } from './task-nav.js';
 
 const t = (ko, en) => getLocale() === 'en' ? en : ko;
 const statuses = {
@@ -108,6 +108,18 @@ export function renderStatementLockDock() {
   if (!dock) return;
   if (activeLock && (selectionLog !== state.logs || state.ended)) { clearStatementLock(); return; }
   updateTargets();
+  // Keep the exact words available without switching away from the document.
+  const pin = byId('pinnedReply');
+  pin.hidden = !activeLock || !!lastResult;
+  if (pin.hidden) pin.open = false;
+  else {
+    pin.querySelector('summary').textContent = t('선택한 진술', 'Statement') + ' ' + (activeLock.logIndex + 1) + ' · ' + activeLock.text;
+    const lead = state.logs[activeLock.logIndex]?.lead;
+    pin.querySelector('blockquote').textContent = (lead ? lead + ' ' : '') + activeLock.text;
+    const cancel = pin.querySelector('button');
+    cancel.textContent = t('대조 취소', 'Cancel comparison');
+    cancel.onclick = () => { clearStatementLock(); $('.wb-tab.on')?.focus(); };
+  }
   if (lastResult) $$('.doc-lock-feedback [data-follow]').forEach((btn) => {
     if (state.asked.has(btn.dataset.follow)) btn.remove();
   });
@@ -254,6 +266,7 @@ export function bindStatementLockListeners() {
       const q = current().questions.find((item) => item.id === follow.dataset.follow);
       if (!q || state.asked.has(q.id)) return;
       if (follow.closest('.doc-modal-wrap')) closeModal();
+      if (isPhone()) clearStatementLock();
       showTask('interview');
       $$('#qtabs .qtab').find((tab) => tab.dataset.cat === q.cat)?.click();
       const target = $$('#questions [data-qid]').find((b) => b.dataset.qid === q.id);

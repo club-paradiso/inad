@@ -27,7 +27,7 @@ export const RELATIONS = {
   ],
   'ICN-S1-003': [
     rule('status', 'residence', doc('RESIDENCE CARD', 0, 'F-2'), same, '체류자격', '양쪽 모두 F-2입니다. 만료일은 별도 항목입니다.', 'expiry'),
-    rule('expiry', 'expiry', doc('RESIDENCE CARD', 1, '2027-04-14'), clash, '체류기간 만료일', '진술은 2027년 6월, 등록증은 4월 14일입니다. 자격 조회에서 확인되는 범위를 살펴보세요.', 'trip'),
+    { ...rule('expiry', 'expiry', doc('RESIDENCE CARD', 1, '2027-04-14'), clash, '체류기간 만료일', '진술은 2027년 6월, 등록증은 4월 14일입니다. 입국자격 조회로는 현재 유효한지만 알 수 있습니다.', 'trip'), validityLookup: 'visa' },
     rule('address', 'address', doc('RESIDENCE CARD', 3, 'SEOUL MAPO-GU'), same, '신고 주소', '서울 마포구라는 진술과 등록증의 체류지가 맞습니다.', 'job', 'contact')
   ],
   'ICN-S1-004': [
@@ -46,7 +46,7 @@ export const RELATIONS = {
     rule('funds', 'funds', said('return'), more, '귀국 비용', '현재 소지금과 나중에 표를 사겠다는 계획만으로는 구매 방법을 알 수 없습니다.', 'returnMoney')
   ],
   'ICN-S2-006': [
-    rule('holder', 'hotel', doc('HOTEL', 0, 'NADIA PUTRI'), more, '예약자와 투숙객', '다른 사람이 예약한 경우입니다. 실제 투숙객으로 누구를 올렸는지 물어보세요.', 'bookingName'),
+    { ...rule('holder', 'hotel', doc('HOTEL', 0, 'NADIA PUTRI'), more, '예약자와 투숙객', '다른 사람이 예약한 경우입니다. 실제 투숙객으로 누구를 올렸는지 물어보세요.', 'bookingName'), explainWith: { questionId: 'bookingName', lookup: 'contact' } },
     { ...rule('guests', 'bookingName', doc('HOTEL', 1, 'NADIA PUTRI + SITI RAHMA'), same, '동반 투숙', '예약한 친구와 승객 두 이름이 모두 있습니다. 공동 숙박은 설명되지만 항공 일정은 별개입니다.', 'friend'), explains: 'holder' },
     rule('flight', 'return', doc('PNR', 1, 'GA879'), same, '출국편', '귀국편으로 말한 GA879가 예약에 있습니다.', 'work', 'pnr'),
     rule('companion', 'friend', doc('PNR', 2, 'NADIA PUTRI'), same, '동행인', '함께 왔다고 한 친구의 이름이 동반 예약에 있습니다.', 'itinerary')
@@ -153,7 +153,7 @@ export function compareEvidence(source, target, context) {
   if (relation) {
     if (relation.requiresLookup && !looked.has(relation.requiresLookup)) {
       const name = { pnr: '항공 예약', contact: '국내관계', history: '출입국기록' }[relation.requiresLookup];
-      return { status: more, title: '추가 자료 필요', description: name + ' 조회 후 다시 대조하세요.' };
+      return { status: more, requiredLookup: relation.requiresLookup, title: '추가 자료 필요', description: name + ' 조회 후 다시 대조하세요.' };
     }
     const { id, status, title, description, followUp } = relation;
     return { id, status, title, description, followUp };

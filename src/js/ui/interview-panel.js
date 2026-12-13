@@ -5,12 +5,13 @@
 import { $, $$, byId, esc, withFocus, markOverflow } from './dom.js';
 import { state, assistLevel } from '../state.js';
 import { current } from '../engines/queue-engine.js';
+import { PERSONAS } from '../../data/personas.js';
 import { getTraveler } from '../engines/traveler-engine.js';
 import { suggestQuestions } from '../engines/suggestion-engine.js';
 import { communicationReady } from '../engines/language-engine.js';
 import { liveRecord } from '../engines/interview-engine.js';
 import { currentLockedStatement } from './statement-lock.js';
-import { showTask, followsRecord } from './task-nav.js';
+import { showTask, followsRecord, scrollToReply } from './task-nav.js';
 import { inspectionStep } from '../engines/inspection-workflow.js';
 import { getLocale } from '../services/i18n.js';
 import { resolveLogQuestionId } from '../engines/statement-lock-engine.js';
@@ -49,7 +50,8 @@ function followReplies(log, count) {
   count.before(jump);
   log.tabIndex = 0;
   jump.onclick = () => {
-    log.scrollTop = log.scrollHeight;
+    log.dataset.follow = 'true';
+    scrollToReply(log);
     log.focus({ preventScroll: true });
     jump.hidden = true;
   };
@@ -61,7 +63,7 @@ function followReplies(log, count) {
   }, { passive: true });
   // Let the transcript settle after the coach, comparison or keyboard changes its height.
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
-    if (log.clientHeight && log.dataset.follow === 'true') log.scrollTop = log.scrollHeight;
+    if (log.clientHeight && log.dataset.follow === 'true') scrollToReply(log);
   }).observe(log);
   return jump;
 }
@@ -77,7 +79,9 @@ export function renderLog() {
   if (same && shownLog.n === logs.length && !shownLog.pending.size) return;
   const c = current(), t = c ? getTraveler(c.travelerId) : null;
   const jump = byId('latestReply') || followReplies(e, count);
-  const atBottom = followsRecord(e);
+  // Capture the reader's last choice, not a transient gap while the
+  // keyboard, a confirmation prompt or a longer reply is being laid out.
+  const atBottom = e.dataset.follow !== 'false';
   const oldPending = shownLog.pending.size;
   if (same) {
     // replies that were held back are swapped in place (a text change the live region announces once)
@@ -99,7 +103,7 @@ export function renderLog() {
   shownLog.list = logs; shownLog.n = logs.length;
   e.dataset.follow = String(!same || atBottom);
   if (!same || atBottom) {
-    if (e.clientHeight) e.scrollTop = e.scrollHeight;
+    if (e.clientHeight) scrollToReply(e);
     jump.hidden = true;
   } else if (newReply) {
     jump.textContent = getLocale() === 'en' ? 'New reply ↓' : '새 답변 ↓';
@@ -109,7 +113,9 @@ export function renderLog() {
 
 // Beginner wayfinding is presentation only: it never submits a verdict or reveals hidden facts.
 // Only already-unlocked suggested questions are offered, and experienced players keep the full desk.
-function promptText(q) {
+export function promptText(q) {
+  const english = getLocale() === 'en' && PERSONAS[current()?.id]?.en?.[q.id];
+  if (english) return english;
   const prompt = q.observedPrompt;
   return prompt && current()?.docs.some((doc, i) => doc.k === prompt.doc && state.performed.includes('DOC_READ_' + i)) ? prompt.text : q.q;
 }
@@ -211,8 +217,28 @@ function appendInterviewQuestion(box, questionButton, q, needsInterp, ask) {
   box.appendChild(group);
 }
 
+function sizeQuestions(expand) {
+  const toggle = byId('expandQuestions');
+  toggle.closest('.panel-interview').classList.toggle('catalogue-open', expand);
+  toggle.setAttribute('aria-expanded', String(expand));
+  toggle.textContent = getLocale() === 'en' ? (expand ? 'Less' : 'More') : (expand ? '접기' : '펼치기');
+}
+
 export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} } = {}) {
   const c = current(); const cats = [...new Set(c.questions.map((q) => q.cat))];
+  const toggle = byId('expandQuestions');
+  if (!toggle.onclick) {
+    const open = () => toggle.getAttribute('aria-expanded') === 'true';
+    toggle.onclick = () => sizeQuestions(!open());
+    toggle.parentElement.addEventListener('keydown', (e) => {
+      if (open() && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sizeQuestions(false); toggle.focus(); }
+    });
+    byId('questions').addEventListener('click', (e) => {
+      if (open() && e.target.closest('button')) sizeQuestions(false);
+    }, true);
+    byId('askInput').addEventListener('focus', () => sizeQuestions(false));
+  }
+  sizeQuestions(viewCase === state.logs && toggle.getAttribute('aria-expanded') === 'true');
   if (viewCase !== state.logs) { viewCase = state.logs; view = SUGGEST; }
   if (!cats.includes(state.qcat)) state.qcat = cats[0];
   const level = assistLevel(); const sugg = currentSuggestions();
@@ -223,7 +249,7 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
     return { key: x, label: x, extra: done ? `${done}건` : '' }; })];
   // APG tabs: one Tab stop (the selected tab), arrows/Home/End move and select, #questions is the tab panel.
   byId('qtabs').innerHTML = tabs.map((x, i) => { const on = x.key === SUGGEST ? view === SUGGEST : view !== SUGGEST && x.key === state.qcat; const ci = i - 1; return `<button type="button" class="qtab ${x.key === SUGGEST ? 'qtab-suggest ' : ''}${on ? 'on' : ''}" role="tab" id="qtab-${i}" aria-controls="questions" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-cat="${esc(x.key)}"${x.key === SUGGEST ? '' : ` data-hotkey="${Math.min(6, ci + 1)}"`}>${esc(x.label)} <span class="qtab-count">${esc(x.extra)}</span></button>`; }).join('');
-  $$('#qtabs .qtab').forEach((b) => { b.onclick = () => { if (b.dataset.cat === SUGGEST) view = SUGGEST; else { view = 'cat'; state.qcat = b.dataset.cat; } withFocus(() => renderQuestions(onAsk, { onSuggest, onAction })); }; });
+  $$('#qtabs .qtab').forEach((b) => { b.onclick = () => { byId('questions').scrollTop = 0; if (b.dataset.cat === SUGGEST) view = SUGGEST; else { view = 'cat'; state.qcat = b.dataset.cat; } withFocus(() => renderQuestions(onAsk, { onSuggest, onAction })); }; });
   if (!renderQuestions.keys) { renderQuestions.keys = true; byId('qtabs').addEventListener('keydown', (e) => { const all = $$('#qtabs .qtab'), i = all.indexOf(document.activeElement), next = tabKey(e.key, i, all.length); if (i < 0 || next === null) return; e.preventDefault(); all[next].click(); $$('#qtabs .qtab')[next]?.focus(); }); }
   markOverflow(byId('qtabs'));
   const box = byId('questions'); box.innerHTML = '';

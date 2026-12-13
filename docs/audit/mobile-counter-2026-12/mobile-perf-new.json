@@ -1,0 +1,477 @@
+{
+  "time": "2026-12-13T04:43:57.354Z",
+  "browser": "158.0.8127.0",
+  "node": "v24.24.0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "throttle": 1,
+  "runs": 5,
+  "assets": [
+    {
+      "file": "index.html",
+      "raw": 28681,
+      "gzip": 9171
+    },
+    {
+      "file": "assets/style.17593390.css",
+      "raw": 191447,
+      "gzip": 34519
+    },
+    {
+      "file": "assets/app.a3ec65e6.js",
+      "raw": 752023,
+      "gzip": 254780
+    }
+  ],
+  "gzipBytes": 298470,
+  "nodeRosterMs": {
+    "n": 200,
+    "median": 0.313,
+    "p95": 0.574,
+    "sd": 0.394
+  },
+  "sessions": [
+    {
+      "ctaMs": 171.8000000002794,
+      "requests": 6,
+      "transferBytes": 1050385,
+      "portraitCount": 0,
+      "bodyBytes": 1048585,
+      "liveMs": 76.6999999997206,
+      "turns": [
+        {
+          "id": "hotel",
+          "dispatchMs": 26,
+          "feedbackMs": 31.2,
+          "transcriptMs": 776.9,
+          "mutations": 68,
+          "countWrites": 2
+        },
+        {
+          "id": "bookingName",
+          "dispatchMs": 9.1,
+          "feedbackMs": 28.3,
+          "transcriptMs": 445.8,
+          "mutations": 69,
+          "countWrites": 3
+        },
+        {
+          "id": "return",
+          "dispatchMs": 9.4,
+          "feedbackMs": 28.6,
+          "transcriptMs": 446.6,
+          "mutations": 68,
+          "countWrites": 2
+        }
+      ],
+      "answering": {
+        "wallMs": 1684.805,
+        "taskMs": 197.52,
+        "scriptMs": 41.955,
+        "layoutMs": 28.074,
+        "busyPct": 11.724
+      },
+      "actions": {
+        "switchMs": [
+          35.60000000009313,
+          37.5,
+          49.60000000009313,
+          33.39999999990687,
+          32.6999999997206
+        ],
+        "zoomMs": 54.5,
+        "pinMs": 31.799999999813735,
+        "compareMs": 81.5,
+        "long": [
+          [
+            14269,
+            69
+          ]
+        ],
+        "intervals": 118,
+        "over25ms": 5
+      }
+    },
+    {
+      "ctaMs": 157.39999999990687,
+      "requests": 6,
+      "transferBytes": 1050385,
+      "portraitCount": 0,
+      "bodyBytes": 1048585,
+      "liveMs": 75.79999999981374,
+      "turns": [
+        {
+          "id": "hotel",
+          "dispatchMs": 49.7,
+          "feedbackMs": 81.8,
+          "transcriptMs": 793.2,
+          "mutations": 68,
+          "countWrites": 2
+        },
+        {
+          "id": "bookingName",
+          "dispatchMs": 9.8,
+          "feedbackMs": 27.6,
+          "transcriptMs": 445.8,
+          "mutations": 69,
+          "countWrites": 3
+        },
+        {
+          "id": "return",
+          "dispatchMs": 10.1,
+          "feedbackMs": 28.7,
+          "transcriptMs": 447.2,
+          "mutations": 68,
+          "countWrites": 2
+        }
+      ],
+      "answering": {
+        "wallMs": 1699.912,
+        "taskMs": 323.079,
+        "scriptMs": 78.461,
+        "layoutMs": 39.191,
+        "busyPct": 19.006
+      },
+      "actions": {
+        "switchMs": [
+          34.10000000009313,
+          24.399999999906868,
+          49.299999999813735,
+          32.90000000037253,
+          33
+        ],
+        "zoomMs": 49.6999999997206,
+        "pinMs": 33.10000000009313,
+        "compareMs": 33.5,
+        "long": [
+          [
+            2206,
+            53
+          ]
+        ],
+        "intervals": 114,
+        "over25ms": 5
+      }
+    },
+    {
+      "ctaMs": 124.6999999997206,
+      "requests": 6,
+      "transferBytes": 1050385,
+      "portraitCount": 0,
+      "bodyBytes": 1048585,
+      "liveMs": 113.5,
+      "turns": [
+        {
+          "id": "hotel",
+          "dispatchMs": 56.7,
+          "feedbackMs": 64.4,
+          "transcriptMs": 809.9,
+          "mutations": 68,
+          "countWrites": 2
+        },
+        {
+          "id": "bookingName",
+          "dispatchMs": 47.7,
+          "feedbackMs": 79.8,
+          "transcriptMs": 483.7,
+          "mutations": 69,
+          "countWrites": 3
+        },
+        {
+          "id": "return",
+          "dispatchMs": 15.5,
+          "feedbackMs": 27.2,
+          "transcriptMs": 440.1,
+          "mutations": 68,
+          "countWrites": 2
+        }
+      ],
+      "answering": {
+        "wallMs": 1763.843,
+        "taskMs": 394.128,
+        "scriptMs": 109.222,
+        "layoutMs": 49.511,
+        "busyPct": 22.345
+      },
+      "actions": {
+        "switchMs": [
+          26.299999999813735,
+          32.799999999813735,
+          48.39999999990687,
+          33.10000000009313,
+          33.299999999813735
+        ],
+        "zoomMs": 40.5,
+        "pinMs": 34.10000000009313,
+        "compareMs": 33.89999999990687,
+        "long": [
+          [
+            2263,
+            59
+          ],
+          [
+            3088,
+            51
+          ]
+        ],
+        "intervals": 117,
+        "over25ms": 3
+      }
+    },
+    {
+      "ctaMs": 155.29999999981374,
+      "requests": 6,
+      "transferBytes": 1050385,
+      "portraitCount": 0,
+      "bodyBytes": 1048585,
+      "liveMs": 117.29999999981374,
+      "turns": [
+        {
+          "id": "hotel",
+          "dispatchMs": 28.5,
+          "feedbackMs": 34.4,
+          "transcriptMs": 786.3,
+          "mutations": 68,
+          "countWrites": 2
+        },
+        {
+          "id": "bookingName",
+          "dispatchMs": 9.5,
+          "feedbackMs": 29.6,
+          "transcriptMs": 454.9,
+          "mutations": 69,
+          "countWrites": 3
+        },
+        {
+          "id": "return",
+          "dispatchMs": 10.3,
+          "feedbackMs": 19.7,
+          "transcriptMs": 436.9,
+          "mutations": 68,
+          "countWrites": 2
+        }
+      ],
+      "answering": {
+        "wallMs": 1707.109,
+        "taskMs": 320.164,
+        "scriptMs": 59.164,
+        "layoutMs": 26.222,
+        "busyPct": 18.755
+      },
+      "actions": {
+        "switchMs": [
+          28.899999999906868,
+          33.200000000186265,
+          33.299999999813735,
+          34.1999999997206,
+          32.10000000009313
+        ],
+        "zoomMs": 34.90000000037253,
+        "pinMs": 33.10000000009313,
+        "compareMs": 49.5,
+        "long": [],
+        "intervals": 116,
+        "over25ms": 4
+      }
+    },
+    {
+      "ctaMs": 123.60000000009313,
+      "requests": 6,
+      "transferBytes": 1050385,
+      "portraitCount": 0,
+      "bodyBytes": 1048585,
+      "liveMs": 66,
+      "turns": [
+        {
+          "id": "hotel",
+          "dispatchMs": 62.1,
+          "feedbackMs": 89.1,
+          "transcriptMs": 810.8,
+          "mutations": 68,
+          "countWrites": 2
+        },
+        {
+          "id": "bookingName",
+          "dispatchMs": 12.5,
+          "feedbackMs": 31.1,
+          "transcriptMs": 452.3,
+          "mutations": 69,
+          "countWrites": 3
+        },
+        {
+          "id": "return",
+          "dispatchMs": 21.1,
+          "feedbackMs": 36.3,
+          "transcriptMs": 454.8,
+          "mutations": 68,
+          "countWrites": 2
+        }
+      ],
+      "answering": {
+        "wallMs": 1736.009,
+        "taskMs": 334.936,
+        "scriptMs": 74.408,
+        "layoutMs": 64.724,
+        "busyPct": 19.293
+      },
+      "actions": {
+        "switchMs": [
+          43.1999999997206,
+          49.299999999813735,
+          70.10000000009313,
+          205.20000000018626,
+          207.89999999990687
+        ],
+        "zoomMs": 68.6999999997206,
+        "pinMs": 34.89999999990687,
+        "compareMs": 48.200000000186265,
+        "long": [
+          [
+            2412,
+            65
+          ],
+          [
+            4240,
+            53
+          ],
+          [
+            4309,
+            184
+          ],
+          [
+            4514,
+            186
+          ]
+        ],
+        "intervals": 117,
+        "over25ms": 9
+      }
+    }
+  ],
+  "summary": {
+    "ctaMs": {
+      "n": 5,
+      "median": 155.3,
+      "p95": 171.8,
+      "sd": 19.162
+    },
+    "requests": {
+      "n": 5,
+      "median": 6,
+      "p95": 6,
+      "sd": 0
+    },
+    "transferBytes": {
+      "n": 5,
+      "median": 1050385,
+      "p95": 1050385,
+      "sd": 0
+    },
+    "portraitCount": {
+      "n": 5,
+      "median": 0,
+      "p95": 0,
+      "sd": 0
+    },
+    "bodyBytes": {
+      "n": 5,
+      "median": 1048585,
+      "p95": 1048585,
+      "sd": 0
+    },
+    "liveMs": {
+      "n": 5,
+      "median": 76.7,
+      "p95": 117.3,
+      "sd": 21.222
+    },
+    "dispatchMs": {
+      "n": 15,
+      "median": 15.5,
+      "p95": 62.1,
+      "sd": 18.595
+    },
+    "feedbackMs": {
+      "n": 15,
+      "median": 31.1,
+      "p95": 89.1,
+      "sd": 22.622
+    },
+    "transcriptMs": {
+      "n": 15,
+      "median": 454.8,
+      "p95": 810.8,
+      "sd": 162.939
+    },
+    "mutations": {
+      "n": 15,
+      "median": 68,
+      "p95": 69,
+      "sd": 0.471
+    },
+    "countWrites": {
+      "n": 15,
+      "median": 2,
+      "p95": 3,
+      "sd": 0.471
+    },
+    "zoomMs": {
+      "n": 5,
+      "median": 49.7,
+      "p95": 68.7,
+      "sd": 11.728
+    },
+    "pinMs": {
+      "n": 5,
+      "median": 33.1,
+      "p95": 34.9,
+      "sd": 1.047
+    },
+    "compareMs": {
+      "n": 5,
+      "median": 48.2,
+      "p95": 81.5,
+      "sd": 17.464
+    },
+    "switchMs": {
+      "n": 25,
+      "median": 33.4,
+      "p95": 205.2,
+      "sd": 46.852
+    }
+  },
+  "idle10s": {
+    "wallMs": 10005.607,
+    "taskMs": 144.593,
+    "scriptMs": 24.722,
+    "layoutMs": 2.841,
+    "busyPct": 1.445
+  },
+  "hidden": {
+    "delivered": 1,
+    "hidden": true,
+    "wanted": false
+  },
+  "hidden2s": {
+    "wallMs": 2005.502,
+    "taskMs": 33.662,
+    "scriptMs": 0.272,
+    "layoutMs": 0,
+    "busyPct": 1.678
+  },
+  "visible": {
+    "delivered": 1,
+    "hidden": false,
+    "wanted": true
+  },
+  "reducedMotionIdle5s": {
+    "wallMs": 5007.064,
+    "taskMs": 33.609,
+    "scriptMs": 3.456,
+    "layoutMs": 1.848,
+    "busyPct": 0.671
+  },
+  "jsHeapMB": 6.76
+}

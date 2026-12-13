@@ -29,7 +29,6 @@ export function showTask(name, { focus = false } = {}) {
     if (node.clientHeight) offsets.set(node, [node.scrollTop, node.scrollLeft]);
   }
   const log = byId('log');
-  if (log?.clientHeight && name !== 'interview') log.dataset.follow = String(followsRecord(log));
   document.body.dataset.task = name;
   syncNav();
   if (switching) for (const node of scrollers(name)) {
@@ -38,7 +37,7 @@ export function showTask(name, { focus = false } = {}) {
   }
   // Keep the native scrollers (including document and question panes) in place.
   // Only the first visit or a reader already following the live edge should move.
-  if (log?.clientHeight && log.dataset.follow !== 'false') log.scrollTop = log.scrollHeight;
+  if (log?.clientHeight && log.dataset.follow !== 'false') scrollToReply(log);
   if (!focus || !isStacked()) return;
   const zone = document.querySelector(`.zone[data-zone="${name}"]`);
   const target = remembered.get(zone);
@@ -51,7 +50,15 @@ function scrollers(task) {
   const zone = document.querySelector(`.zone[data-zone="${task}"]`);
   return zone ? [zone, ...$$('.scroll, .panel, .composer', zone)] : [];
 }
+// A scroll event may arrive *after* the coach or confirmation changes
+// the available height. Remember where the app placed the reader.
+const autoEdge = new WeakMap();
+export function scrollToReply(log) {
+  log.scrollTop = log.scrollHeight;
+  autoEdge.set(log, log.scrollTop);
+}
 export function followsRecord(log) {
+  if (log.dataset.follow === 'true' && log.scrollTop === autoEdge.get(log)) return true;
   return log.clientHeight ? log.scrollHeight - log.scrollTop - log.clientHeight < 24 : log.dataset.follow !== 'false';
 }
 // Reveal the zone that contains an element (used by keyboard shortcuts and document selection on narrow layouts).

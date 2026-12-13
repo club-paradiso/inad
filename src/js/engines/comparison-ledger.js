@@ -70,8 +70,9 @@ export function inspectionTrace(c, st) {
     const item = sources.find((s) => s.id === (ref?.type === 'lookup' ? 'lookup:' + ref.kind : 'statement:' + ref?.logIndex));
     return item?.ko || '';
   };
-  // Preserve each observation. Retire an earlier prompt only when a named
-  // confirming pair exists. Order does not matter. This projection never awards credit.
+  // Preserve each observation. A named confirming pair or an explicit answer
+  // corroborated by a lookup can resolve a prompt. Never award credit here.
+  const checked = kind => kind && st.looked?.has(kind) ? label({ type: 'lookup', kind }) : undefined;
   const records = (st.comparisonResults || []).filter((r) => r.caseId === c.id && r.status !== 'invalid'
     && label(r.source) && label(r.target));
   const explanations = new Map();
@@ -80,11 +81,20 @@ export function inspectionTrace(c, st) {
     const rule = RELATIONS[c.id]?.find(item => item.id === r.id);
     if (rule?.explains) explanations.set(rule.explains, label(r.target));
   }
-  const pairs = records.map((r) => ({
-    ...markFor(r), from: label(r.source), to: label(r.target), status: r.status,
-    canCite: r.status === 'consistent' || r.status === 'conflict',
-    explainedBy: r.status === 'discrepancy' ? explanations.get(r.id) : undefined, detail: r.description
-  }));
+  const pairs = records.map((r) => {
+    // A validity check can establish current status, never an explanation for the two dates.
+    const rule = RELATIONS[c.id]?.find(item => item.id === r.id);
+    const lookup = r.status === 'conflict' && rule?.validityLookup;
+    const route = rule?.explainWith;
+    const corroborated = route && st.asked?.has(route.questionId) ? checked(route.lookup) : undefined;
+    return {
+      ...markFor(r), from: label(r.source), to: label(r.target), status: r.status,
+      canCite: r.status === 'consistent' || r.status === 'conflict',
+      ready: checked(r.requiredLookup),
+      validity: lookup ? (checked(lookup) ? 'verified' : 'pending') : undefined,
+      explainedBy: r.status === 'discrepancy' ? explanations.get(r.id) || corroborated : undefined, detail: r.description
+    };
+  });
   const notes = Object.values(st.comparisonNotes || {}).flatMap((n) => {
     const doc = c.docs[n.docIndex], source = sources.find((s) => s.id === n.sourceId);
     return doc && source ? [{ from: source.ko, to: doc.t, status: n.status }] : [];

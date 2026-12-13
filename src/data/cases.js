@@ -855,8 +855,8 @@ export const CASES = [
    {
     "id": "jp2",
     "trigger": "QUESTION_expiry",
-    "title": "등록상태",
-    "text": "등록증·체류기간 유효.",
+    "title": "만료일 진술",
+    "text": "승객은 체류기간이 2027년 6월까지라고 답했다.",
     "kind": "confirm",
     "key": true
    },
@@ -1795,8 +1795,8 @@ export const CASES = [
    {
     "id": "sr2",
     "trigger": "QUESTION_bookingName",
-    "title": "동반투숙 등록",
-    "text": "본인이 호텔 투숙객 명단에 포함됨.",
+    "title": "동반 투숙 진술",
+    "text": "승객은 친구가 예약하고 본인도 투숙객으로 등록됐다고 답했다.",
     "kind": "confirm",
     "key": true
    },
@@ -1812,7 +1812,7 @@ export const CASES = [
     "id": "sr4",
     "trigger": "LOOKUP_contact",
     "title": "숙박 확인",
-    "text": "호텔에서 두 사람 모두 투숙예정자로 확인.",
+    "text": "호텔 투숙객 명단에 승객 본인의 이름이 있다.",
     "kind": "confirm",
     "key": true
    },
@@ -1820,7 +1820,7 @@ export const CASES = [
     "id": "sr5",
     "trigger": "QUESTION_itinerary",
     "title": "구체적 일정",
-    "text": "서울-부산-인천 일정이 항공·숙박자료와 일치.",
+    "text": "승객은 서울과 부산에서 각 3박 후 인천에서 출국한다고 답했다.",
     "kind": "confirm",
     "key": true
    },

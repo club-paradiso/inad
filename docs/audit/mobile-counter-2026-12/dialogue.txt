@@ -1,0 +1,24 @@
+
+> inad-article12@13.0.0 eval:dialogue
+> node scripts/eval-dialogue.js
+
+| route | n | matched incl. candidate | wrong-question |
+|---|---|---|---|
+| deterministic · v10 tuned | 152 | 100.0% | 0 |
+| deterministic · v10 held-out (used for tuning since; not independent) | 145 | 100.0% | 0 |
+| lexicon · NPC held-out 2026-11 single | 50 | 94.0% | 1 |
+| lexicon · NPC dev single | 4 | 100.0% | 0 |
+
+Game routing · synthetic fixtures · confirmation accepted for next turn only. Direct and candidate use question rows. Overall matched includes a correct single confirmation.
+| set | conversations / turns | matched | direct | candidate includes target | multi handled | unrelated handled | wrong direct / proposed |
+|---|---|---|---|---|---|---|---|
+| dev single | 4 / 4 | 4/4 | — | — | 3/3 | 1/1 | 0 / 0 |
+| dev dialogues | 3 / 8 | 8/8 | 7/8 | 1/8 | — | — | 0 / 0 |
+| Nov single | 50 / 50 | 35/50 | 23/42 | 5/42 | 2/2 | 3/3 | 0 / 9 |
+| Nov dialogues | 4 / 12 | 9/12 | 5/10 | 3/10 | — | 1/2 | 0 / 2 |
+| Dec holdout single | 20 / 20 | 15/20 | 5/14 | 5/14 | 2/2 | 2/2 | 0 / 2 |
+| Dec holdout dialogues | 2 / 6 | 3/6 | 3/6 | 0/6 | — | — | 0 / 1 |
+
+integrity sweep: 148 passenger lines · hidden-fact leaks 0 · altered canonical answers 0
+
+(no live provider run: set INAD_LLM_BASE_URL (and optionally INAD_LLM_MODEL) and pass --provider — live model evaluation PENDING)

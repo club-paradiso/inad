@@ -70,7 +70,7 @@ export function establishedRows(c, st) {
 
 // The evidence matrix as the desk may show it: established rows carry the assessment, the rest read 미확인.
 export function disclosedEvidence(c, st) {
-  const full = evidenceNow(c, { looked: setOf(st?.looked), asked: setOf(st?.asked) });
+  const full = evidenceNow(c, { looked: setOf(st?.looked), asked: setOf(st?.asked), performed: st?.performed });
   const rows = establishedRows(c, st); const out = {};
   if (!c.discloseAfter && !hasReturnSource(c, st)) rows.delete('여행계획');
   for (const [k, v] of Object.entries(full)) out[k] = rows.has(k) ? v : [UNKNOWN_TONE, UNKNOWN_LABEL, c.discloseAfter?.[k]?.length === 0 ? '별도 확인 자료 없음' : ROW_HINT[k] || '진술·서류·조회로 확인'];
@@ -107,4 +107,14 @@ function hasReturnSource(c, st) {
   return setOf(st?.asked).has('return') || setOf(st?.looked).has('pnr') ||
     c.docs.some((d, i) => d.k === 'PNR' && st?.performed?.includes('DOC_READ_' + i));
 }
-export function knownReturn(c, st) { return hasReturnSource(c, st) ? c.return : null; }
+// A round-trip confirmation may be silent on the flight number and route.
+export function knownReturn(c, st) {
+  if (!hasReturnSource(c, st)) return null;
+  const [flight, route] = String(c.return || '').split(' · ');
+  if (!route) return c.return;
+  const reply = setOf(st?.asked).has('return') && c.questions.find(q => q.id === 'return')?.a;
+  const result = setOf(st?.looked).has('pnr') && c.lookups?.pnr?.[1];
+  const ticket = c.docs.find((d, i) => d.k === 'PNR' && st?.performed?.includes('DOC_READ_' + i));
+  const visible = [reply, result, ...(ticket?.fields || []).map(row => row[1])].filter(Boolean).join(' ');
+  return visible.includes(flight) ? (visible.includes(route) ? c.return : flight) : '편명 미확인';
+}

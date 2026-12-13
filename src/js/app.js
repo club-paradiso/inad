@@ -133,7 +133,7 @@ function resumeFlow() {
 }
 
 // ---- decisions -----------------------------------------------------------------------------
-function handleVerdict(r) { if (r.guard) { bus.emit('analytics', { name: 'premature_decision' }); showGuidedGuard(r.guard); return false; } if (r.gameOver) { gameOverFlow(); return false; } return r.ok; }
+function handleVerdict(r) { if (r.guard) { bus.emit('analytics', { name: 'premature_decision' }); showGuidedGuard(); return false; } if (r.gameOver) { gameOverFlow(); return false; } return r.ok; }
 function decideClearFlow() { closeProcedureScreen(); const r = caseEngine.decideClear(); if (!handleVerdict(r)) return; showDoc(r.doc.title, r.doc.rows, r.doc.foot, () => finishFlow(r.finish), { stamp: 'admit' }); }
 function openRefusalFlow() { showRefusalReasons(legal.refusalReasons, (code, extras) => { closeModal(); const r = caseEngine.decideRefusal(code, extras); if (!handleVerdict(r)) return; closeProcedureScreen(); showDoc(r.doc.title, r.doc.rows, r.doc.foot, () => { caseEngine.beginRepatriation(); openProc('repatriation'); }, { continueLabel: '송환 절차 · 다음 심사로 계속', stamp: 'refuse' }); }, legal.additionalGrounds); }
 function sjpFlow() { const r = caseEngine.sjpMenu(); if (!handleVerdict(r)) return; openProc('sjp'); }
@@ -434,7 +434,14 @@ function boot() {
   initAtlas({ renderKorean: renderAll, settings: showSettings, system: showSystemCenter });
   if (typeof window !== 'undefined' && window.visualViewport) {
     const onViewport = () => {
-      document.documentElement.style.setProperty('--vvh', `${window.visualViewport.height}px`);
+      const { height, scale, offsetTop } = window.visualViewport;
+      // Pinch zoom must still pan freely. A keyboard can shrink only the visual viewport.
+      const root = document.documentElement;
+      const keyboard = scale === 1 && innerHeight - height > 90;
+      root.classList.toggle('soft-keyboard', keyboard);
+      root.classList.toggle('short-keyboard', keyboard && height < 410);
+      root.style.setProperty('--vvh', height + 'px');
+      root.style.setProperty('--vtop', offsetTop + 'px');
     };
     window.visualViewport.addEventListener('resize', onViewport);
     window.visualViewport.addEventListener('scroll', onViewport);

@@ -227,3 +227,111 @@ test('v13: coaching for a withheld answer names the kind of step that opens it, 
   for (const id of ['occupation', 'jobOffer', 'addressOwner', 'host']) { st.performed = []; const h = withheldHint(c, q(id)); assert.ok(!h.includes(q(id).a), 'no answer text'); assert.doesNotMatch(h, /국내관계 조회|PNR|불법취업|알선/); }
   st.performed = [];
 });
+
+test('the booking guest, booking method and companion are distinct, even in an abbreviated follow-up', () => {
+  const c = open('ICN-S2-006');
+  for (const text of ['그 친구분 성함이 어떻게 되세요?', 'What is your friend’s name?', '동행인 이름은요?']) {
+    assert.equal(resolveUtterance(text, c).questionId, 'friend', text);
+  }
+  const friend = submitUtterance({ text: '그 친구분 성함이 어떻게 되세요?' });
+  assert.equal(friend.kind, 'answer');
+  assert.equal(friend.questionId, 'friend');
+  const before = snapshot();
+  for (const text of ['호텔 예약은 누구 이름으로 했어요?', 'Whose name is the hotel booking under?', '숙소 예약 명의가 어떻게 되죠?']) {
+    const r = submitUtterance({ text });
+    assert.equal(r.kind, 'confirm', text);
+    assert.deepEqual(r.candidates, ['hotel']);
+    assert.equal(r.prerequisite, true);
+  }
+  assert.equal(snapshot(), before);
+  assert.equal(submitUtterance({ questionId: 'hotel' }).kind, 'answer');
+  for (const text of ['그럼 본인 이름도 거기 있어요?', 'Is your name on it too?']) {
+    const r = submitUtterance({ text });
+    assert.equal(r.kind, 'confirm', text);
+    assert.deepEqual(r.candidates, ['bookingName']);
+    assert.equal(state.asked.has('bookingName'), false);
+  }
+  const r = submitUtterance({ text: '호텔 예약은 누구 이름으로 했어요?', source: 'voice' });
+  assert.equal(r.kind, 'answer'); assert.equal(r.questionId, 'bookingName');
+  assert.equal(state.asked.has('separateFunds'), false);
+});
+
+test('a registration card expiry needs residence first, never just a shared document word', () => {
+  open('ICN-S1-003');
+  const text = '등록증은 언제까지 유효하죠?';
+  const r = submitUtterance({ text });
+  assert.deepEqual(r.candidates, ['residence']); assert.equal(r.prerequisite, true);
+  assert.equal(interviewSummary().turns, 0);
+  submitUtterance({ questionId: 'residence' });
+  for (const follow of ['그럼 언제까지요?', 'When does it expire?']) {
+    const f = submitUtterance({ text: follow });
+    assert.equal(f.kind, 'confirm'); assert.deepEqual(f.candidates, ['expiry']);
+  }
+  assert.equal(submitUtterance({ text }).questionId, 'expiry');
+  assert.equal(state.asked.has('expiry'), true);
+});
+
+test('a matcher clarification is not a confused passenger or a charged turn', () => {
+  open('ICN-S2-005');
+  const before = snapshot(), logs = state.logs.length;
+  const r = submitUtterance({ text: '돈이랑 귀국편은요?' });
+  assert.ok(r.candidates.includes('funds'));
+  assert.equal(r.clarification, true);
+  assert.equal(interviewSummary().turns, 0);
+  assert.equal(state.logs.length, logs);
+  assert.equal(snapshot(), before);
+});
+
+test('clarifying who lives there and how they met depends on an actual answer and still needs confirmation', () => {
+  open('ICN-S2-005');
+  submitUtterance({ questionId: 'contact' });
+  const before = snapshot();
+  for (const text of ['그럼 그분이 거기 사세요?', 'Do they live there?']) {
+    const r = submitUtterance({ text });
+    assert.equal(r.kind, 'confirm');
+    assert.deepEqual(r.candidates, ['addressOwner']);
+  }
+  assert.equal(snapshot(), before);
+  submitUtterance({ questionId: 'addressOwner' });
+  for (const text of ['그분과 어떻게 알게 됐어요?', 'How did you meet them?']) {
+    const r = submitUtterance({ text });
+    assert.equal(r.kind, 'confirm'); assert.deepEqual(r.candidates, ['host']);
+  }
+  assert.equal(state.asked.has('host'), false);
+});
+
+test('unsupported guest name never becomes a hotel name or a claim about the hotel address', () => {
+  open('ICN-S2-007');
+  submitUtterance({ questionId: 'hotel' });
+  const before = snapshot();
+  const r = submitUtterance({ text: '호텔 예약은 누구 명의로 했어요?' });
+  assert.equal(r.clarification, true);
+  assert.deepEqual(r.candidates, []);
+  assert.equal(snapshot(), before);
+});
+
+test('two named subjects offer only open prompts, then answer only the chosen one', () => {
+  open('ICN-S2-006');
+  const before = snapshot();
+  const r = submitUtterance({ text: 'What is your friend’s name and whose name is on the hotel reservation?' });
+  assert.equal(r.kind, 'multi');
+  assert.deepEqual(r.candidates, ['friend', 'hotel']);
+  assert.equal(snapshot(), before);
+  const ask = submitUtterance({ text: '호텔 예약은 누가 했어요?' });
+  assert.equal(ask.kind, 'answer');
+  assert.equal(ask.questionId, 'hotel');
+  assert.deepEqual([...state.asked], ['hotel']);
+  assert.equal(submitUtterance({ text: 'Who came with you?' }).questionId, 'friend');
+  assert.equal(submitUtterance({ text: '언제 집에 돌아가세요?' }).questionId, 'return');
+});
+
+test('asking why another person booked the room asks for an explanation, not the registered name', () => {
+  for (const text of ['호텔 예약자가 본인이 아닌 이유는 무엇입니까?', '왜 친구 이름으로 예약했어요?', 'Why is the reservation under a different name?']) {
+    open('ICN-S2-006');
+    const r = submitUtterance({ text });
+    assert.equal(r.kind, 'answer', text);
+    assert.equal(r.questionId, 'hotel');
+    assert.deepEqual([...state.asked], ['hotel']);
+    assert.doesNotMatch(state.logs.at(-1).text, /Nadia|동반 투숙객/);
+  }
+});

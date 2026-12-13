@@ -145,7 +145,7 @@ export function evaluateStatementLock(source, target, c = current(), commandId) 
   if (key) seen.set(key, { pair, response });
   if (valid) {
     const records = state.comparisonResults ||= [];
-    const entry = { caseId: c.id, contentVersion: CONTENT_VERSION, id: id || null, status, title, description,
+    const entry = { caseId: c.id, contentVersion: CONTENT_VERSION, id: id || null, status, title, description, requiredLookup: result.requiredLookup,
       source: compact(source), target: compact(target) };
     const previous = records.findIndex(r => r.source.id === source.id && r.target.id === target.id);
     if (previous >= 0) records.splice(previous, 1);

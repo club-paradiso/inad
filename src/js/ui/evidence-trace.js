@@ -49,9 +49,13 @@ export function traceHTML(trace, live = false) {
   }
   if (!live) rows.sort((a, b) => Number(!!b.role) - Number(!!a.role));
   const body = rows.map((row) => {
-    const title = row.explainedBy ? t('차이 해소', 'Difference explained') : labels[row.status]?.[en ? 1 : 0];
+    const title = row.explainedBy ? t('차이 해소', 'Difference explained')
+      : row.validity === 'verified' ? t('만료일 상충 · 현재 유효 확인', 'Dates conflict · currently valid')
+      : row.validity === 'pending' ? t('만료일 상충 · 유효 여부 미조회', 'Dates conflict · validity unchecked')
+      : labels[row.status]?.[en ? 1 : 0];
     if (!title) return '';
-    const detail = row.explainedBy ? t('확인한 자료', 'Confirmed with') + ' · ' + row.explainedBy : row.detail;
+    const detail = row.explainedBy ? t('확인한 자료', 'Confirmed with') + ' · ' + row.explainedBy
+      : row.ready ? row.ready + t(' · 조회 완료 · 재대조 전', ' · Lookup complete · not compared again') : row.detail;
     const { role, ref } = row;
     const button = (id, label) => {
       const on = role === id;

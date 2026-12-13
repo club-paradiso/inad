@@ -123,6 +123,7 @@ test('roundtrip retains campaign, completed work and settings, never a pending q
   state.logs = [{ type: 'officer', text: 'never-persist' }];
   state.interview = { draft: 'never-persist' };
   state.comparisonNotes = { a: 'never-persist' };
+  state.comparisonResults = [{ requiredLookup: 'pnr', description: 'never-persist' }];
   localStorage.setItem('inad-font', 'large');
   localStorage.setItem('inad-country', 'KR');
   assert.equal(save.writeCampaignSave({ version: 1, id: 'holiday', day: 1, baseSeed: 99, story: { chapters: { 0: { actions: ['one'] } } } }), true);
