@@ -61,10 +61,15 @@ function followReplies(log, count) {
     log.dataset.follow = String(follow);
     if (follow) jump.hidden = true;
   }, { passive: true });
-  // Let the transcript settle after the coach, comparison or keyboard changes its height.
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
+  const settle = () => {
     if (log.clientHeight && log.dataset.follow === 'true') scrollToReply(log);
-  }).observe(log);
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(settle).observe(log);
+  // A prompt can close and reopen before the next paint. The browser clamps
+  // scrollTop when it closes but the final height hasn't changed, so no resize
+  // fires. Restore the live edge before that delayed scroll looks like a swipe.
+  const prompt = byId('askStatus');
+  if (prompt) new MutationObserver(settle).observe(prompt, { childList: true });
   return jump;
 }
 

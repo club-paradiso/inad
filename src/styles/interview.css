@@ -270,7 +270,7 @@ body.statement-lock-mode .panel-interview .coach-banner { display: none; }
 .lock-close-btn, .lock-cancel-btn { background: transparent; border: 0; }
 :is(.lock-close-btn, .lock-cancel-btn, .lock-jump, .msg-lock-btn, #latestReply):hover { background: var(--panel-head); }
 #latestReply:not([hidden]) + #logCount { display: none; }
-.msg-lock-btn { grid-area: 1 / 3 / 3 / 4; align-self: start; }
+.msg-lock-btn { grid-area: 1 / 3 / 3 / 4; align-self: start; position: sticky; top: 0; }
 .msg-lock-btn.active { color: var(--text-inverse); background: var(--accent); border-color: var(--accent); }
 .msg.lock-selected { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
 @media (min-width: 1024px) {

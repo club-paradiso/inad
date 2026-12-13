@@ -87,6 +87,39 @@ test('visual viewport resize during a confirmation keeps the draft, the action a
   await H.expectNoErrors(errors);
 });
 
+test('closing and reopening the prompt within one frame keeps the latest answer in view', async ({page}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await start(page);
+  await page.locator('#langInterp').click();
+  const input = page.locator('#askInput');
+  await input.fill('호텔 예약은 누구 이름으로 했어요?');
+  await input.press('Enter');
+  const confirm = page.locator('#askStatus [data-confirm=hotel]');
+  await expect(confirm).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 430 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(() => page.locator('#log').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await atEdge(page);
+  const expanded = await page.evaluate(() => {
+    const log = document.querySelector('#log');
+    const before = log.clientHeight;
+    document.querySelector('.dismiss-offer').click();
+    // Read between actions so the browser applies the intermediate scroll clamp.
+    const grew = log.clientHeight > before;
+    document.querySelector('#askForm').requestSubmit();
+    return grew;
+  });
+  expect(expanded).toBe(true);
+  await expect(confirm).toBeVisible();
+  await atEdge(page);
+  await confirm.click();
+  await expect(page.locator('#log .msg.alien').last()).toContainText('친구');
+  await atEdge(page);
+  await H.expectNoErrors(errors);
+});
+
 test('a pinned answer travels to Evidence and a suggested follow-up waits for an explicit choice', async ({page}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await start(page);
