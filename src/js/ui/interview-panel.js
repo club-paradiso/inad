@@ -31,8 +31,8 @@ export function releaseReplies() { hold.until = 0; hold.from = Infinity; renderL
 const msgHTML = (x, t, i, pending = false) => {
   const off = x.offRecord ? ' off-record' : '';
   const avatar = x.type === 'alien' ? `<img class="msgavatar" src="${t?.portrait || ''}" alt="">` : `<span class="msgavatar" aria-hidden="true">${x.type === 'officer' ? '심' : x.type === 'interpreter' ? '통' : 'SYS'}</span>`;
-  const label = `<b>${WHO[x.type] || '시스템'}${x.type === 'alien' && x.behaviorLabel ? `<span class="behavior-event">${esc(x.behaviorLabel)}</span>` : ''}${x.type === 'interpreter' && x.languageLabel ? `<span class="language-event">${esc(x.languageLabel)}</span>` : ''}</b>`;
   const isAlien = x.type === 'alien' && !pending && !x.offRecord && resolveLogQuestionId(x);
+  const label = `<b>${isAlien ? `<span class="log-no">${i + 1}</span>` : ''}${WHO[x.type] || '시스템'}${x.type === 'alien' && x.behaviorLabel ? `<span class="behavior-event">${esc(x.behaviorLabel)}</span>` : ''}${x.type === 'interpreter' && x.languageLabel ? `<span class="language-event">${esc(x.languageLabel)}</span>` : ''}</b>`;
   const locked = currentLockedStatement()?.logIndex === i;
   const lockBtn = isAlien ? `<button type="button" class="msg-lock-btn ${locked ? 'active' : ''}" data-lock-i="${i}" aria-pressed="${locked}" aria-label="${getLocale() === 'en' ? 'Compare statement' : '진술 대조'} · ${i + 1}">${getLocale() === 'en' ? 'Compare' : '대조'}</button>` : '';
   let body;
@@ -81,7 +81,14 @@ export function renderLog() {
   const oldPending = shownLog.pending.size;
   if (same) {
     // replies that were held back are swapped in place (a text change the live region announces once)
-    for (const i of [...shownLog.pending]) if (!isHeld(i, logs[i])) { const el = e.children[i]; if (el) el.outerHTML = msgHTML(logs[i], t, i); shownLog.pending.delete(i); }
+    for (const i of [...shownLog.pending]) {
+      if (isHeld(i, logs[i])) continue;
+      const el = e.children[i];
+      if (el) el.outerHTML = msgHTML(logs[i], t, i);
+      shownLog.pending.delete(i);
+      const read = $(`#questions [data-reply="${i}"]`);
+      if (read) read.disabled = false;
+    }
     if (logs.length > shownLog.n) e.insertAdjacentHTML('beforeend', logs.slice(shownLog.n).map((x, k) => { const i = shownLog.n + k, p = isHeld(i, x); if (p) shownLog.pending.add(i); return msgHTML(x, t, i, p); }).join(''));
   } else {
     shownLog.pending = new Set();
@@ -160,7 +167,7 @@ function renderNextStep(suggestions, onSuggest) {
   // The first-duty coach banner already explains this step in a sentence; repeating it here pushed the questions
   // below the fold on compact screens. Keep the step name and the action, drop the duplicate paragraph.
   const coachSays = !!currentCoachStep();
-  el.innerHTML = `<div class="live-next-copy"><small>${esc(t('쉬운 진행', 'Guided steps'))}</small><strong>${esc(step)}</strong>${coachSays ? '' : `<p>${esc(detail)}</p>`}</div><button class="live-next-button" type="button" id="liveNextButton">${esc(label)}</button>`;
+  el.innerHTML = `<div class="live-next-copy"><strong>${esc(step)}</strong>${coachSays ? '' : `<p>${esc(detail)}</p>`}</div><button class="live-next-button" type="button" id="liveNextButton">${esc(label)}</button>`;
   byId('liveNextButton').onclick = action;
 }
 
@@ -168,7 +175,18 @@ function renderNextStep(suggestions, onSuggest) {
 let view = SUGGEST, viewCase = null;
 export function currentSuggestions() {
   const c = current(); if (!c) return [];
-  return suggestQuestions(c, { performed: state.performed, asked: state.asked, level: assistLevel(), lastKind: liveRecord()?.lastKind || null, interpreterActive: !!state.language?.interpreterActive, languageMiss: liveRecord()?.languageMiss || 0, ended: state.ended });
+  // Give the record in hand priority among ordinary open questions. Keep the
+  // engine's disclosure, assistance limits, interpreter and follow-up ordering.
+  const doc = state.performed.includes('DOC_READ_' + state.selectedDoc) && c.docs?.[state.selectedDoc];
+  const related = ({ HOTEL: ['hotel', 'lodging'], PNR: ['return', 'route'], INVITATION: ['invite', 'company'],
+    'RESIDENCE CARD': ['residence'], BUSINESS: ['business'], ABTC: ['abtc'] })[doc?.k];
+  const first = q => related?.includes(q.id) && !q.requires?.length;
+  const questions = related ? [...c.questions.filter(first), ...c.questions.filter(q => !first(q))] : c.questions;
+  const suggestions = suggestQuestions({ ...c, questions }, { performed: state.performed, asked: state.asked, level: assistLevel(), lastKind: liveRecord()?.lastKind || null, interpreterActive: !!state.language?.interpreterActive, languageMiss: liveRecord()?.languageMiss || 0, ended: state.ended });
+  if (related) for (const s of suggestions) {
+    if (s.reason === 'open' && first(s.q)) s.docTitle = doc.t;
+  }
+  return suggestions;
 }
 const REASON = { followup: '이어서 확인', open: '', later: '지금 물어볼 수 있음' };
 // Keep the interpreter action outside the question button: nested controls can accidentally
@@ -195,7 +213,7 @@ function appendInterviewQuestion(box, questionButton, q, needsInterp, ask) {
 
 export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} } = {}) {
   const c = current(); const cats = [...new Set(c.questions.map((q) => q.cat))];
-  if (viewCase !== c.id) { viewCase = c.id; view = SUGGEST; }
+  if (viewCase !== state.logs) { viewCase = state.logs; view = SUGGEST; }
   if (!cats.includes(state.qcat)) state.qcat = cats[0];
   const level = assistLevel(); const sugg = currentSuggestions();
   renderNextStep(sugg, onSuggest);
@@ -222,7 +240,7 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
         const needsInterp = !comm.ok && state.language && !state.language.interpreterActive;
         const langBadge = needsInterp ? ` · <span class="qbtn-lang-badge" title="이 답변을 사실확인으로 기록하려면 정확한 이해가 필요합니다">답변 확인에 통역 필요</span>` : '';
         b.className = `qbtn suggest ${s.reason}${needsInterp ? ' needs-interp' : ''}`; b.dataset.qid = q.id;
-        b.innerHTML = `${esc(promptText(q))}<em>${esc(q.cat)}${REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
+        b.innerHTML = `${esc(promptText(q))}<em>${esc(q.cat)}${s.docTitle ? ' · ' + esc(s.docTitle) : REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
         b.onclick = () => onSuggest(q, false);
         appendInterviewQuestion(box, b, q, needsInterp, () => onSuggest(q, false));
       }
@@ -234,6 +252,12 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
   // disclosable simply gets the passenger's on-record response (interview-engine `withheld`);
   // there is no lock, no prerequisite list and no disabled button to work around.
   const qs = c.questions.filter((q) => q.cat === state.qcat);
+  // Link to the first disclosed answer, never to an earlier communication failure.
+  const replies = new Map();
+  for (const [i, line] of state.logs.entries()) {
+    const id = resolveLogQuestionId(line, c);
+    if (id && !replies.has(id)) replies.set(id, i);
+  }
   qs.forEach((q) => {
     const b = document.createElement('button'), wasAsked = state.asked.has(q.id);
     const comm = communicationReady(q);
@@ -245,7 +269,24 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
       ? `${esc(promptText(q))}<em>${esc(q.cat)} · 재질문 · 반복 질문은 효율에 반영${langBadge}</em>`
       : `${esc(promptText(q))}<em>${esc(q.cat)}${unlockedByLock ? (getLocale() === 'en' ? ' · Follow-up' : ' · 대조 후속 질문') : (q.requires ? ' · 추가 질문' : '')}${langBadge}</em>`;
     b.onclick = () => onAsk(q, wasAsked);
-    appendInterviewQuestion(box, b, q, needsInterp, () => onAsk(q, wasAsked));
+    const idx = wasAsked ? replies.get(q.id) ?? -1 : -1;
+    if (idx < 0 || needsInterp) return appendInterviewQuestion(box, b, q, needsInterp, () => onAsk(q, wasAsked));
+    const row = document.createElement('div');
+    row.className = 'qbtn-with-interp reviewed';
+    const read = document.createElement('button');
+    read.type = 'button';
+    read.disabled = shownLog.pending.has(idx);
+    read.dataset.reply = idx;
+    read.textContent = (getLocale() === 'en' ? 'Reply ' : '답변 ') + (idx + 1);
+    read.onclick = () => {
+      const line = byId('log').children[idx];
+      const target = line?.querySelector('.msg-lock-btn');
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      line.scrollIntoView({ block: 'center' });
+    };
+    row.append(b, read);
+    box.append(row);
   });
 }
 // Number shortcuts pick a *category* (1 = first category); the 제안 tab is reached with the arrows or a click.

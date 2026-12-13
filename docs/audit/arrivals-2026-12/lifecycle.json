@@ -1,0 +1,332 @@
+{
+  "browser": "158.0.8127.0",
+  "seed": 271828,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "time": "2026-12-13T01:15:46.215Z",
+  "trace": {
+    "counts": {
+      "BeginFrame": 184,
+      "DroppedFrame": 6,
+      "DrawFrame": 184,
+      "Layout": 49,
+      "UpdateLayoutTree": 230,
+      "Paint": 31
+    },
+    "long": [
+      {
+        "name": "EventDispatch",
+        "ms": 68
+      },
+      {
+        "name": "EventDispatch",
+        "ms": 68
+      },
+      {
+        "name": "EventDispatch",
+        "ms": 68
+      },
+      {
+        "name": "EventDispatch",
+        "ms": 66
+      },
+      {
+        "name": "FunctionCall",
+        "ms": 65
+      }
+    ]
+  },
+  "mockNpc": [
+    {
+      "mode": "http500",
+      "progress": true,
+      "ms": 35,
+      "fallback": true
+    },
+    {
+      "mode": "timeout",
+      "progress": true,
+      "ms": 3223,
+      "fallback": true
+    }
+  ],
+  "resumeMs": 98.6,
+  "shift": {
+    "stats": {
+      "processed": 36,
+      "admitted": 27,
+      "secondary": 15,
+      "refused": 8,
+      "refugee": 1,
+      "investigation": 1,
+      "interpreter": 36
+    },
+    "strikes": 0,
+    "reports": 36,
+    "title": "근무 종료 · 종합 근무평정",
+    "samples": [
+      {
+        "id": "NORMAL-271828-03",
+        "nextMs": 41.6
+      },
+      {
+        "id": "ICN-S1-001",
+        "nextMs": 53.8
+      },
+      {
+        "id": "ICN-S1-003",
+        "nextMs": 45.5
+      },
+      {
+        "id": "NORMAL-271828-08",
+        "nextMs": 59.1
+      },
+      {
+        "id": "NORMAL-271828-01",
+        "nextMs": 47.8
+      },
+      {
+        "id": "ICN-S1-002",
+        "nextMs": 49
+      },
+      {
+        "id": "NORMAL-271828-05",
+        "nextMs": 48.1
+      },
+      {
+        "id": "NORMAL-271828-06",
+        "nextMs": 42.5
+      },
+      {
+        "id": "NORMAL-271828-02",
+        "nextMs": 40.7
+      },
+      {
+        "id": "NORMAL-271828-04",
+        "nextMs": 48.1
+      },
+      {
+        "id": "ICN-S1-004",
+        "nextMs": 54.3
+      },
+      {
+        "id": "NORMAL-271828-07",
+        "nextMs": 33.3
+      },
+      {
+        "id": "NORMAL-271828-15",
+        "nextMs": 82.2
+      },
+      {
+        "id": "ICN-S2-006",
+        "nextMs": 49.1
+      },
+      {
+        "id": "NORMAL-271828-10",
+        "nextMs": 46.4
+      },
+      {
+        "id": "NORMAL-271828-16",
+        "nextMs": 57
+      },
+      {
+        "id": "ICN-S2-007",
+        "nextMs": 48.7
+      },
+      {
+        "id": "NORMAL-271828-11",
+        "nextMs": 55.7
+      },
+      {
+        "id": "NORMAL-271828-09",
+        "nextMs": 44.9
+      },
+      {
+        "id": "NORMAL-271828-13",
+        "nextMs": 36.1
+      },
+      {
+        "id": "NORMAL-271828-12",
+        "nextMs": 40.7
+      },
+      {
+        "id": "NORMAL-271828-14",
+        "nextMs": 44.4
+      },
+      {
+        "id": "ICN-S2-008",
+        "nextMs": 36.1
+      },
+      {
+        "id": "ICN-S2-005",
+        "nextMs": 24.6
+      },
+      {
+        "id": "NORMAL-271828-20",
+        "nextMs": 73.6
+      },
+      {
+        "id": "ICN-S3-012",
+        "nextMs": 47.7
+      },
+      {
+        "id": "NORMAL-271828-19",
+        "nextMs": 42.3
+      },
+      {
+        "id": "NORMAL-271828-17",
+        "nextMs": 42.7
+      },
+      {
+        "id": "ICN-S3-011",
+        "nextMs": 43
+      },
+      {
+        "id": "ICN-S3-010",
+        "nextMs": 53.3
+      },
+      {
+        "id": "NORMAL-271828-18",
+        "nextMs": 36.2
+      },
+      {
+        "id": "NORMAL-271828-22",
+        "nextMs": 41.9
+      },
+      {
+        "id": "NORMAL-271828-23",
+        "nextMs": 43.2
+      },
+      {
+        "id": "ICN-S3-009",
+        "nextMs": 42.5
+      },
+      {
+        "id": "NORMAL-271828-21",
+        "nextMs": 42.3
+      },
+      {
+        "id": "NORMAL-271828-24",
+        "nextMs": 68.3
+      }
+    ],
+    "scriptedMs": 10147,
+    "post": {
+      "heapBytes": 6828400,
+      "documents": 1,
+      "nodes": 2598,
+      "jsEventListeners": 230,
+      "audio": {
+        "wanted": false,
+        "loaded": true,
+        "paused": true,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    }
+  },
+  "retries": [
+    {
+      "retries": 0,
+      "heapBytes": 3663616,
+      "documents": 1,
+      "nodes": 1992,
+      "jsEventListeners": 209,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 4,
+      "heapBytes": 4918312,
+      "documents": 1,
+      "nodes": 2692,
+      "jsEventListeners": 223,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 8,
+      "heapBytes": 5066792,
+      "documents": 1,
+      "nodes": 2692,
+      "jsEventListeners": 223,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 12,
+      "heapBytes": 5314192,
+      "documents": 1,
+      "nodes": 2692,
+      "jsEventListeners": 223,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    }
+  ],
+  "library": [
+    {
+      "country": "CA",
+      "ms": 39.2
+    },
+    {
+      "country": "GB",
+      "ms": 53.8
+    },
+    {
+      "country": "CA",
+      "ms": 39.1
+    },
+    {
+      "country": "GB",
+      "ms": 41.3
+    }
+  ],
+  "history": {
+    "answers": 8,
+    "logRows": 21,
+    "pairs": [
+      {
+        "evidence": 32.9,
+        "interview": 33.4,
+        "top": 0
+      },
+      {
+        "evidence": 33.3,
+        "interview": 33.4,
+        "top": 0
+      },
+      {
+        "evidence": 33.2,
+        "interview": 33.3,
+        "top": 0
+      },
+      {
+        "evidence": 33.3,
+        "interview": 33.3,
+        "top": 0
+      },
+      {
+        "evidence": 33.5,
+        "interview": 33.2,
+        "top": 0
+      }
+    ]
+  }
+}

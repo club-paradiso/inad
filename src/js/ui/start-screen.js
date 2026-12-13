@@ -7,6 +7,7 @@ import { setAirport, airportCfg, setDifficulty, setScenario, difficultyCfg, scen
 import { classifyLiveLoad } from '../engines/airport-load-balance.js';
 import { setChallenge, challengeCfg } from '../engines/achievement-engine.js';
 import { currentCampaignSave, setCampaign } from '../engines/campaign-engine.js';
+import { album } from '../engines/album.js';
 import { saveWarning, loadProgressSave, saveGuidance, loadMeta, firstCaseDone } from '../engines/save-engine.js';
 import { startFlow } from '../engines/start-flow.js';
 import { POSTINGS, postingFor, suggestedPosting } from '../../data/postings.js';
@@ -129,6 +130,11 @@ export function renderStartFlow() {
     const order = [flow.next, ...flow.steps.map(({ id }) => id).filter((id) => id !== flow.next)];
     path.append(...order.map((id) => steps.get(id)));
   }
+  const book = byId('albumOpen');
+  const pages = album();
+  byId('albumCount').textContent = pages ? pages.filter(Boolean).length + ' / 12' : '—';
+  if (flow.newcomer && !book.closest('#startMore')) byId('startOtherSteps').before(book);
+  if (!flow.newcomer && book.closest('#startMore')) path.after(book);
   card.dataset.newcomer = newcomer;
   card.dataset.next = flow.next;
   const primaryId = flow.resume ? 'resumeBtn' : { first: 'liveStartBtn', quick: 'quickStartBtn', shift: 'startBtn' }[flow.next];

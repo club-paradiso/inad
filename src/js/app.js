@@ -11,7 +11,9 @@ import { installErrorCollectors, runDiagnostics, diagnosticText } from './servic
 import { scheduleUiEnhancements } from './services/ui-enhancements.js';
 import { RELEASE } from '../data/legal-baseline.js';
 import { newSessionSeed, displayDateKo } from './engines/rng.js';
-import { buildSession, current, caseForQueueItem, screeningNo, singleCaseSession, rosterSession, quickRosterFor } from './engines/queue-engine.js';
+import { CONTENT_VERSION } from './engines/comparison-rules.js';
+import { getLocale } from './services/i18n.js';
+import { coreCaseMap, buildSession, current, caseForQueueItem, screeningNo, singleCaseSession, rosterSession, quickRosterFor } from './engines/queue-engine.js';
 import { getTraveler } from './engines/traveler-engine.js';
 import * as caseEngine from './engines/case-engine.js';
 import * as legal from './engines/legal-engine.js';
@@ -22,7 +24,7 @@ import { trackSavedSlots, noteSaveChange, loadProgressSave, applyProgressToState
 import { loadCampaign } from './engines/campaign-engine.js';
 import { syncCampaignState, prepareCampaignForStart, applyCampaignDayCarry, currentCampaignSave, clearCampaign } from './engines/campaign-engine.js';
 import { travelPartyFor } from './engines/companion-engine.js';
-import { $, $$, byId, focusKey, restoreFocus } from './ui/dom.js';
+import { $, $$, byId, esc, focusKey, restoreFocus } from './ui/dom.js';
 import { showModal, closeModal, requestCloseModal, isModalOpen, bindModalChrome } from './ui/modals.js';
 import { initNotices, toast, showAnnouncement, announceA11y, showFieldEventToast } from './ui/toast.js';
 import { renderTop, renderQueue, renderWorkloadOnly, renderEventBar, renderChallengeHud, renderCampaignHud, renderStoryStrip, renderAudioButton, preloadQueueImages, startClock, showCallout } from './ui/shell.js';
@@ -74,6 +76,7 @@ function renderAll() {
     if (outcome.ok && !outcome.repeated) byId('docRequestStatus')?.focus({ preventScroll: true });
   } });
   renderMatrix(); renderEntry(); renderTerminal(); renderStatementLockDock(); renderCoachBanner(); renderActions({ onRefugee: refugeeFlow, onSjp: () => openProc('sjp'), onReopen: (mode) => openProc(mode) }); renderStoryStrip();
+  renderEpisodeTarget();
   restoreFocus(focus);
 }
 // Every question button goes through the v10 dispatcher (same engine call, plus the passenger's acting).
@@ -148,12 +151,53 @@ function runProcedureAction(a, ctx = {}) {
   if (r.open) { openProc(r.open); return; }
   if (r.rerender) renderProcedureScreen(procHandlers);
 }
+let book = null, activePage = null;
+function renderEpisodeTarget() {
+  if (!activePage || state.countryId !== 'KR' || current()?.id !== book.episodes[activePage.index].id) return;
+  const target = byId('episodeTarget');
+  const label = book.targetText(activePage, state.comparisonResults, CONTENT_VERSION, getLocale());
+  target.hidden = false;
+  if (target.textContent !== label) target.textContent = label;
+}
+function chooseEpisode() {
+  const canReplay = state.started && activePage && state.sessionMode === 'case';
+  if (!book || state.countryId !== 'KR' || (state.started && !canReplay)) return;
+  book.openAlbum({
+    show: showModal, close: closeModal, byId, esc, lang: getLocale(),
+    portrait: id => getTraveler(coreCaseMap.get(id).travelerId).portrait,
+    play(index, route) {
+      activePage = { index, route };
+      liveInterviewFlow(true, book.episodes[index].id);
+    }
+  });
+}
+async function loadEpisodes() {
+  const button = byId('albumOpen');
+  if (button.disabled) return;
+  button.disabled = true;
+  try { book = await import('./ui/arrivals.js'); }
+  catch {
+    toast(getLocale() === 'en' ? 'Could not load the casebook. Try again.' : '사건집을 불러오지 못했습니다. 다시 시도하세요.');
+    return;
+  } finally { button.disabled = false; }
+  if (!state.started && !isModalOpen()) { button.focus(); chooseEpisode(); }
+}
 function finishFlow(label) {
   closeProcedureScreen();
   const record = { trace: inspectionTrace(current(), state), performed: state.performed.slice(), discoveredClues: [...state.discoveredClues], asked: [...state.asked], mistakes: state.mistakes.filter((m) => m.caseIndex === state.caseIndex), label, interview: interviewSummary() };
   const r = caseEngine.finishCase(label); r.debrief = buildDebrief(r.c, record); r.debrief.fieldNote = fieldNoteNow(r.c.id, document.documentElement.lang === 'en' ? 'en' : 'ko');
   if (state.sessionMode === 'case') {
     setDutyActive(false); markFirstCaseDone();
+    if (activePage) {
+      const {index, route} = activePage;
+      const result = book.progress(index, r.procedure, state.comparisonResults, CONTENT_VERSION);
+      showCaseResult(r, null, { mode: 'case', onPractice: chooseEpisode, onRetry: () => liveInterviewFlow(true), onExit: () => location.reload() });
+      const btn = byId('nextPractice');
+      btn.textContent = getLocale() === 'en' ? 'Return to casebook' : '사건집으로';
+      btn.onclick = chooseEpisode;
+      book.review({index, route, result, lang:getLocale(), host: byId('modalBody').querySelector('.report-person')});
+      return;
+    }
     const practice = [LIVE_CASE.caseId, 'ICN-S1-003', 'ICN-S1-001'];
     const next = practice[practice.indexOf(r.c.id) + 1];
     showCaseResult(r, null, { mode: 'case', onPractice: next ? () => liveInterviewFlow(true, next) : null, onRetry: () => liveInterviewFlow(true), onContinue: () => quickShiftFlow(true, false, true), onExit: () => location.reload() });
@@ -211,6 +255,10 @@ function liveInterviewFlow(retry = false, caseId = retry ? liveCaseId : LIVE_CAS
   // One-click live interview: no queue-call overlay intercepting question or language controls.
   // The passenger's opening statement is already in the transcript and stage.
   beginCase(true);
+  if (activePage) {
+    const e = book.episodes[activePage.index];
+    showAnnouncement(e[getLocale()], e.paths[activePage.route][getLocale()], String(activePage.index+1) + ' / 12', 3800);
+  }
 }
 // Quick Shift: six passengers, nothing written to the shift checkpoint.
 // First time: the fixed introductory roster with 안내 coaching. After one has been finished (v13): a roster drawn
@@ -371,6 +419,11 @@ function boot() {
 
   subscribe(); bindChrome(); bindWorkbenchTabs(); bindTaskNav(); bindKeyboard(); installHooks(); bindLiveInterview({ render: renderAll });
   bindStatementLockListeners();
+  document.addEventListener('inad:localechange', renderEpisodeTarget);
+  byId('albumOpen').onclick = loadEpisodes;
+  byId('startMore').ontoggle = ({target}) => {
+    if (target.open && target.closest('[data-newcomer=true]')) target.scrollIntoView({ block: 'start' });
+  };
   byId('liveStartBtn').onclick = () => liveInterviewFlow(); byId('quickStartBtn').onclick = () => quickShiftFlow(); byId('dailyCaseBtn').onclick = () => dailyFlow(); renderDailyCaseButton();
   if (quickShiftCompletedBefore()) byId('quickRungNote').textContent = '승객 6명 · 약 15분 · 할 때마다 다른 승객 구성 · 안내 없이 진행합니다';
   const daySeed = syncCampaignState();

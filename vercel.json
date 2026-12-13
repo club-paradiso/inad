@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/assets/(style\\..*|app\\..*|english-ui\\..*|field-notes\\..*|atlas-.*)",
+      "source": "/assets/(style\\..*|app\\..*|english-ui\\..*|arrivals\\..*|field-notes\\..*|atlas-.*)",
       "headers": [
         {
           "key": "Cache-Control",

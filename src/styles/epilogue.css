@@ -1,0 +1,19 @@
+/* Debrief journal. Keep the passenger's words separate from the examiner's note. */
+.desk-journal {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 3px 18px;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.desk-journal > span { grid-row: span 2; color: var(--accent-text); font-size: var(--fs-compact); font-weight: 700; }
+.desk-journal blockquote { margin: 0; color: var(--text); font-size: max(1rem, var(--fs-title)); font-weight: 600; }
+.desk-journal p { margin: 0; color: var(--text-2); font-size: max(.9375rem, var(--fs-body)); }
+@media (max-width: 600px) {
+  .desk-journal { grid-template-columns: minmax(0, 1fr); }
+  .desk-journal > span { grid-row: auto; }
+}

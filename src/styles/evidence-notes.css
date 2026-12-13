@@ -1,0 +1,6 @@
+.trace-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.trace-pins button { min-height: var(--size-touch); min-width: var(--size-touch); flex: 1 auto; padding: 4px 8px; border: 1px solid var(--border-strong); background: var(--surface); font-size: max(.875rem, var(--fs-body)); }
+.case-trace li.cite { border-color: var(--accent); background: var(--accent-soft); }
+.case-trace li.open { border-color: var(--warning); background: var(--warning-soft); }
+.trace-pins button[aria-pressed="true"] { background: var(--accent-strong); color: var(--text-inverse); }
+.case-trace li b { display: block; margin-block: 6px; }

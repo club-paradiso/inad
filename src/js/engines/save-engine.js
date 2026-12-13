@@ -14,6 +14,7 @@ import { bus } from '../services/bus.js';
 import { ATLAS_KEY, COUNTRY_KEY, validateAtlasSave } from './atlas-engine.js';
 import { countryPack } from '../../data/country-packs.js';
 
+import { ALBUM_KEY, validAlbum } from './album.js';
 export const META_KEY = 'inad-meta-v54';
 export const PROGRESS_KEY = 'inad-progress-v54';
 export const CAMPAIGN_KEY = 'inad-campaign-v58';
@@ -24,7 +25,7 @@ export const SHIFT_LENGTH = 36;         // 24 seeded normal passengers + 12 core
 // Preferences added after v6.1. SAVE_KEYS stays byte-identical for bundle compatibility; these extra
 // keys travel in the bundle as well and are covered by the 'all' reset.
 export const PREFERENCE_EXTRA_KEYS = ['inad-airport', 'inad-locale', 'inad-audio', 'inad-shortcuts', 'inad-assist', 'inad-voice', 'inad-tts', 'inad-first-case'];
-export const BUNDLE_KEYS = [...SAVE_KEYS, ...PREFERENCE_EXTRA_KEYS, ATLAS_KEY, COUNTRY_KEY];
+export const BUNDLE_KEYS = [...SAVE_KEYS, ...PREFERENCE_EXTRA_KEYS, ALBUM_KEY, ATLAS_KEY, COUNTRY_KEY];
 const MAX_BUNDLE_CHARS = 4_500_000;     // below the ~5M-char localStorage quota of current browsers
 export { SAVE_KEYS, RELEASE };
 
@@ -263,6 +264,7 @@ export function validateBundle(b) {
   if (META_KEY in b.payload && !metaShapeOk(parseJSON(b.payload[META_KEY]))) return { ok: false, msg: '근무 경력 데이터의 구조가 올바르지 않습니다.' };
   if (PROGRESS_KEY in b.payload && !migrateProgress(parseJSON(b.payload[PROGRESS_KEY]))) return { ok: false, msg: '근무 체크포인트의 구조가 올바르지 않습니다.' };
   if (CAMPAIGN_KEY in b.payload && !campaignShapeOk(parseJSON(b.payload[CAMPAIGN_KEY]))) return { ok: false, msg: '캠페인 데이터의 구조가 올바르지 않습니다.' };
+  if (ALBUM_KEY in b.payload && !validAlbum(parseJSON(b.payload[ALBUM_KEY]))) return { ok: false, msg: '사건집 기록의 형식이 올바르지 않습니다.' };
   if (COUNTRY_KEY in b.payload && !countryPack(b.payload[COUNTRY_KEY])) return { ok: false, msg: 'Unsupported country.' };
   if (ATLAS_KEY in b.payload && !validateAtlasSave(parseJSON(b.payload[ATLAS_KEY]))) return { ok: false, msg: 'Invalid or unsupported country session.' };
   return { ok: true, msg: '정상' };
@@ -285,7 +287,8 @@ export function applyBundle(b) {
   // before removing any surplus keys. A quota failure cannot erase the old
   // value of the failing key, even if the browser also blocks rollback writes.
   const desired = { [COUNTRY_KEY]: 'KR', ...b.payload };
-  const edits = BUNDLE_KEYS.filter((k) => k !== ATLAS_KEY || k in desired)
+  if (ALBUM_KEY in desired && readSlot(ALBUM_KEY) !== null && !validAlbum(parseJSON(readSlot(ALBUM_KEY)))) return { ok: false, msg: '기존 사건집을 보존했습니다.' };
+  const edits = BUNDLE_KEYS.filter((k) => (k !== ATLAS_KEY && k !== ALBUM_KEY) || k in desired)
     .map((k) => [k, readSlot(k), desired[k] ?? null]).filter(([, a, b]) => a !== b)
     .sort((a, b) => Number(a[2] === null) - Number(b[2] === null));
   if (edits.some(([, old]) => old === undefined)) return { ok: false, msg: '기존 저장소를 읽을 수 없어 불러오지 않았습니다.' };

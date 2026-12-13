@@ -37,6 +37,27 @@ export function safeComparisonNote(text) {
   return String(text ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
 }
 
+// A reference belongs to one comparison result. Rechecking a changed pair
+// creates a fresh finding, and retries never inherit earlier choices.
+const marks = new WeakMap();
+let serial = 0;
+function markFor(record) {
+  if (!marks.has(record)) marks.set(record, { ref: ++serial, role: '' });
+  return marks.get(record);
+}
+
+export function markFinding(c, st, ref, role) {
+  if (!c || st.ended || st.countryId !== 'KR') return false;
+  const pairs = inspectionTrace(c, st).pairs;
+  const pair = pairs.find(p => p.ref === ref);
+  if (!pair || !['', 'cite', 'open'].includes(role) ||
+      (role === 'cite' && (!pair.canCite || pairs.filter(p => p.role === role && p !== pair).length >= 2)) ||
+      (role === 'open' && (pair.explainedBy || pair.status === 'unrelated'))) return false;
+  const record = st.comparisonResults.find(r => marks.get(r)?.ref === ref);
+  marks.get(record).role = role;
+  return true;
+}
+
 // A view of this encounter only. Never copy player prose or raw utterances into a saved report.
 // Source labels are resolved after matching IDs; human annotations stay separate from findings.
 export function inspectionTrace(c, st) {
@@ -60,7 +81,8 @@ export function inspectionTrace(c, st) {
     if (rule?.explains) explanations.set(rule.explains, label(r.target));
   }
   const pairs = records.map((r) => ({
-    from: label(r.source), to: label(r.target), status: r.status,
+    ...markFor(r), from: label(r.source), to: label(r.target), status: r.status,
+    canCite: r.status === 'consistent' || r.status === 'conflict',
     explainedBy: r.status === 'discrepancy' ? explanations.get(r.id) : undefined, detail: r.description
   }));
   const notes = Object.values(st.comparisonNotes || {}).flatMap((n) => {

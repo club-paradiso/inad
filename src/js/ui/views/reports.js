@@ -10,6 +10,7 @@ import { languageModeLabel } from '../../engines/language-engine.js';
 import { challengeCfg, challengeEvaluation, sessionXP, levelInfo } from '../../engines/achievement-engine.js';
 import { loadMeta } from '../../engines/save-engine.js';
 import { campaignArc } from '../../engines/campaign-engine.js';
+import { resolveLogQuestionId } from '../../engines/statement-lock-engine.js';
 import { traceHTML } from '../evidence-trace.js';
 import { basisSectionHTML } from '../decision-basis.js';
 import { guardDecision } from '../decision-desk.js';
@@ -25,6 +26,14 @@ export function showDoc(title, rows, foot, onContinue, { continueLabel = '확인
   byId('docContinue').onclick = () => { closeModal(); onContinue && onContinue(); };
 }
 
+// Read the desk's existing log only after the decision. No speech or note
+// is copied into the career, quick or daily report.
+function deskJournal(note) {
+  const scene = note?.recall?.(current(), state, resolveLogQuestionId);
+  if (!scene) return '';
+  return `<aside class="desk-journal" aria-label="${esc(scene.caption)}"><span>${esc(scene.caption)}</span><blockquote>“${esc(scene.quote)}”</blockquote><p>${esc(scene.thought)}</p></aside>`;
+}
+
 // v10 debrief: why the decision followed from the record, what was found, what an examiner could still have checked.
 const li = (items, fn) => (items.length ? `<ul>${items.map(fn).join('')}</ul>` : '<p class="debrief-meta">기록 없음</p>');
 export function debriefHTML(d, { full = true, lesson = full } = {}) {
@@ -34,7 +43,7 @@ export function debriefHTML(d, { full = true, lesson = full } = {}) {
   // Core first (P2-2): one headline + the key-evidence balance; the detail sections follow for
   // players who want them. Debriefs saved by older builds have no `core` and simply skip this.
   const core = d.core ? `<div class="debrief-core"><b>${esc(d.core.headline)}</b><span>핵심 단서 ${d.core.keyFound}/${d.core.keyTotal}${d.core.missedKey.length ? ` · 추가 검토: ${esc(d.core.missedKey.join(' · '))}` : ''}</span></div>` : '';
-  return `<section class="debrief" aria-label="사건 디브리핑"><div class="debrief-basis"><b>결정 근거 · ${esc(d.basis.label)}</b><span>${esc(d.basis.law)}${d.basis.code ? ` · ${esc(d.basis.code)}` : ''}</span></div>${core}${traceHTML(d.trace)}
+  return `<section class="debrief" aria-label="사건 디브리핑">${deskJournal(d.fieldNote)}<div class="debrief-basis"><b>결정 근거 · ${esc(d.basis.label)}</b><span>${esc(d.basis.law)}${d.basis.code ? ` · ${esc(d.basis.code)}` : ''}</span></div>${core}${traceHTML(d.trace)}
   ${d.evidence.found.length || d.evidence.missed.length ? `<div class="debrief-cols"><div><h3>확보한 단서 ${d.evidence.found.length}</h3>${li(d.evidence.found, (x) => `<li>${esc(x.title)}<small>${esc(x.via)}</small></li>`)}</div><div class="missed"><h3>추가로 볼 단서 ${d.evidence.missed.length}</h3>${li(d.evidence.missed, (x) => `<li><b>${esc(x.title)}</b> — ${esc(x.text)}<small>${esc(x.via)}</small></li>`)}</div></div>` : ''}
   ${full ? `<div class="debrief-cols"><div><h3>판단에 쓰인 질문</h3>${li(d.questions.meaningful, (x) => `<li>${esc(x)}</li>`)}</div><div class="missed"><h3>하지 않은 질문·절차</h3>${li(missedSteps, (x) => `<li>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</li>`)}</div></div>` : ''}
   ${d.offTrack.length ? `<div><h3>바로잡힌 판단 시도</h3>${li(d.offTrack, (x) => `<li>${esc(x)}</li>`)}</div>` : ''}

@@ -189,7 +189,7 @@ test('cloudflare dist/_headers mirrors the vercel.json security and caching cont
     const matching = rules.filter((r) => r.path !== '/*' && 'cache-control' in r.headers && globToRegExp(r.path).test(url));
     assert.ok(matching.length <= 1, `${url}: at most one Cache-Control rule matches (got ${matching.map((m) => m.path)})`);
     const cc = matching[0]?.headers['cache-control'] || 'public, max-age=0, must-revalidate'; // platform default for unlisted paths
-    if (/\/assets\/(app|style|atlas-[a-z]+|english-ui|field-notes)\.[a-f0-9]+\.(js|css)$/.test(url)) assert.match(cc, /max-age=31536000, immutable/, `${url} hashed bundle is immutable`);
+    if (/\/assets\/(app|style|atlas-[a-z]+|english-ui|arrivals|field-notes)\.[a-f0-9]+\.(js|css)$/.test(url)) assert.match(cc, /max-age=31536000, immutable/, `${url} hashed bundle is immutable`);
     else if (/^\/assets\/(portraits|scenes|audio)\//.test(url)) { assert.match(cc, /stale-while-revalidate/); assert.ok(!cc.includes('immutable'), 'unhashed portraits are not immutable'); }
     else assert.match(cc, /must-revalidate/, `${url} revalidates`);
   }
@@ -263,5 +263,7 @@ test('v11: international case libraries ship as on-demand hashed files, not in t
   assert.ok(dictionary && dynamicImports.includes('./' + dictionary));
   assert.ok(!html.includes(dictionary) && !js.includes('Change regular-duty posting'));
   assert.ok(fs.readFileSync(path.join(distDir, 'assets', dictionary), 'utf8').includes('Change regular-duty posting'));
-  assert.ok(dynamicImports.every((p) => /^\.\/(atlas-(ca|gb|nz)|field-notes|english-ui)\.[a-f0-9]{8}\.js$/.test(p)), `only case libraries, English UI and field notes are dynamic: ${dynamicImports}`);
+  const episodes = assets.find(p => /^arrivals\.[a-f0-9]{8}\.js$/.test(p));
+  assert.ok(episodes && !html.includes(episodes) && dynamicImports.includes('./' + episodes));
+  assert.ok(dynamicImports.every((p) => /^\.\/(atlas-(ca|gb|nz)|field-notes|arrivals|english-ui)\.[a-f0-9]{8}\.js$/.test(p)), `only case libraries, casebook, English UI and field notes are dynamic: ${dynamicImports}`);
 });

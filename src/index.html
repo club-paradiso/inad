@@ -17,6 +17,9 @@
 <link rel="stylesheet" href="styles/procedures.css">
 <link rel="stylesheet" href="styles/modals.css">
 <link rel="stylesheet" href="styles/start.css">
+<link rel="stylesheet" href="styles/evidence-notes.css">
+<link rel="stylesheet" href="styles/epilogue.css">
+<link rel="stylesheet" href="styles/arrivals.css">
 <link rel="stylesheet" href="styles/accessibility.css">
 </head>
 <body data-task="passenger">
@@ -64,7 +67,7 @@
 </section>
 <section class="zone zone-assessment" data-zone="assessment" aria-label="판단 및 결정">
   <div class="panel panel-judgment"><div class="ph"><h2>판단</h2><small>출입국관리법 제12조제3항</small></div>
-    <div class="matrixwrap scroll"><div class="readiness"><div class="readiness-head"><span>확인 현황</span></div><div class="hint" id="readyHint"></div><div id="decisionTrace"></div></div><section class="jsec"><h3>확인 사항</h3><div class="matrix" id="matrix"></div></section><div class="basisboard" id="basisBoard"></div><div class="clueboard" id="clueBoard"></div><section class="jsec flowboard"><h3>진행 기록 <span id="flowCount">0개 완료</span></h3><div class="flowchips" id="flowchips"></div><p class="casenote" id="caseNote"></p></section></div></div>
+    <div class="matrixwrap scroll"><div class="readiness"><div class="readiness-head"><span>확인 현황</span></div><div class="hint" id="readyHint"></div><div id="episodeTarget" hidden></div><div id="decisionTrace"></div></div><section class="jsec"><h3>확인 사항</h3><div class="matrix" id="matrix"></div></section><div class="basisboard" id="basisBoard"></div><div class="clueboard" id="clueBoard"></div><section class="jsec flowboard"><h3>진행 기록 <span id="flowCount">0개 완료</span></h3><div class="flowchips" id="flowchips"></div><p class="casenote" id="caseNote"></p></section></div></div>
   <div class="panel panel-decision"><div class="ph"><h2>결정</h2><small id="actionHint" tabindex="-1"></small></div><div class="actions"><button type="button" class="act clear" id="clearBtn" data-hotkey="Alt+A"><strong>입국 허가</strong><small>제12조 입국심사</small></button><button type="button" class="act secondary" id="secondaryBtn" data-hotkey="Alt+R"><strong>입국재심 인계</strong><small>추가 소명·사실확인</small></button><button type="button" class="act refuse" id="refuseBtn" data-hotkey="Alt+X"><strong>입국 불허가</strong><small>제12조제4항 · 사유 선택</small></button><button type="button" class="act sjp" id="sjpBtn" data-hotkey="Alt+J"><strong>출입국사범 절차</strong><small>재심 이후 필요한 별도 절차</small></button><button type="button" class="act special" id="specialBtn" hidden><strong id="specialTitle">특수절차</strong><small id="specialSub"></small></button></div></div>
 </section>
 </main>
@@ -75,6 +78,7 @@
 <div class="startover" id="startOverlay"><div class="startcard" data-newcomer="true">
 <div class="start-head">
   <img class="start-scene" src="assets/scenes/hall.webp" alt="" width="1280" height="716" decoding="async">
+  <div class="hall-sign"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32"><path fill="currentColor" d="m5 10 3 1 6 7 6 1-4-16 4 1 8 17 7 2q4 2 0 4l-27-6zM4 32h32v3H4z"/></svg><span>인천국제공항</span><span class="hall-terminal">T2</span></div>
   <div class="start-lang" id="startLangMount"></div>
   <div class="start-head-copy">
     <h1 class="start-title">INAD</h1>
@@ -90,6 +94,7 @@
 </li>
 </ol>
 <details class="start-more" id="startMore"><summary id="startMoreSummary">다른 모드 · 설정 보기</summary><div class="start-more-body">
+<button id="albumOpen" class="album-open" type="button"><span><b>열두 번의 도착</b><small>사건집 · 한 사람씩 골라 심사하기</small></span><span class="mono" id="albumCount"></span></button>
 <ol class="start-path" id="startOtherSteps" start="2" aria-label="다른 근무 모드">
 <li class="start-step" data-step="quick">
   <div class="start-step-copy"><span class="start-step-note" id="quickRungNote">승객 6명 · 약 15분 · 통상 입국과 확인이 필요한 입국이 섞여 있습니다</span><em class="start-step-state" data-step-state></em></div>

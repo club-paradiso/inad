@@ -57,5 +57,112 @@ export const FIELD_NOTES = {
 export function fieldNote(caseId, locale = 'ko') {
   const n = FIELD_NOTES[caseId]; if (!n) return null;
   const pick = (x) => x[locale] || x.ko;
-  return { lead: pick(n.lead), trap: pick(n.trap) };
+  return { lead: pick(n.lead), trap: pick(n.trap), recall: (c, st, identify) => recall(caseId, locale, c, st, identify) };
+}
+
+// The examiner's notebook. Each passage recalls a verbatim excerpt of speech
+// already heard. English is a hand translation. The last sentence is the
+// examiner's private reflection, never new testimony or a post-arrival claim.
+// Order expresses editorial priority. Null points only to the opening line.
+const JOURNAL = {
+  'ICN-S1-001': [
+    ['rv3', '첫날은 컨퍼런스, 둘째 날 오전에 두 업체와 미팅이 있습니다.', 'The conference is on day one. I meet two companies the next morning.',
+      '사흘짜리 출장에서 내가 들여다본 건 둘째 날 오전이었다. 내일 내 달력엔 뭐가 적혀 있었더라.', 'Out of three days I zoomed in on one morning. What was on my own calendar for tomorrow?'],
+    [null, '호텔과 귀국편은 확정되어 있습니다.', 'My hotel and return flight are confirmed.',
+      '여기선 사흘치 일정을 한 호흡에 말하는 사람이 많다. 다들 몇 번씩 연습해 온 걸까.', 'People here can fit three days into one breath. I wonder how often they rehearse it.']
+  ],
+  'ICN-S1-002': [
+    ['mt6', '다음 주부터 일본에서 수업이 시작해서 돌아가야 합니다.', 'Classes start back in Japan next week. I have to be there.',
+      '내게 개강은 늘 새 학기의 시작이었다. 오늘은 누군가의 여행이 끝나는 날로 들렸다.', 'The first day of term always felt like a beginning. Today it sounded like the end of a holiday.'],
+    [null, '홍대와 성수에 갈 예정입니다.', 'We plan to visit Hongdae and Seongsu.',
+      '나도 친구와 저 두 동네를 하루에 다 돌겠다고 나선 적이 있다. 그날 발이 얼마나 아팠던지.', 'A friend and I once tried to do both in a day. I can still feel it in my feet.']
+  ],
+  'ICN-S1-003': [
+    ['jp2', '체류기간은 2027년 6월까지입니다.', 'My stay runs through June 2027.',
+      '6월 옆에 물음표를 하나 그렸다. 가족을 보고 서울 집에 돌아온다는 첫마디도 기억해 둔다.', 'I pencilled a question mark next to June. I still remember the first words about coming home to Seoul after seeing family.'],
+    [null, '서울 집으로 돌아가는 길입니다.', 'I’m on my way home to Seoul.',
+      '입국장에 오래 앉아 있으면 ‘왔습니다’와 ‘돌아왔습니다’ 사이가 꽤 멀게 느껴진다.', 'A long shift in arrivals gives me time to hear the distance between “I’m here” and “I’m back.”']
+  ],
+  'ICN-S1-004': [
+    ['nl5', '작은 전자부품 샘플 몇 개가 있습니다.', 'I have a few small electronic parts as samples.',
+      '손바닥에 올라갈 만한 부품 몇 개. 무엇에 쓰느냐고 묻고서야 계약 미팅 장면이 그려졌다.', 'A handful of tiny parts. Asking what they were for helped me picture the contract meeting.'],
+    [null, '한국 거래처와 신규 공급계약 미팅을 위해 왔습니다.', 'I’m meeting a Korean customer about a new supply contract.',
+      '새 계약을 앞둔 사람의 첫 문장. 내 쪽에서도 새 장을 한 장 넘긴다.', 'A new contract in the opening sentence. On my side of the glass I turn to a fresh page.']
+  ],
+  'ICN-S2-005': [
+    ['tm6', '온라인에서 공장 일이 있다는 글을 본 적은 있지만 일을 하기로 정한 것은 아닙니다.', 'I saw a factory job advertised online, but I never agreed to take it.',
+      '‘봤다’에서 펜을 멈췄다. 짧게 적겠다고 뒤의 말을 잘라내면 전혀 다른 이야기가 된다.', 'My pen paused at “saw.” Leaving out the second half to save a line would change the whole story.'],
+    ['tm7', '한국에 있는 동안 돈이 생기면 살 생각도 했습니다.', 'I thought I might buy one if I came into some money in Korea.',
+      '귀국편 칸을 읽다가 ‘생기면’에 밑줄을 그었다. 그 한마디에 달린 계획은 어디까지일까.', 'I underlined “if” in the answer about the return ticket. How much of the trip hung on that one word?'],
+    [null, '관광하러 왔습니다.', 'I’m here on holiday.',
+      '이 창구에서 가장 자주 듣는 말이다. 그다음 한마디까지 같은 경우는 드물다.', 'The most familiar opening I hear at this desk. The next sentence is rarely the same.']
+  ],
+  'ICN-S2-006': [
+    ['sr6', '제 카드와 현금이 따로 있습니다.', 'I have my own card and cash.',
+      '친구와 함께 떠난 첫 여행이 생각난다. 돈을 따로 챙기면 돌아와서 정산할 일이 줄어들 줄 알았다.', 'I remember my first trip with a friend. We thought keeping separate wallets would spare us the maths when we got home.'],
+    ['sr2', '저도 동반 투숙객으로 등록돼 있습니다.', 'I’m listed as a guest too.',
+      '나는 노트에 두 이름을 나란히 썼다. 한 사람이 두 사람 몫을 예약한 저녁을 잠깐 상상했다.', 'I wrote the two names side by side and pictured the evening one friend booked for both of them.'],
+    ['sr5', '서울 3박 뒤 KTX로 부산에 가서 3박하고 인천에서 출국합니다.', 'Three nights in Seoul, the KTX to Busan for three more, then out through Incheon.',
+      '서울에서 부산까지 창밖을 보고만 가도 좋겠다. 한동안 기차를 탈 일이 없었다.', 'I could spend the whole ride to Busan looking out the window. It’s been a while since I took a train.'],
+    [null, '호텔은 친구가 대신 예약해 줬습니다.', 'My friend booked the hotel for me.',
+      '문득 내 여행도 늘 친구 한 명이 예약을 도맡았다는 생각이 들었다.', 'It struck me that on our trips the same friend always did all the booking.']
+  ],
+  'ICN-S2-007': [
+    ['ms5', '돈은 상황을 봐서 받을 수 있습니다.', 'I might get paid. It depends.',
+      '마지막 몇 글자를 그대로 옮겼다. 가능성을 약속으로 바꿔 적지 않으려고.', 'I kept the word “might” on the page. It would be easy to turn a possibility into a promise.'],
+    [null, '친구와 관광하러 왔고 강남 호텔에 묵습니다.', 'I’m here on holiday with a friend. We’re staying at a hotel in Gangnam.',
+      '나도 길을 알려 주며 강남이라고만 했다가 이런 말을 들은 적이 있다. 강남 어디요?', 'I once gave directions with just the word Gangnam. The reply came straight back. Where in Gangnam?']
+  ],
+  'ICN-S2-008': [
+    ['lw3', '생산라인을 관찰하고 시험성적서와 샘플을 확인합니다.', 'I observe the line and check test reports and samples.',
+      '검수라는 두 글자 옆에 ‘본다’, ‘확인한다’를 적었다. 그제야 공장 안의 하루가 조금 보였다.', 'Beside “inspection” I wrote “observe” and “check.” Now I could picture a day on the factory floor.'],
+    [null, '인천과 화성의 거래처에서 제품 검수와 회의를 합니다.', 'I’ll inspect products and attend meetings in Incheon and Hwaseong.',
+      '인천에서 화성까지. 출근길에 보던 이정표가 오늘은 출장 경로가 됐다.', 'Incheon to Hwaseong. The signs on my commute traced someone else’s business trip today.']
+  ],
+  'ICN-S3-009': [
+    ['er4', '독일 관청에 직접 간 것은 아닙니다.', 'I didn’t go to the German authorities myself.',
+      '여권이 이 창구까지 온 길을 거꾸로 짚었다. 중개인 앞에서 한 번, 종이를 넘기기 전에 또 한 번 멈췄다.', 'I traced the passport’s journey backwards. I paused at the intermediary, then again before turning the page.'],
+    [null, '여권에 문제가 있다는 말을 이해할 수 없습니다.', 'I don’t understand what’s wrong with my passport.',
+      '유리창 너머에서 들린 물음이 한동안 귓가에 남았다. 다음 안내 방송이 끝날 때까지.', 'The question through the glass stayed with me until the next announcement ended.']
+  ],
+  'ICN-S3-010': [
+    ['aa4', '공장이나 식당에서 일해서 돈을 보내고 싶었습니다.', 'I wanted to work in a factory or restaurant and send money home.',
+      '심사 기록을 다 쓰고도 ‘보내고’라는 말이 남았다. 그 말의 반대편에는 누가 있을까.', 'After I finished writing, “send” stayed with me. I wondered who was at the other end.'],
+    [null, '돈은 많지 않고 숙소도 아직 확정하지 않았습니다.', 'I don’t have much money and I haven’t settled on a place to stay yet.',
+      '첫 문장을 다시 읽었다. ‘아직’이라는 말에 시선이 오래 머물렀다.', 'I read the first sentence again. My eyes lingered on “yet.”']
+  ],
+  'ICN-S3-011': [
+    ['bt1', '여권이 있으니 지문을 왜 제공해야 하는지 모르겠습니다.', 'I have my passport. Why do you need my fingerprints?',
+      '매일 같은 설명을 하다 보면 말이 빨라진다. 다음에는 첫 문장 뒤에 숨을 한 번 쉬기로 했다.', 'Repeating an explanation every day makes me say it faster. Next time I’ll pause after the first sentence.'],
+    [null, '한국에 사는 사촌을 만나러 왔습니다.', 'I came to see my cousin in Korea.',
+      '기록의 끝에서 첫마디까지 거슬러 올라갔다. 거기엔 사촌이 있었다.', 'I went back from the end of the record to the opening line. There was the cousin.']
+  ],
+  'ICN-S3-012': [
+    ['km5', '당시 서류를 받았지만 두 절차의 차이는 잘 몰랐습니다.', 'I got the papers then. I didn’t understand the difference between the two procedures.',
+      '기록에는 서로 다른 두 이름이 붙어 있다. 그날 서류를 받던 사람에게는 얼마나 비슷하게 들렸을까.', 'Two procedures with distinct names on my screen. I wonder how alike they sounded across the desk that day.'],
+    [null, '예전 한국 체류 문제는 이미 끝난 것으로 알고 있습니다.', 'I thought the issue with my earlier stay in Korea was settled.',
+      '‘이미’라고 생각한 날이 언제였을까. 창구 위의 달력을 올려다봤다.', 'When had it started to feel settled? I glanced up at the calendar.']
+  ]
+};
+
+function recall(id, locale, c, st, identify) {
+  if (!st?.ended || c?.id !== id || !Array.isArray(st.logs)) return null;
+  const heard = new Set(st.logs.filter(l => l?.type === 'alien').map(l => identify(l, c)));
+  if (!heard.has('__initial')) return null;
+  const en = locale === 'en';
+  for (const [clueId, ko, english, thought, translation] of JOURNAL[id] || []) {
+    const trigger = c.clues.find(d => d.id === clueId)?.trigger;
+    if (clueId && !trigger?.startsWith('QUESTION_')) continue;
+    const qid = clueId ? trigger.slice(9) : '__initial';
+    if (clueId && (!trigger || !st.discoveredClues.has(clueId) || !st.performed.includes(trigger))) continue;
+    if (qid !== '__initial' && !st.asked.has(qid)) continue;
+    const line = qid === '__initial' ? c.initial : c.questions.find(q => q.id === qid)?.a;
+    if (!heard.has(qid) || !line?.includes(ko)) continue;
+    return {
+      caption: en ? 'Desk journal' : '창구 일지',
+      quote: en ? english : ko,
+      thought: en ? translation : thought
+    };
+  }
+  return null;
 }

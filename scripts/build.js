@@ -92,9 +92,19 @@ export async function buildModularApp({ minify = true } = {}) {
     libraryFiles.en = name;
     chunkFiles.push({ name, bytes: Buffer.byteLength(code), gzip: zlib.gzipSync(code).byteLength });
   }
+  // Casebook is loaded only when requested.
+  {
+    const out = await build({ entryPoints: [path.join(src, 'js/ui/arrivals.js')], bundle: true, format: 'esm', platform: 'browser', target: ['es2020'], minify, legalComments: 'none', charset: 'utf8', write: false });
+    const code = out.outputFiles[0].text;
+    const name = 'arrivals.' + crypto.createHash('sha256').update(code).digest('hex').slice(0, 8) + '.js';
+    fs.writeFileSync(path.join(assetsDir, name), code);
+    libraryFiles.arrivals = name;
+    chunkFiles.push({name, bytes: Buffer.byteLength(code), gzip: zlib.gzipSync(code).byteLength});
+  }
   const atlasLibraries = {
     name: 'atlas-libraries',
     setup(b) {
+      b.onResolve({ filter: /arrivals\.js$/ }, () => ({ path: './' + libraryFiles.arrivals, external: true }));
       b.onResolve({ filter: /english-ui\.js$/ }, () => ({ path: `./${libraryFiles.en}`, external: true }));
       b.onResolve({ filter: /data\/atlas\/(ca|gb|nz)\.js$/ }, (args) => ({ path: `./${libraryFiles[args.path.match(/(ca|gb|nz)\.js$/)[1]]}`, external: true }));
       b.onResolve({ filter: /data\/field-notes\.js$/ }, () => ({ path: `./${libraryFiles.notes}`, external: true }));

@@ -92,7 +92,19 @@ body.pref-reduce-motion .lp canvas { animation: none; transition: none; }
 .log .msg.alien .msgtext { font-size: max(1rem, var(--fs-body)); line-height: 1.55; color: var(--text); }
 body.pref-font-large .log .msg.alien .msgtext { font-size: max(1.125rem, var(--fs-body)); }
 .log .msg.alien:has(.msg-lock-btn) { grid-template-columns: 24px minmax(0, 1fr) auto; }
-.log .msg.officer .msgtext { color: var(--text-2); }
+#log { background: var(--surface); }
+#log .msg { padding-block: 10px; }
+#log .msg.alien { border-bottom-color: var(--border); }
+#log .msg.alien b { color: var(--accent-text); }
+#log .msg.alien .msgavatar { height: 30px; }
+#log .log-no { margin-right: 6px; font: 700 var(--fs-label) var(--mono); }
+#log .msg.officer .msgtext { color: var(--text-2); font-size: max(.875rem, var(--fs-body)); }
+#log .msg.officer .msgavatar { background: var(--chrome-2); }
+#log .msg:is(.system,.interpreter) { background: var(--surface-2); margin-inline: -12px; padding: 6px 12px; }
+#log .msg.interpreter .msgtext { font-size: var(--fs-label); }
+#log .msg.alien:focus-within { background: var(--accent-soft); }
+#log .msg-lock-btn:not(.active) { border-color: transparent; background: var(--accent-soft); }
+#log .msg-lock-btn:hover { background: var(--accent); color: var(--text-inverse); }
 .msg .heard { display: block; margin-top: 2px; font-size: var(--fs-meta); color: var(--text-3); }
 .msg .lead { color: var(--text-3); margin-right: 4px; }
 .msg.off-record .msgtext { color: var(--text-2); }
@@ -323,15 +335,22 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 /* A single safe next action in guided play. The full workstation stays accessible. */
 .live-next-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .live-next-step[hidden], .live-input-scope[hidden] { display: none; }
-.live-next-copy { flex: 1 1 180px; min-width: 0; }
-.live-next-copy small { display: block; font-size: var(--fs-meta); color: var(--text-3); }
+.live-next-copy { flex: 1 1 112px; min-width: 0; }
 .live-next-copy strong { display: block; font-size: var(--fs-compact); }
 .live-next-copy p { margin: 2px 0 0; color: var(--text-2); font-size: var(--fs-label); line-height: 1.45; }
 .live-next-button { flex: 0 1 auto; min-width: 44px; min-height: 44px; max-width: 100%; padding: 8px 10px; text-align: left; border: 1px solid var(--accent); border-radius: var(--r-1); background: var(--accent); color: var(--text-inverse); font-size: var(--fs-compact); font-weight: 700; overflow-wrap: anywhere; }
 .live-next-button:hover { background: var(--accent-hover); }
 .live-next-button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .live-input-scope { padding: 6px 12px; margin: 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; background: var(--surface); }
-@media (max-width: 767px) { .live-next-step { display: grid; } .live-next-button { width: 100%; } }
+/* Keep a single compact guide row when the coach is speaking. */
+.live-next-step:not(:has(p)) { flex-wrap: nowrap; padding-block: 5px; }
+.live-next-step:not(:has(p)) .live-next-copy { flex: 1 0 5.8em; }
+.live-next-button { line-height: 1.45; word-break: keep-all; }
+.panel-interview .lang-btn:not(.on) { border-color: transparent; }
+.panel-interview .lang-btn:not(.on):hover { background: var(--accent-soft); }
+.panel-interview .qbtn { font-size: max(.875rem,var(--fs-body)); line-height: 1.5; }
+.reviewed > button:last-child { background: var(--surface-2); padding-inline: 10px; min-width: var(--size-touch); min-height: var(--size-touch); color: var(--accent-text); font-size: var(--fs-label); white-space: nowrap; }
+.reviewed > button:last-child:hover { background: var(--accent-soft); }
 
 /* An obvious first action on a phone, directly on the portrait instead of behind task tabs. */
 .booth-interview-cta { display: none; }
@@ -378,7 +397,7 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 .qbtn-with-interp > .qbtn { width: 100%; min-width: 0; text-align: left; }
 .qbtn-with-interp > .qbtn-interp-link { align-self: stretch; min-width: 88px; }
 @media (max-width: 430px) {
-  .qbtn-with-interp { grid-template-columns: minmax(0, 1fr); }
+  .qbtn-with-interp:not(.reviewed) { grid-template-columns: minmax(0, 1fr); }
 
 }
 .qbtn-interp-link {

@@ -1,6 +1,7 @@
 // English UI dictionary. No access to game state or storage.
 import { LANGUAGE_META, LANG_LEVEL } from '../../data/language.js';
 const EXACT = new Map([
+  ['인천국제공항', 'Incheon International Airport'], ['열두 번의 도착', 'Twelve arrivals'], ['사건집 · 한 사람씩 골라 심사하기', 'Casebook · Choose a passenger'],
   ['다음 대조 연습', 'Next comparison exercise'],
   ['정규 근무 배치 바꾸기', 'Change regular-duty posting'],
   ['다른 모드 · 설정 보기', 'Other modes and settings'], ['진행 순서', 'Order of play'],
