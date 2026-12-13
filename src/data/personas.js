@@ -5,6 +5,7 @@
 //   · `withheld` lines for questions whose disclosure condition is not met yet — restating only what is already
 //     public (the initial statement, submitted documents). tests/unit/dialogue.test.js checks this for every line;
 //   · clarification / greeting / hand-over lines with no case content.
+// intentEn keeps historic classifier vocabulary local. Only en is safe to show or send.
 // Moods are acting directions (motion-grammar.js), never evidence: a hesitant delivery is not a sign of anything.
 
 export const GENERIC_PERSONA = {
@@ -24,18 +25,19 @@ export const GENERIC_PERSONA = {
 
 export const PERSONAS = {
   'ICN-S2-005': {
+    intentEn: { return: "Why don't you have a return ticket?", contact: 'Who is your contact in Korea, the number?', addressOwner: 'Who lives at the house in Guro that you declared?', returnMoney: 'How will you get the money for the return ticket later?' },
     voice: { lang: 'ko', register: 'polite-short', rate: 0.96, pitch: 1.0 },
     note: 'First trip abroad. Answers briefly and politely; slows down when money, the contact or work comes up. Never volunteers.',
     en: {
       purpose: 'What exactly will you do in Korea?',
-      return: "Why don't you have a return ticket?",
+      return: "How have you arranged your return travel?",
       funds: 'How much money do you have for the stay and how will you pay?',
-      contact: 'Who is your contact in Korea, the number 010-0000-0202?',
+      contact: 'Whose number did you list as your contact in Korea?',
       phone: 'Would you voluntarily show me phone records for your return flight, lodging or host?',
       occupation: 'What do you do in Vietnam now and what is your income?',
-      addressOwner: 'Who lives at the house in Guro that you declared?',
+      addressOwner: 'Who lives at your declared address?',
       jobOffer: 'Have you looked for a job or a job interview in Korea?',
-      returnMoney: 'How will you get the money for the return ticket later?',
+      returnMoney: 'How are you covering the cost of your return ticket?',
       host: 'How did you first get to know your contact in Korea?'
     },
     delivery: {
@@ -54,10 +56,10 @@ export const PERSONAS = {
     // what is already on record (initial statement · E-ARRIVAL · PNR) and the question stays open.
     withheld: {
       occupation: '관광하러 왔습니다. 명동에서 쇼핑하고 한 달 정도 머물 예정입니다.',
-      addressOwner: '체류지는 구로구 개인주택입니다.',
+      addressOwner: '아까 말씀드린 대로입니다.',
       jobOffer: '관광하러 왔습니다. 명동에서 쇼핑하고 한 달 정도 머물 예정입니다.',
-      returnMoney: '귀국편은 없습니다.',
-      host: '연락처는 010-0000-0202입니다.'
+      returnMoney: '한 달 정도 머물 예정입니다.',
+      host: '다시 여쭤봐 주시겠어요?'
     },
     clarify: ['죄송합니다. 다시 한 번 천천히 말씀해 주시겠어요?', '…무슨 뜻인지 잘 모르겠습니다.'],
     greeting: ['안녕하세요.'],
@@ -92,15 +94,16 @@ export const PERSONAS = {
     withheld: {
       companion: '친구와 서울 여행을 왔습니다.',
       friendKorea: '홍대와 성수에 갈 예정입니다.',
-      budget: '체류지는 Myeongdong Hotel입니다.',
-      study: '출국은 OZ102입니다.'
+      budget: '친구와 서울 여행을 왔습니다.',
+      study: '홍대와 성수에 갈 예정입니다.'
     }
   },
   'ICN-S2-006': {
+    intentEn: { hotel: 'Why is the hotel not booked in your name?' },
     voice: { lang: 'ko', register: 'polite-careful', rate: 0.98, pitch: 1.02 },
     note: 'Looks suspicious on paper (booked by a friend) and knows it; slightly anxious, eager to show the bookings. Explained after secondary.',
     en: {
-      hotel: 'Why is the hotel not booked in your name?', friend: 'What is your companion’s name and arrival flight?', return: 'Please show me your return ticket.',
+      hotel: 'Who made the hotel booking and how?', friend: 'What is your companion’s name and arrival flight?', return: 'Please show me your return ticket.',
       funds: 'How did you prepare your travel money?', bookingName: 'Who is the lead name on the hotel booking?',
       separateFunds: 'Do you have your own money, separate from your friend?', itinerary: 'What is your Seoul–Busan itinerary?',
       work: 'Do you plan to work or be paid in Korea?'
@@ -120,7 +123,7 @@ export const PERSONAS = {
       purpose: 'Explain your sightseeing schedule and where you will stay.', funds: 'How much money do you have for the stay?',
       refugee: 'Are you saying you face persecution if you return?', persecution: 'Who would harm you at home, and why?',
       family: 'Does your family live in your home country now?', route: 'Did you ask for protection in another country before coming?',
-      workPlan: 'What work did you want to do in Korea?', claimTiming: 'When did you start thinking of applying for refugee status?'
+      workPlan: 'Is there work you would like to do in Korea?', claimTiming: 'If you considered applying for refugee status, when was that?'
     },
     delivery: { purpose: { mood: 'considered' }, funds: { mood: 'hesitant', lead: '그게…' }, refugee: { mood: 'considered' }, persecution: { mood: 'considered', lead: '음,' }, workPlan: { mood: 'hesitant' }, claimTiming: { mood: 'hesitant', lead: '…' } },
     withheld: {
@@ -132,12 +135,13 @@ export const PERSONAS = {
     }
   },
   'ICN-S3-011': {
+    intentEn: { otherDocs: 'Your passport, flight and address are fine — is it only the biometrics you refuse?' },
     voice: { lang: 'ko', register: 'firm-quiet', rate: 0.96, pitch: 0.98 },
     note: 'Calm and firm: everything else is in order, he simply refuses fingerprints. Not hostile; listens to the explanation and keeps his position.',
     en: {
       bio: 'Will you complete the biometric procedure required for entry?', exempt: 'Do you claim any ground for exemption from biometrics?',
       age: 'Are you under 17?', official: 'Are you on official government or international-organisation business?',
-      explain: 'I have explained the legal procedure and the consequences. Will you comply now?', otherDocs: 'Your passport, flight and address are fine — is it only the biometrics you refuse?'
+      explain: 'I have explained the legal procedure and the consequences. Will you comply now?', otherDocs: 'Can you present your other documents without difficulty?'
     },
     delivery: { bio: { mood: 'considered' }, exempt: { mood: 'plain' }, explain: { mood: 'considered', lead: '음,' }, otherDocs: { mood: 'plain', lead: '네,' } },
     withheld: {
@@ -148,16 +152,17 @@ export const PERSONAS = {
     }
   },
   'ICN-S1-003': {
+    intentEn: { keta: 'Do you know why you did not submit a K-ETA?' },
     voice: { lang: 'ko', register: 'resident-easy', rate: 1.02, pitch: 1.0 },
     note: 'Registered resident coming home from a family visit; relaxed, answers plainly, a little surprised to be asked about K-ETA.',
     en: {
       residence: 'Please show your status of stay and registration card.', address: 'What is your current address in Korea?',
       expiry: 'I will check your registration card and the expiry of your period of stay.', trip: 'What was the purpose of your trip to Canada?',
-      job: 'What is your current activity and job in Korea?', keta: 'Do you know why you did not submit a K-ETA?'
+      job: 'What is your current activity and job in Korea?', keta: 'What did you understand about submitting a K-ETA?'
     },
     delivery: { residence: { mood: 'plain', lead: '네,' }, address: { mood: 'plain' }, expiry: { mood: 'plain' }, trip: { mood: 'plain' }, job: { mood: 'plain' }, keta: { mood: 'considered', lead: '아,' } },
     withheld: {
-      expiry: '등록증은 F-2 외국인등록증입니다.',
+      expiry: '서울 집으로 돌아가는 길입니다.',
       trip: '캐나다에 가족 방문을 다녀왔습니다.',
       job: '서울 집으로 돌아가는 길입니다.',
       keta: '서울 집으로 돌아가는 길입니다.'
@@ -174,20 +179,21 @@ export const PERSONAS = {
     },
     delivery: { abtc: { mood: 'plain', lead: '네.' }, business: { mood: 'plain' }, agenda: { mood: 'considered' }, pay: { mood: 'plain', lead: '아,' }, samples: { mood: 'considered', lead: '음,' } },
     withheld: {
-      kor: 'ABTC 유효기간은 2028-01-22입니다.',
+      kor: '한국 거래처와 신규 공급계약 미팅을 위해 왔습니다.',
       agenda: '한국 거래처와 신규 공급계약 미팅을 위해 왔습니다.',
       pay: '한국 거래처와 신규 공급계약 미팅을 위해 왔습니다.',
       samples: '한국 거래처와 신규 공급계약 미팅을 위해 왔습니다.'
     }
   },
   'ICN-S2-007': {
+    intentEn: { alex: 'Explain Alex’s name, nationality, relationship and how you got in touch.', massage: 'What does “helping out” at a massage shop mean?', returnPlan: 'You have a return ticket — will you leave as planned?' },
     voice: { lang: 'ko', register: 'casual-vague', rate: 1.0, pitch: 1.04 },
     note: 'Easy-going and vague about details she left to others. The vagueness is acting only; the facts are in the answers and the lookups, never in her manner.',
     en: {
       hotel: 'Please show the Gangnam hotel booking confirmation.', friend: 'What is your friend’s name and contact number?',
       work: 'What do you do in your home country now?', funds: 'How much money do you have for the trip?',
-      hotelName: 'Tell me the exact name and address of the hotel you say is booked.', alex: 'Explain Alex’s name, nationality, relationship and how you got in touch.',
-      massage: 'What does “helping out” at a massage shop mean?', returnPlan: 'You have a return ticket — will you leave as planned?',
+      hotelName: 'Tell me the exact name and address of the hotel you say is booked.', alex: 'What is your friend’s name and nationality, and how did you meet?',
+      massage: 'What exactly do you plan to do while in Korea?', returnPlan: 'Could your return plans change?',
       sponsor: 'Who pays for your stay in Korea?'
     },
     delivery: { hotel: { mood: 'considered', lead: '아,' }, friend: { mood: 'considered' }, work: { mood: 'plain' }, hotelName: { mood: 'considered', lead: '음,' }, alex: { mood: 'hesitant' }, massage: { mood: 'hesitant', lead: '그게…' }, returnPlan: { mood: 'considered' }, sponsor: { mood: 'considered' } },
@@ -195,7 +201,7 @@ export const PERSONAS = {
       hotelName: '강남 호텔에 묵습니다.',
       alex: '친구와 관광하러 왔습니다.',
       massage: '친구와 관광하러 왔습니다.',
-      returnPlan: 'PR469로 출국합니다.',
+      returnPlan: '친구와 관광하러 왔습니다.',
       sponsor: '친구와 관광하러 왔습니다.'
     }
   },
@@ -217,17 +223,18 @@ export const PERSONAS = {
     }
   },
   'ICN-S3-009': {
+    intentEn: { companion: 'Are you related to the other passenger on the same booking?', messages: 'Booking screen message new name', destroy: 'Why did you try to delete phone messages before the investigation?' },
     voice: { lang: 'ko', register: 'composed-insistent', rate: 0.98, pitch: 1.0 },
     note: 'Composed and insistent that the passport is hers. Her calm or tension is acting only: identity is decided by the forensic and biometric results and the procedure, never by demeanour.',
     en: {
       identity: 'I will check your passport details against your actual identity.', route: 'Describe your recent route and transit points.',
-      phone: 'With your consent, will you show booking records and identity-related messages?', trueName: 'Your biometrics do not match the passport. Have you used another identity?',
-      purchase: 'When and where was this passport issued to you?', companion: 'Are you related to the other passenger on the same booking?',
-      messages: 'The booking screen you showed has a message saying “pass with the new name”. Explain it.', destroy: 'Why did you try to delete phone messages before the investigation?'
+      phone: 'With your consent, will you show booking records and identity-related messages?', trueName: 'Have you used an identity different from the one on this passport?',
+      purchase: 'When and where was this passport issued to you?', companion: 'If anyone else is on the same booking, how do you know them?',
+      messages: 'What messages did you exchange about the booking?', destroy: 'Have you deleted any messages on your phone?'
     },
     delivery: { identity: { mood: 'plain' }, route: { mood: 'plain' }, phone: { mood: 'considered', lead: '음,' }, trueName: { mood: 'considered' }, purchase: { mood: 'hesitant', lead: '그건…' }, companion: { mood: 'plain' }, messages: { mood: 'hesitant' }, destroy: { mood: 'hesitant', lead: '…' } },
     withheld: {
-      trueName: 'ELENA ROSTOVA입니다. 독일에서 왔습니다.',
+      trueName: '독일에서 왔습니다.',
       purchase: '여권에 문제가 있다는 말을 이해할 수 없습니다.',
       companion: '일주일 동안 서울을 여행합니다.',
       messages: '여권에 문제가 있다는 말을 이해할 수 없습니다.',
@@ -235,11 +242,12 @@ export const PERSONAS = {
     }
   },
   'ICN-S3-012': {
+    intentEn: { date: 'Do you remember the date you left Korea under the deportation order?', order: 'Did you know at the time that it was a deportation order, not a simple departure order?' },
     voice: { lang: 'ko', register: 'polite-unaware', rate: 0.98, pitch: 1.0 },
     note: 'Polite weekend tourist who honestly believes the old matter is closed. The entry ban follows from the record and the law, not from his sincerity.',
     en: {
       history: 'Have you ever been deported from Korea?', purpose: 'Is the purpose of this entry tourism?',
-      date: 'Do you remember the date you left Korea under the deportation order?', order: 'Did you know at the time that it was a deportation order, not a simple departure order?',
+      date: 'When did you leave Korea on that occasion?', order: 'What kind of order did you understand you received at the time?',
       permission: 'Since then, have you received separate entry permission or notice that the restriction was lifted?', hotel: 'Did you book the hotel and return flight for this trip as usual?'
     },
     delivery: { history: { mood: 'considered', lead: '아,' }, purpose: { mood: 'plain', lead: '네.' }, date: { mood: 'considered' }, order: { mood: 'hesitant', lead: '음,' }, permission: { mood: 'considered' }, hotel: { mood: 'plain' } },

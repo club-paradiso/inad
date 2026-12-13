@@ -7,6 +7,7 @@ import { getTraveler } from '../../src/js/engines/traveler-engine.js';
 // listener and locale, then validate the pure HTML output in node:test.
 globalThis.document ||= {
   addEventListener() {},
+  dispatchEvent() {},
   documentElement: { lang: 'ko', dataset: {} },
   querySelector() { return null; },
   getElementById() { return null; }

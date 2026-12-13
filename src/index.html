@@ -17,6 +17,9 @@
 <link rel="stylesheet" href="styles/procedures.css">
 <link rel="stylesheet" href="styles/modals.css">
 <link rel="stylesheet" href="styles/start.css">
+<link rel="stylesheet" href="styles/evidence-notes.css">
+<link rel="stylesheet" href="styles/epilogue.css">
+<link rel="stylesheet" href="styles/arrivals.css">
 <link rel="stylesheet" href="styles/accessibility.css">
 </head>
 <body data-task="passenger">
@@ -54,9 +57,10 @@
     <div class="statement-lock-dock" id="statementLockDock" hidden aria-live="polite"></div>
     <div class="log scroll" id="log" role="log" aria-live="polite" aria-label="인터뷰 진술 기록"></div>
     <form class="ask-bar" id="askForm" autocomplete="off" novalidate><label class="sr-only" for="askInput">승객에게 직접 질문</label><input type="text" id="askInput" maxlength="240" enterkeyhint="send" placeholder="예: 방문 목적이 무엇입니까?" aria-describedby="askStatus liveInputScope"><button type="button" class="mic-btn" id="micBtn" aria-pressed="false">말하기</button><button type="submit" class="ask-send" id="askSend">질문</button><div class="ask-status" id="askStatus" aria-live="polite"></div></form>
-    <div class="composer"><div id="liveNextStep" class="live-next-step" role="group" aria-label="다음 할 일" hidden></div><p class="live-input-scope" id="liveInputScope">질문은 이 사건에 준비된 대화 범위에서 이해합니다. 잘 안 통하면 제안 질문을 선택하세요.</p><div class="language-toolbar"><div class="language-current"><strong id="languageMode">의사소통 확인</strong><small id="languageStatus" class="language-status">질문 언어 또는 통역을 선택하십시오.</small></div><div class="language-actions" role="group" aria-label="질문 언어"><button type="button" class="lang-btn" id="langKo" data-hotkey="K">한국어</button><button type="button" class="lang-btn" id="langEn" data-hotkey="E">영어</button><button type="button" class="lang-btn interpreter" id="langInterp" data-hotkey="I">통역 호출</button></div></div><div class="qtabs" id="qtabs" role="tablist" aria-label="질문 카테고리"></div><div class="qs scroll" id="questions" role="tabpanel"></div></div></div>
+    <div class="composer"><div id="liveNextStep" class="live-next-step" role="group" aria-label="다음 할 일" hidden></div><p class="live-input-scope" id="liveInputScope">질문은 이 사건에 준비된 대화 범위에서 이해합니다. 잘 안 통하면 제안 질문을 선택하세요.</p><div class="language-toolbar"><div class="language-current"><strong id="languageMode">의사소통 확인</strong><small id="languageStatus" class="language-status">질문 언어 또는 통역을 선택하십시오.</small></div><div class="language-actions" role="group" aria-label="질문 언어"><button type="button" class="lang-btn" id="langKo" data-hotkey="K">한국어</button><button type="button" class="lang-btn" id="langEn" data-hotkey="E">영어</button><button type="button" class="lang-btn interpreter" id="langInterp" data-hotkey="I">통역 호출</button></div></div><div class="qtabs" id="qtabs" role="tablist" aria-label="질문 카테고리"></div><button type="button" id="expandQuestions" aria-expanded="false" aria-controls="questions">펼치기</button><div class="qs scroll" id="questions" role="tabpanel"></div></div></div>
 </section>
 <section class="zone zone-evidence" data-zone="evidence" aria-label="자료">
+  <details id="pinnedReply" hidden><summary></summary><blockquote></blockquote><button type="button" class="lock-cancel-btn"></button></details>
   <div class="panel panel-docs"><div class="ph wb-head"><div class="wb-tabs" role="tablist" aria-label="자료 보기"><button type="button" class="wb-tab on" role="tab" aria-selected="true" data-wb="docs" id="wbTabDocs" aria-controls="wbPaneDocs">제출 서류 <span class="wb-count mono" id="docCount"></span></button><button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="entry" id="wbTabEntry" aria-controls="wbPaneEntry" tabindex="-1">입국 요건</button></div><small id="legalBaselineTag">공개 기준 시뮬레이션</small></div>
     <div class="wb-pane" id="wbPaneDocs" data-pane="docs" role="tabpanel" aria-labelledby="wbTabDocs"><div class="casework"><div class="doclist scroll" id="doclist" role="group" aria-label="제출 서류 목록"></div><div class="docview scroll" id="docview"></div></div></div>
     <div class="wb-pane" id="wbPaneEntry" data-pane="entry" role="tabpanel" aria-labelledby="wbTabEntry" hidden><div class="entry scroll" id="entry"></div></div></div>
@@ -64,7 +68,7 @@
 </section>
 <section class="zone zone-assessment" data-zone="assessment" aria-label="판단 및 결정">
   <div class="panel panel-judgment"><div class="ph"><h2>판단</h2><small>출입국관리법 제12조제3항</small></div>
-    <div class="matrixwrap scroll"><div class="readiness"><div class="readiness-head"><span>확인 현황</span></div><div class="hint" id="readyHint"></div></div><section class="jsec"><h3>확인 사항</h3><div class="matrix" id="matrix"></div></section><div class="basisboard" id="basisBoard"></div><div class="clueboard" id="clueBoard"></div><section class="jsec flowboard"><h3>진행 기록 <span id="flowCount">0개 완료</span></h3><div class="flowchips" id="flowchips"></div><p class="casenote" id="caseNote"></p></section></div></div>
+    <div class="matrixwrap scroll"><div class="readiness"><div class="readiness-head"><span>확인 현황</span></div><div class="hint" id="readyHint"></div><div id="episodeTarget" hidden></div><div id="decisionTrace"></div></div><section class="jsec"><h3>확인 사항</h3><div class="matrix" id="matrix"></div></section><div class="basisboard" id="basisBoard"></div><div class="clueboard" id="clueBoard"></div><section class="jsec flowboard"><h3>진행 기록 <span id="flowCount">0개 완료</span></h3><div class="flowchips" id="flowchips"></div><p class="casenote" id="caseNote"></p></section></div></div>
   <div class="panel panel-decision"><div class="ph"><h2>결정</h2><small id="actionHint" tabindex="-1"></small></div><div class="actions"><button type="button" class="act clear" id="clearBtn" data-hotkey="Alt+A"><strong>입국 허가</strong><small>제12조 입국심사</small></button><button type="button" class="act secondary" id="secondaryBtn" data-hotkey="Alt+R"><strong>입국재심 인계</strong><small>추가 소명·사실확인</small></button><button type="button" class="act refuse" id="refuseBtn" data-hotkey="Alt+X"><strong>입국 불허가</strong><small>제12조제4항 · 사유 선택</small></button><button type="button" class="act sjp" id="sjpBtn" data-hotkey="Alt+J"><strong>출입국사범 절차</strong><small>재심 이후 필요한 별도 절차</small></button><button type="button" class="act special" id="specialBtn" hidden><strong id="specialTitle">특수절차</strong><small id="specialSub"></small></button></div></div>
 </section>
 </main>
@@ -75,6 +79,7 @@
 <div class="startover" id="startOverlay"><div class="startcard" data-newcomer="true">
 <div class="start-head">
   <img class="start-scene" src="assets/scenes/hall.webp" alt="" width="1280" height="716" decoding="async">
+  <div class="hall-sign"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32"><path fill="currentColor" d="m5 10 3 1 6 7 6 1-4-16 4 1 8 17 7 2q4 2 0 4l-27-6zM4 32h32v3H4z"/></svg><span>인천국제공항</span><span class="hall-terminal">T2</span></div>
   <div class="start-lang" id="startLangMount"></div>
   <div class="start-head-copy">
     <h1 class="start-title">INAD</h1>
@@ -90,6 +95,7 @@
 </li>
 </ol>
 <details class="start-more" id="startMore"><summary id="startMoreSummary">다른 모드 · 설정 보기</summary><div class="start-more-body">
+<button id="albumOpen" class="album-open" type="button"><span><b>열두 번의 도착</b><small>사건집 · 한 사람씩 골라 심사하기</small></span><span class="mono" id="albumCount"></span></button>
 <ol class="start-path" id="startOtherSteps" start="2" aria-label="다른 근무 모드">
 <li class="start-step" data-step="quick">
   <div class="start-step-copy"><span class="start-step-note" id="quickRungNote">승객 6명 · 약 15분 · 통상 입국과 확인이 필요한 입국이 섞여 있습니다</span><em class="start-step-state" data-step-state></em></div>

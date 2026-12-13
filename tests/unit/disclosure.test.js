@@ -83,11 +83,15 @@ test('an entry-ban finding needs the immigration record, not a statement or the 
   assert.deepEqual(disclosedEvidence(c, st)['입국자격'], c.evidence['입국자격']);
 });
 
-test('once everything is checked the desk equals the engine assessment (the layer only withholds)', () => {
+test('full review matches every supported assessment and still withholds unsupported funds conclusions', () => {
   for (const c of CASES) {
     const st = fresh();
     c.questions.forEach((q) => st.asked.add(q.id)); ['history', 'visa', 'pnr', 'contact', 'public', 'party', 'forensic'].forEach((k) => st.looked.add(k)); c.docs.forEach((_, i) => st.performed.push('DOC_READ_' + i));
-    assert.deepEqual(disclosedEvidence(c, st), evidenceNow(c, st), c.id);
+    const expected = evidenceNow(c, st);
+    // No funds question or financial record in these two cases; a ticket
+    // and a working contact number cannot establish financial sufficiency.
+    if (['ICN-S3-011', 'ICN-S3-012'].includes(c.id)) expected['체재능력'] = ['unknown', '미확인', '별도 확인 자료 없음'];
+    assert.deepEqual(disclosedEvidence(c, st), expected, c.id);
   }
 });
 
@@ -119,4 +123,33 @@ test('every authored case has a field note in both languages, citing no case-spe
   }
   assert.equal(Object.keys(FIELD_NOTES).length, CASES.length);
   assert.equal(fieldNote('NORMAL-1-01'), null);
+});
+
+test('every authored row has an explicit and valid set of possible sources', () => {
+  for (const c of CASES) {
+    assert.deepEqual(Object.keys(c.discloseAfter).sort(), Object.keys(c.evidence).filter(k => k !== '신원').sort());
+    for (const token of Object.values(c.discloseAfter).flat()) {
+      const found = token.startsWith('QUESTION_') ? c.questions.some(q => q.id === token.slice(9))
+        : token.startsWith('LOOKUP_') ? !!c.lookups[token.slice(7)]
+        : token.startsWith('DOC_') && c.docs.some(d => d.k === token.slice(4));
+      assert.ok(found, c.id + '/' + token);
+    }
+  }
+});
+
+test('a contact does not establish employment, a home occupation does not establish travel funds, and a hotel is not a flight', () => {
+  const st = fresh();
+  st.asked.add('friend'); st.looked.add('public');
+  assert.equal(disclosedEvidence(byId('ICN-S2-007'), st)['입국목적'][0], UNKNOWN_TONE);
+  st.asked.add('work');
+  assert.match(knownEvidence(byId('ICN-S2-007'), st)['입국목적'][2], /취업/);
+  const work = fresh();
+  work.asked.add('purpose'); work.asked.add('occupation');
+  assert.equal(disclosedEvidence(byId('ICN-S2-005'), work)['체재능력'][0], UNKNOWN_TONE);
+  const hotel = fresh(), c = byId('ICN-S2-006');
+  hotel.asked.add('hotel'); hotel.asked.add('bookingName'); hotel.looked.add('contact');
+  hotel.performed.push('DOC_READ_2');
+  assert.equal(knownReturn(c, hotel), null);
+  assert.equal(disclosedEvidence(c, hotel)['여행계획'][0], UNKNOWN_TONE);
+  assert.ok(!decisionBasis(c, hotel, { live: true, evidence: knownEvidence(c, hotel) }).some(node => node.summary.includes('GA879')));
 });

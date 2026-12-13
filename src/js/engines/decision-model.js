@@ -5,6 +5,7 @@
 import { DECISION_RULES, DOMAINS, ruleById } from '../../data/decision-rules.js';
 import { LEGAL_SOURCES, sourceById } from '../../data/legal-sources.js';
 import { evidenceNow } from './legal-engine.js';
+import { knownReturn } from './disclosure.js';
 
 export const STATUS_LABEL = { PASS: '충족', REVIEW: '추가 확인', FAIL: '미충족', PENDING: '미확인' };
 export const CONFIDENCE_LABEL = { CONFIRMED: '공개 법령·공식자료 확인', INFERRED: '공개자료로부터 추론', SIMULATED: '시뮬레이션 요소', NOT_PUBLICLY_VERIFIED: '공개 근거 미확인' };
@@ -43,9 +44,9 @@ export function arrivalDeclarationStatus(c) {
 // Build the decision basis for the current case/state. `st` needs { asked, looked, performed, stage, forensic, investigation, refugeeStep }.
 // `opts.evidence` lets the live desk pass only the rows the examiner has established (engines/disclosure.js);
 // `opts.live` keeps procedure nodes (난민·사범조사·송환) off the desk until that procedure has actually begun,
-// so the list of nodes cannot tell the examiner how the case ends. The debrief calls this without options.
+// so the list of nodes cannot tell the examiner how the case ends. The report uses this same scoped view.
 export function decisionBasis(c, st, opts = {}) {
-  const e = opts.evidence || evidenceNow(c, { looked: st.looked || new Set(), asked: st.asked || new Set() });
+  const e = opts.evidence || evidenceNow(c, { looked: st.looked || new Set(), asked: st.asked || new Set(), performed: st.performed });
   const live = !!opts.live;
   const bio = bioParse(c.bio);
   const basisCls = classifyEntryBasis(c);
@@ -68,13 +69,14 @@ export function decisionBasis(c, st, opts = {}) {
   // 6 period of stay / plan
   const plan = e['여행계획'] ? toneOf(e['여행계획'][0]) : 'PENDING'; const funds = e['체재능력'] ? toneOf(e['체재능력'][0]) : 'PENDING';
   const periodStatus = plan === 'FAIL' || funds === 'FAIL' ? 'FAIL' : plan === 'REVIEW' || funds === 'REVIEW' ? 'REVIEW' : plan === 'PENDING' ? 'PENDING' : 'PASS';
-  push('PERIOD_OF_STAY', periodStatus, `신청 체류 ${c.stay}${live && !e['여행계획'] ? '' : ` · 귀국 ${c.return}`}${e['여행계획'] ? ` · 계획 ${e['여행계획'][1]}` : ''}${e['체재능력'] ? ` · 체재능력 ${e['체재능력'][1]}` : ''}`, ['R-12-3-3-PERIOD']);
+  const flight = live ? knownReturn(c, st) : c.return;
+  push('PERIOD_OF_STAY', periodStatus, `신청 체류 ${c.stay}${flight && flight !== '—' ? ` · 귀국 ${flight}` : ''}${e['여행계획'] ? ` · 계획 ${e['여행계획'][1]}` : ''}${e['체재능력'] ? ` · 체재능력 ${e['체재능력'][1]}` : ''}`, ['R-12-3-3-PERIOD']);
   // 7 restrictions
   const watch = /확인 필요|규제|주의/.test(c.watch || '') ? 'REVIEW' : /없음/.test(c.watch || '') ? (looked('history') ? 'PASS' : 'PENDING') : 'PENDING';
   const restriction = c.resolution?.reason?.startsWith('SIM-A11') && looked('history') ? 'FAIL' : watch;
   push('ENTRY_RESTRICTIONS', restriction, `규제정보 ${c.watch}${looked('history') ? ' · 출입국기록 조회 완료' : ' · 출입국기록 미조회'}${funds === 'REVIEW' ? ' · 체류비용 부담능력은 제11조제1항제5호 검토 요소' : ''}`, ['R-11-BAN']);
   // 8 additional verification
-  const secondary = st.stage && st.stage !== 'PRIMARY';
+  const secondary = st.performed?.includes('SECONDARY');
   const contact = e['국내관계'] ? toneOf(e['국내관계'][0]) : 'PENDING'; const party = e['동행일정'] ? toneOf(e['동행일정'][0]) : null;
   push('ADDITIONAL_VERIFICATION', party === 'REVIEW' || contact === 'REVIEW' ? 'REVIEW' : contact === 'PENDING' ? 'PENDING' : 'PASS', `${secondary ? '입국재심 진행' : '일반심사'}${e['국내관계'] ? ` · 국내관계 ${e['국내관계'][1]}` : ''}${party ? ' · 동행인 진술 교차확인' : ''}`, ['R-SECONDARY', 'R-13-COND', ...(party ? ['R-PARTY'] : []), 'R-BEHAVIOR']);
   // 9-11 only when relevant

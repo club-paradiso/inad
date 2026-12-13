@@ -12,9 +12,9 @@ import { current } from './queue-engine.js';
 export function clueCatalog(c = current()) { return c?.clues || []; }
 export function discoverTriggeredClues(trigger) { let found = 0; for (const c of clueCatalog()) { if (c.trigger === trigger && !state.discoveredClues.has(c.id)) { state.discoveredClues.add(c.id); found++; } } return found; }
 // True when the passenger can actually answer this question from what has been established so far
-// (either all static `requires` actions are in `performed`, or a Statement Lock rule unlocked `UNLOCK_Q_<id>`).
+// UNLOCK_Q is a suggestion priority only. It cannot stand in for an answer or a lookup.
 export function disclosureReady(q, performed = state.performed) {
-  if (q?.id && Array.isArray(performed) && performed.includes(`UNLOCK_Q_${q.id}`)) return true;
+  if (!q?.id || !Array.isArray(performed)) return false;
   return !(q.requires || []).some((x) => !performed.includes(x));
 }
 // Backwards-compatible name: existing callers/tests read this as "the answer would be disclosed".

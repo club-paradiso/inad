@@ -3,6 +3,7 @@ import { $$, byId, esc } from './dom.js';
 import { showModal } from './modals.js';
 import { state } from '../state.js';
 import { current } from '../engines/queue-engine.js';
+import { getLocale } from '../services/i18n.js';
 import { knownEvidence } from '../engines/disclosure.js';
 import { decisionBasis, overallBasisSummary, STATUS_LABEL, CONFIDENCE_LABEL, LEGAL_SOURCES, DECISION_RULES, DOMAINS } from '../engines/decision-model.js';
 
@@ -22,7 +23,11 @@ export function renderBasisPanel() {
   if (open.size) el.querySelectorAll('details.basis-node').forEach((d) => { if (open.has(d.querySelector('.basis-domain')?.textContent)) d.open = true; });
   byId('basisRegistryBtn').onclick = showSourceRegistry;
 }
-export function basisSectionHTML(c, st) { const nodes = decisionBasis(c, st); const sum = overallBasisSummary(nodes); return `<div class="record-section basis-result"><h3>판단 근거 · ${esc(sum.headline)}</h3><div class="basis-list compact">${basisNodesHTML(nodes)}</div></div>`; }
+export function basisSectionHTML(c, st) {
+  const nodes = decisionBasis(c, st, { evidence: knownEvidence(c, st), live: true });
+  const en = getLocale() === 'en';
+  return `<div class="record-section basis-result"><h3>${en ? 'Decision basis · Reviewed this time' : '판단 근거 · 이번 심사에서 확인한 범위'}</h3><p class="basis-foot">${en ? 'Unchecked items include optional checks. See procedure compliance for required steps.' : '미확인 항목에는 선택 사항도 포함됩니다. 필수 절차의 이행 여부는 절차 준수에 표시됩니다.'}</p><div class="basis-list compact">${basisNodesHTML(nodes)}</div></div>`;
+}
 export function showSourceRegistry() {
   const byTier = [...LEGAL_SOURCES].sort((a, b) => a.tier - b.tier);
   showModal('법령·출처 등록부', `<p class="modal-note">이 시뮬레이션의 판단 근거 노드가 인용하는 공개 자료입니다. 상위 등급(법률 → 시행령 → 시행규칙 → 고시·공고 → 본부 자료 → 하이코리아 → 지방관서 → 기타 정부기관) 자료가 우선하며, 확인일 이후 변경될 수 있습니다.</p><div class="registry-list">${byTier.map((s) => `<div class="registry-row"><div class="registry-tier">T${s.tier}</div><div><b>${esc(s.title)}</b><span>${esc(s.authority)}${s.effective ? ` · 시행 ${esc(s.effective)}` : ''} · 확인 ${esc(s.checked)}${s.lawId ? ` · 법령ID ${esc(s.lawId)}` : ''}</span>${s.note ? `<p>${esc(s.note)}</p>` : ''}<small class="mono">${esc(s.url)}</small></div><em>${DECISION_RULES.filter((r) => r.sources.includes(s.id)).length}개 규칙</em></div>`).join('')}</div><div class="record-section"><h3>판단 영역</h3><div class="registry-domains">${Object.values(DOMAINS).sort((a, b) => a.order - b.order).map((d) => `<span>${esc(d.label)}</span>`).join('')}</div></div><p class="record-warning">확인 상태 표기: ${Object.entries(CONFIDENCE_LABEL).map(([k, v]) => `${k} = ${esc(v)}`).join(' · ')}</p>`, { size: 'wide' });

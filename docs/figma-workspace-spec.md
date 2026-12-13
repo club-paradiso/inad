@@ -618,3 +618,19 @@ Existing variables are not renamed. The CA, GB and NZ chrome values override the
 
 - **미완료**: `08 — Mobile`·`11 — Prototype`의 시작 프레임과 컴포넌트 세트에는 반영하지 않았다(기존 섹션은 읽기 전용).
 
+
+## 18. 근거 대조와 회고 (2026-12-13)
+
+참조한 기존 프레임은 [데스크톱](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=25-4), [태블릿](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=27-4), [휴대폰](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=28-4)이다. 외부 전송 자동 승인 검토에서 실행 화면 업로드가 거절돼 Figma 원본은 갱신하지 않았다. 이 변경의 비교 기준은 [브라우저 캡처](audit/evidence-desk-2026-12/README.md)다.
+
+- 1440×1000에서 좌측의 어두운 대기 공간과 밝은 기록 영역을 구분하고 여권·숙박 문서에 각각 발급 성격을 드러내는 지면을 사용한다. 서류 사진과 대기 인물의 원본은 유지한다.
+- 1024px 이상에서 문서 곁에 결과가 열리면 인터뷰 상단은 상태와 다시 읽기 위주로 줄인다. 문서를 바꾸면 전체 결과를 다시 표시한다. 390×844에서는 기존 단일 DOM 과업 전환을 사용한다.
+- 진술과 인용문은 본문 크기를 따르며 대조·닫기에는 기존 size-touch 값 44px을 쓴다. 대조 결과의 상태 텍스트, 출처와 근거가 색상 없이도 읽혀야 한다. 토큰 파일과 서류 사진용 원본은 변경하지 않았다.
+
+### 2026-12-13 · 열두 번의 도착 검토판
+
+[코드 기반 4개 크기와 회고](audit/arrivals-2026-12/README.md). [시작](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=25-4), [심사](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=27-4), [작은 화면](https://www.figma.com/design/l2pIaUKNdiFnzpDMsUnFy8?node-id=28-4) 검토 대상으로 기록한다. 공항 배경과 첫 심사 CTA, 사건집 명단·쟁점 선택, 대조 기록의 인용·보류, 창구 일지를 추가했다. 기존 chrome, document, accent, surface 계열을 사용하며 tokens.css 변경은 없다. 이전의 외부 업로드 자동 승인 거절에 따라 Figma 동기화 및 Variables 일치 확인은 보류했다.
+
+### 2026-12-13 · 모바일 인터뷰
+
+[같은 사건의 전후 화면과 조작 기록](audit/mobile-counter-2026-12/README.md). 작은 작업대에서 언어와 도움을 한 줄에 두고, 기록 아래에 크기를 조절할 수 있는 질문 목록과 입력창을 둔다. 가로 배치는 너비 600px 이상에서만 쓴다. 자료에서는 선택한 진술을 펼쳐 읽고 회고에서는 처리 요약을 두 열로 표시한다. 코드와 실행 캡처를 기준으로 검토했으며 Figma에는 반영하지 않았다.

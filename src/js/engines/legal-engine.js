@@ -26,31 +26,33 @@ export const refusalReason = (code) => REFUSAL_REASONS.find((r) => r[0] === code
 export function describeAction(token, c) {
   if (!token) return '';
   if (token === 'INIT') return '심사 시작 시 확인';
-  if (token.startsWith('LOCK_')) return '진술·증거 모순 대조';
-  if (token.startsWith('UNLOCK_Q_')) { const q = (c?.questions || []).find((x) => x.id === token.slice(9)); return q ? `추궁 질문 해금 · ${q.q}` : token; }
+  if (token.startsWith('LOCK_')) return '진술과 자료 대조';
+  if (token.startsWith('UNLOCK_Q_')) { const q = (c?.questions || []).find((x) => x.id === token.slice(9)); return q ? `후속 질문 · ${q.q}` : token; }
   if (token.startsWith('QUESTION_')) { const q = (c?.questions || []).find((x) => x.id === token.slice(9)); return q ? `질문 · ${q.q}` : token; }
   if (token.startsWith('LOOKUP_')) return `전산 조회 · ${LOOKUP_NAMES[token.slice(7)] || token.slice(7)}`;
+  if (token.startsWith('DOC_READ_')) {
+    const title = c?.docs?.[token.slice(9)]?.t;
+    return title ? '서류 열람 · ' + title : '서류 열람';
+  }
   if (token.startsWith('DOC_')) { const d = (c?.docs || []).find((x) => x.k === token.slice(4)); return `서류 확인 · ${d?.t || token.slice(4)}`; }
   return ACTION_NAMES[token] || token;
 }
 
 export function stageText(stage) { return STAGES[stage] || stage; }
 export function caseLawRef(c) { if (!c) return '출입국관리법 제12조'; if (c.special === 'refugee') return '난민법 제6조 · 난민법 시행령 제5조'; if (c.special === 'forgery') return '출입국관리법 제47·48조 · 형사소송법 제200조의3'; if (c.resolution?.type === 'REFUSE') { const rr = refusalReason(c.resolution.reason); if (rr) return rr[2]; } return '출입국관리법 제12조'; }
+// Game review credit only. Each substitute must cover the same claim, and
+// cannot replace procedures, authentication, or an unrelated source.
+const REVIEW_ALTERNATIVES = {
+  'ICN-S1-001': { QUESTION_return: ['LOCK_ticket', 'LOOKUP_pnr'] },
+  'ICN-S1-004': { QUESTION_kor: ['QUESTION_abtc', 'LOCK_card', 'LOOKUP_visa'] },
+  'ICN-S2-006': { LOOKUP_contact: ['QUESTION_friend', 'QUESTION_bookingName', 'LOCK_guests'] }
+};
+function coveredByAlternative(c, token, done) {
+  return REVIEW_ALTERNATIVES[c.id]?.[token]?.every(t => done.has(t));
+}
 export function missingRequirements(c, performed) {
-  const hasLock = Array.isArray(performed) && performed.some((x) => x.startsWith('LOCK_'));
-  const unlockedAsked = hasLock && performed.some((u) => u.startsWith('UNLOCK_Q_') && performed.includes('QUESTION_' + u.slice(9)));
-  return (c.required || []).filter((x) => {
-    if (performed.includes(x)) return false;
-    // P1-1: When the examiner has established a contradiction via Statement Lock (`LOCK_*`) and completed
-    // either the unlocked follow-up interrogation (`UNLOCK_Q_<id>` + `QUESTION_<id>`) or the case's required
-    // system lookups, routine background question/lookup items no longer penalize the verdict as `thin`.
-    if (hasLock && (x.startsWith('QUESTION_') || (unlockedAsked && x.startsWith('LOOKUP_') && x !== 'LOOKUP_forensic'))) {
-      const reqLookups = (c.required || []).filter((r) => r.startsWith('LOOKUP_'));
-      const lookupsDone = reqLookups.length > 0 && reqLookups.every((r) => performed.includes(r));
-      if (unlockedAsked || lookupsDone) return false;
-    }
-    return true;
-  });
+  const done = new Set(performed);
+  return (c.required || []).filter(x => !done.has(x) && !coveredByAlternative(c, x, done));
 }
 export function procedureCompliance(c, performed) { const required = c.required || []; const miss = missingRequirements(c, performed).length; const hit = Math.max(0, required.length - miss); return required.length ? Math.round(hit / required.length * 100) : 100; }
 
@@ -67,9 +69,19 @@ export function caseBenchmark(c, lp) { return Math.max(40, Math.round(expectedMi
 export function caseMinimum(c, lp) { return Math.max(24, Math.round(expectedMinimumWork(c, lp) * .62)); }
 
 // Evidence matrix as it should currently read (case-specific resolutions after verification).
-export function evidenceNow(c, { looked, asked }) {
+export function evidenceNow(c, { looked, asked, performed = [] }) {
   const e = JSON.parse(JSON.stringify(c.evidence));
-  if (c.id === 'ICN-S2-006' && looked.has('pnr') && looked.has('contact') && asked.has('friend')) { e['입국목적'] = ['ok', '소명', '동행 관광 확인']; e['여행계획'] = ['ok', '확정', '동행 왕복예약 확인']; e['국내관계'] = ['ok', '확인', '호텔 투숙객 명단 확인']; }
+  if (c.id === 'ICN-S1-003' && asked.has('expiry') && performed.includes('LOCK_expiry')) {
+    e['입국자격'] = looked.has('visa') ? ['ok', '현재 유효', '만료일이 다른 이유는 미확인'] : ['warn', '만료일 상충', '현재 유효 여부 미조회'];
+  }
+  if (c.id === 'ICN-S2-006' && asked.has('friend')) {
+    const lodging = looked.has('contact') || (asked.has('bookingName') && coveredByAlternative(c, 'LOOKUP_contact', new Set(performed)));
+    if (lodging) {
+      e['국내관계'] = ['ok', '확인', looked.has('contact') ? '호텔 투숙객 명단 확인' : '호텔 바우처와 동반 투숙 진술 일치'];
+      e['입국목적'] = looked.has('pnr') ? ['ok', '소명', '동행 관광 확인'] : ['warn', '확인필요', '동반 투숙 확인 · 항공 일정 미확인'];
+    }
+    if (looked.has('pnr')) e['여행계획'] = ['ok', '확정', '동행 왕복예약 확인'];
+  }
   if (c.id === 'ICN-S2-008' && looked.has('contact') && looked.has('public') && asked.has('purpose')) { e['입국목적'] = ['ok', '소명', '단기상용 활동 범위 확인']; e['국내관계'] = ['ok', '확인', '초청사·담당자 확인']; }
   return e;
 }

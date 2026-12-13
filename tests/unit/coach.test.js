@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import './setup.js';
 import { CASES } from '../../src/data/cases.js';
 import { state } from '../../src/js/state.js';
-import { isCoachActive, currentCoachStep, dismissCoach } from '../../src/js/ui/coach.js';
+import { isCoachActive, currentCoachStep, dismissCoach, guardLead } from '../../src/js/ui/coach.js';
 
 test('coach: active by default in guided mode', () => {
   localStorage.clear();
@@ -74,4 +74,25 @@ test('coach: offers assessment after a record check without requiring a clue', (
   assert.ok(hint);
   assert.equal(hint.step, 3);
   assert.equal(hint.target, 'decision');
+});
+
+test('the guard only reads public evidence and advances one lead at a time', () => {
+  const publicState = {
+    logs: [{ type: 'alien', text: '호텔은 친구가 예약했습니다.' }],
+    asked: new Set(), looked: new Set(),
+    get required() { throw new Error('solution accessed'); },
+    get resolution() { throw new Error('outcome accessed'); },
+    get discoveredClues() { throw new Error('clues accessed'); }
+  };
+  const lead = () => guardLead(publicState, false);
+  assert.match(lead()[0], /숙소/);
+  assert.doesNotMatch(lead().join(' '), /항공|재심|허가|PNR/);
+  publicState.asked.add('bookingName');
+  assert.match(lead()[1], /항공 예약/);
+  publicState.looked.add('pnr');
+  assert.doesNotMatch(lead().join(' '), /항공 예약|숙소/);
+  publicState.asked.clear();
+  publicState.logs = [{ type: 'officer', text: '호텔 예약' }, { type: 'alien', text: '집에 돌아왔어요.' }];
+  assert.doesNotMatch(lead().join(' '), /숙소|투숙객|항공/);
+  assert.doesNotMatch(guardLead(publicState,true).join(' '), /[가-힣]/);
 });

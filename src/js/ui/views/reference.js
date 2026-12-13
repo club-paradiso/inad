@@ -5,6 +5,8 @@ import { state, preferences } from '../../state.js';
 import { TUTORIAL_STEPS } from '../../../data/tutorial.js';
 import { savePreferences, markTutorialSeen } from '../../engines/save-engine.js';
 import { toast } from '../toast.js';
+import { guardLead } from '../coach.js';
+import { getLocale } from '../../services/i18n.js';
 import { revealZone } from '../task-nav.js';
 
 export const SHORTCUT_ROWS = [['1–6', '질문 카테고리 선택'], ['K / E / I', '한국어 / 영어 / 통역'], ['[ / ]', '이전 / 다음 제출서류'], ['H / V / P', '출입국기록 / 사증 / PNR'], ['C / G / O', '국내관계 / 동행인 / 공개정보'], ['Alt+R', '입국재심 인계'], ['Alt+A', '입국 허가'], ['Alt+X', '입국불허 사유 열기'], ['Alt+J', '출입국사범 절차'], ['M', '음향 켜기/끄기'], ['? 또는 F1', '도움말'], ['L', '근무기록'], ['B', '오늘의 미션'], ['U', '심사관 프로필'], ['S', '설정'], ['Esc', '현재 대화상자/절차 닫기']];
@@ -40,7 +42,14 @@ export function showHelp({ onTutorial, onRecords, onProfile, onChallenge }) {
   byId('helpRules').onclick = openReference; byId('helpRecords').onclick = onRecords; byId('helpProfile').onclick = onProfile; byId('helpChallenge').onclick = onChallenge;
   byId('helpGuidance').onclick = () => toast('안내 모드는 새 근무 시작화면에서 변경할 수 있습니다.');
 }
-export function showGuidedGuard(message) { showModal('초보 심사관 보호 힌트', `<div class="guided-guard"><b>아직 결론을 내리기 이릅니다.</b><span>${esc(message)}</span></div><p class="modal-note">첫 승객에서 한 번만 제공되는 실수 방지 안내입니다. 점수·지적에는 반영되지 않았습니다. 사건기록과 입국요건 검토판을 다시 확인하십시오.</p>`); }
+export function showGuidedGuard() {
+  const en = getLocale() === 'en';
+  const [lead, method] = guardLead(state, en);
+  showModal('초보 심사관 보호 힌트', `<div class="guided-guard"><b>${lead}</b>
+    <span>${en ? 'Questions' : '답변받은 질문'} ${state.asked.size} · ${en ? 'Lookups' : '조회'} ${state.looked.size}</span></div>
+    <details class="start-notice"><summary tabindex="0">${en ? 'How can I check?' : '확인 방법 보기'}</summary><p>${method}</p></details>
+    <p class="modal-note">${en ? 'Decision paused once. Score unchanged.' : '결정을 한 번 보류했어요. 점수와 지적은 그대로입니다.'}</p>`);
+}
 
 // ---- Tutorial (guided mode spotlight) ---------------------------------------------------------
 export const tutorial = {

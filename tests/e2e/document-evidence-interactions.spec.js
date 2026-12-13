@@ -108,7 +108,7 @@ test('document comparison inside an enlarged modal displays its result inside th
   await page.locator('#docZoom').click();
   const modal = page.locator('#modal .doc-modal-wrap');
   await expect(modal).toBeVisible();
-  await modal.locator('.doc-field[data-doc-key="VISA"] .doc-compare-btn').first().click();
-  await expect(modal.locator('.doc-lock-feedback')).toContainText('관광 사증과 취업 의도 불일치');
+  await modal.locator('.doc-field[data-doc-key="VISA"][data-field-name="체류자격"] .doc-compare-btn').first().click();
+  await expect(modal.locator('.doc-lock-feedback')).toContainText('약속했다는 진술은 없습니다');
   await H.expectNoErrors(errors);
 });

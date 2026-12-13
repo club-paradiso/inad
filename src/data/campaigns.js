@@ -1,5 +1,5 @@
-// Data extracted verbatim from the v6.1 baseline (legacy/v6.1) — three-day campaigns and their branching narrative arcs
-// Legal/game content: do not edit without a documented review (docs/legal-baseline.md).
+// Data extracted verbatim from the v6.1 baseline (legacy/v6.1) — three-day campaigns
+// Campaign calendar: do not edit without a documented review (docs/legal-baseline.md).
 export const CAMPAIGNS = {
  none:{id:'none',name:'캠페인 없음',desc:'캠페인 없이 한 근무만 플레이합니다.',bonus:0,perfectBonus:0,days:[]},
  holiday:{id:'holiday',name:'연휴 입국 러시',desc:'연휴 전후 도착편 집중과 누적 전산부하를 3일 연속 관리합니다.',bonus:180,perfectBonus:90,days:[
@@ -18,20 +18,59 @@ export const CAMPAIGNS = {
   {title:'DAY 3 · 새벽 특수운영',scenario:'night',note:'누적 피로 속에서 마지막 야간근무를 수행합니다.'}
  ]}
 };
+
+// Narrative supplements only. The calendar, case documents, required actions,
+// resolutions and scoring are independent of these fictional duty records.
+// Do not put the findings in day titles: the timeline is visible on day one.
+const pair = (ko, en) => ({ ko, en });
+const flights = { doc: 'PNR', lookup: 'pnr', hint: pair('항공예약 문서를 열거나 항공 PNR을 조회하세요.', 'Open the flight booking or run a PNR check.') };
+const documentGate = (doc, ko, en) => ({ doc, hint: pair(ko + ' 문서를 열어 보세요.', 'Open the ' + en + '.') });
 export const CAMPAIGN_ARCS = {
- holiday:{title:'연휴 예약망 연계검증',theme:'공통 예약업체·셔틀·여행사 코드가 반복될 때, 단순 연관성과 실제 사건 연계를 구분합니다.',chapters:[
-  {anchor:'ICN-S1-002',title:'HJ-42 예약군 기준선',summary:'정상 관광객의 단체예약·공동 셔틀 자료를 기준선으로 확보합니다.',link:'Seoul Gate Travel의 예약블록 HJ-42와 공항 셔틀 SG-17이 정상 여행상품에 사용됨.',actions:[['source','PNR 원자료 확인','HJ-42 예약블록의 실제 PNR·투숙객 범위를 확인했습니다.'],['entity','여행사·셔틀 사업자 대조','여행사와 SG-17 셔틀 운영주체가 정상 영업 중인 별도 사업자임을 확인했습니다.'],['relevance','관련성 기준선 작성','공통 업체 사용만으로 개별 승객의 위법성을 추정하지 않는 기준선을 사건기록에 남겼습니다.']]},
-  {anchor:'ICN-S2-005',title:'SG-17 코드 재등장',summary:'전일과 같은 셔틀 코드가 보이지만 동일 PNR·숙소·예약군인지는 별도로 검증해야 합니다.',link:'현재 승객 자료에 SG-17 셔틀 표기가 있으나 전일 HJ-42 예약군과 직접 연결된다는 근거는 아직 없음.',actions:[['source','전일 예약군 기록 불러오기','전일 HJ-42 원자료와 현재 PNR을 나란히 불러왔습니다.'],['entity','현재 예약·숙소 분리대조','현재 예약번호·숙소가 HJ-42와 별개임을 확인했습니다.'],['relevance','연계성 분리평가','셔틀 사업자 공통 사용은 주변정보로 분리하고, 현재 승객의 입국목적은 독립 증거로 판단하도록 표시했습니다.']]},
-  {anchor:'ICN-S2-006',title:'여행사 코드의 세 번째 등장',summary:'같은 여행사를 이용한 가족예약이 다시 등장합니다. 이전 사건의 인상을 그대로 전이하지 마십시오.',link:'Seoul Gate Travel 예약이지만 가족 단독 PNR·숙소·귀국편이 별도로 존재함.',actions:[['source','가족 PNR 원자료 확인','가족 단독 PNR과 귀국편을 확인했습니다.'],['entity','여행사 예약범위 확인','전일 사건들과 예약번호·투숙객·결제주체가 분리돼 있음을 확인했습니다.'],['relevance','선입견 배제 검토','반복 상호명은 맥락정보로만 남기고 현재 승객의 소명자료를 독립 평가했습니다.']]}
- ]},
- recovery:{title:'전자여권 검증 복구 추적',theme:'전산장애 중 발견된 실제 위조와 복구 이후 발생하는 시스템성 경보를 구분합니다.',chapters:[
-  {anchor:'ICN-S3-009',title:'장애 중 실제 위조 기준자료',summary:'전산 불안정 상황에서도 오프라인 감식으로 실제 위조 특성을 확정해 기준자료를 남깁니다.',link:'감식기록 F-091 · 칩 전자서명·MRZ·생체정보의 복합 불일치.',actions:[['source','오프라인 감식기록 고정','F-091 감식결과와 원본 해시를 보존했습니다.'],['entity','서명 인증서 체인 대조','단순 통신오류가 아닌 전자서명 불일치를 확인했습니다.'],['relevance','위조 특성 기준선 작성','복구 이후 유사 경보가 나와도 F-091의 실제 위조 특성과 별도로 비교하도록 기준선을 만들었습니다.']]},
-  {anchor:'ICN-S2-008',title:'복구 직후 유사 경보',summary:'전일 위조사건과 비슷해 보이는 전자칩 경보가 복구 캐시에서 발생했습니다. 같은 사건으로 단정하지 마십시오.',link:'서명키 캐시 재동기화 시간대와 겹치며 F-091의 문서 물리특성과 일치하지 않음.',actions:[['source','전일 F-091 기록 비교','전일 감식 기준자료를 현재 문서와 비교했습니다.'],['entity','서명키 실시간 재검증','복구된 인증서 체인에서 현재 전자여권 서명이 정상 검증됐습니다.'],['relevance','시스템성 경보 분리','현재 경보를 복구 지연으로 분류하고 개별 입국요건 판단과 분리했습니다.']]},
-  {anchor:'ICN-S1-001',title:'항공사 e-Document 동기화 지연',summary:'문서 데이터 반영시간 차이가 다시 나타납니다. 원출처와 타임스탬프를 확인해 시스템 지연인지 구분합니다.',link:'항공사 e-doc 전송시각과 입국심사 전산 반영시각 사이 지연 로그 존재.',actions:[['source','원출처 타임스탬프 확인','항공사 전송 원본과 수신시각을 비교했습니다.'],['entity','여권·PNR 원문 대조','여권정보와 항공예약 원문이 서로 일치합니다.'],['relevance','복구 영향 종결평가','복구지연을 문서 진위 문제와 분리하고 캠페인 감식기록을 종결했습니다.']]}
- ]},
- nightops:{title:'유사 초청사명 엔터티 추적',theme:'야간근무 중 비슷한 회사명·연락처가 반복될 때 실제 동일 법인인지 확인합니다.',chapters:[
-  {anchor:'ICN-S2-008',title:'정상 초청사 기준선',summary:'정상 출장객의 초청사 ‘미래로보틱스’ 법인정보와 담당자 연락망을 기준선으로 저장합니다.',link:'가상 법인 미래로보틱스 · 사업자코드 SIM-MR-204 · 담당자 연락처 검증 완료.',actions:[['source','초청장 원본 대조','초청장과 사증·출장일정의 법인명이 일치합니다.'],['entity','법인 식별자 확인','SIM-MR-204 법인정보와 공식 연락처를 기준선으로 저장했습니다.'],['relevance','정상 초청관계 기준선','유사 상호명이 등장할 때 법인번호·주소·담당자를 우선 비교하도록 표시했습니다.']]},
-  {anchor:'ICN-S2-005',title:'유사 상호명 등장',summary:'‘미래테크서비스’라는 비슷한 명칭이 등장하지만 전일 법인과 동일하다는 근거는 없습니다.',link:'상호명은 유사하지만 법인 식별자·주소·대표번호가 다름.',actions:[['source','전일 초청사 기록 호출','미래로보틱스 기준 법인정보를 불러왔습니다.'],['entity','법인번호·주소 비교','현재 자료의 미래테크서비스는 SIM-MTS-771로 별도 법인임을 확인했습니다.'],['relevance','동명이인·유사상호 분리','유사 상호는 현재 입국목적 판단의 직접 근거가 아님을 명시했습니다.']]},
-  {anchor:'ICN-S1-001',title:'컨퍼런스 파트너 명단 재등장',summary:'정상 컨퍼런스 참가자료에 미래로보틱스가 파트너사로 등장합니다. 전일 엔터티 분리기록을 활용합니다.',link:'행사 공식 참가사 명단의 미래로보틱스 식별자 SIM-MR-204가 DAY 1 기준선과 일치.',actions:[['source','행사 참가사 원문 확인','컨퍼런스 공식 참가사 명단 원문을 확인했습니다.'],['entity','법인 식별자 재대조','SIM-MR-204가 DAY 1 정상 초청사와 동일함을 확인했습니다.'],['relevance','3일 엔터티 추적 종결','유사 상호와 실제 동일 법인을 구별한 연계기록을 캠페인 종결자료로 저장했습니다.']]}
- ]}
+  holiday: { title: '연휴 예약 기록', chapters: [
+    { anchor: 'ICN-S1-002', title: '여행사 배차표', en: 'Shuttle dispatch', gate: flights,
+      record: pair('여행사 예약표 · OZ101 / Seoul Gate Travel / 예약군 HJ-42 / 셔틀 SG-17', 'Agency booking · OZ101 / Seoul Gate Travel / block HJ-42 / shuttle SG-17'),
+      reference: pair('셔틀 배차표 · SG-17 / 배정 예약군 HJ-42', 'Dispatch sheet · SG-17 / assigned block HJ-42'),
+      question: pair('예약표와 배차표의 예약군은 같은가요?', 'Do the booking and dispatch sheet list the same block?'),
+      relation: 'same', reason: pair('두 기록에서 확인한 범위는 HJ-42의 셔틀 배정까지입니다.', 'The records establish only the shuttle assignment for HJ-42.') },
+    { anchor: 'ICN-S2-005', title: '셔틀 이용 기록', en: 'Shuttle use', gate: flights,
+      record: pair('배차 기록 · VN416 / 셔틀 SG-17 / 예약군 미기재', 'Dispatch record · VN416 / shuttle SG-17 / block not listed'),
+      question: pair('두 예약이 같은 예약군에 속하나요?', 'Do both bookings belong to the same block?'),
+      relation: 'unknown', reason: pair('셔틀은 같지만 오늘 배차 기록에 예약군이 없습니다. 예약군 명부가 필요합니다.', 'The shuttle matches. The current block is missing. Check the block register.'),
+      reply: pair('여행사 회신 · VN416 예약은 HJ-42 명부에 없음.', 'Agency reply · The VN416 booking is not on the HJ-42 register.') },
+    { anchor: 'ICN-S2-006', title: '동반 예약', en: 'Joint booking', gate: flights,
+      record: pair('여행사 예약표 · GA878 / Seoul Gate Travel / 동반 예약 NADIA PUTRI', 'Agency booking · GA878 / Seoul Gate Travel / co-booked with NADIA PUTRI'),
+      question: pair('어제와 오늘 기록의 입국편 번호가 같은가요?', 'Are the inbound flight numbers the same today and yesterday?'),
+      relation: 'different', reason: pair('VN416과 GA878은 다른 편입니다. 동반 예약의 범위는 오늘의 항공예약에서 확인하세요.', 'VN416 and GA878 differ. Use today’s booking to establish who is traveling together.') }
+  ] },
+  recovery: { title: '전산 복구 기록', chapters: [
+    { anchor: 'ICN-S3-009', title: '문서 감식 기록', en: 'Document examination', gate: { lookup: 'forensic', hint: pair('문서감식 결과를 먼저 조회하세요.', 'Run the document examination first.') },
+      record: pair('감식 기록 F-091 · 전자서명 불일치 / 데이터페이지 변조 흔적', 'Examination F-091 · signature mismatch / altered data page'),
+      reference: pair('판독 기록 F-091 · 전자서명 오류', 'Reader log F-091 · signature error'),
+      question: pair('두 기록에 표시된 전자서명 검증 결과는 같은가요?', 'Do both records show the same signature check outcome?'),
+      relation: 'same', reason: pair('두 기록 모두 서명 오류를 가리킵니다. 같은 문서의 판독과 감식입니다.', 'Both show a signature error, for the same document.') },
+    { anchor: 'ICN-S2-008', title: '복구 후 재검증', en: 'Verification after recovery', gate: documentGate('PASSPORT', '여권', 'passport'),
+      record: pair('장비 점검표 · 캐시 재동기화 중 경보 / 재검증 시 전자서명 일치', 'Equipment log · alert during cache resync / signature valid on recheck'),
+      question: pair('최종 서명 검증 결과가 전날과 같은가요?', 'Does the final signature check match yesterday’s?'),
+      relation: 'different', reason: pair('이번 서명은 재검증을 통과했습니다. 최초 경보만으로 두 기록을 연결하지 마세요.', 'Today’s signature passed on recheck. The initial alert alone cannot link the records.') },
+    { anchor: 'ICN-S1-001', title: '항공사 전송 기록', en: 'Airline transmission', gate: flights,
+      record: pair('항공사 전송 기록 · KE086 / 전자문서 전송 후 수신 지연', 'Airline log · KE086 / delayed receipt of electronic documents'),
+      question: pair('두 기록의 지연 원인이 같은가요?', 'Do the records establish a common cause for the delays?'),
+      relation: 'unknown', reason: pair('항공사 전송 기록에는 서명키 캐시 상태가 없습니다.', 'The airline log says nothing about the signing-key cache.') }
+  ] },
+  nightops: { title: '야간 법인 대조', chapters: [
+    // Separate directory entry. The actual invitation names HANSEONG ROBOTICS.
+    { anchor: 'ICN-S2-008', title: '초청사와 업체 명부', en: 'Invitation and directory', gate: documentGate('INVITATION', '초청장', 'invitation'),
+      record: pair('업체 명부 · 미래로보틱스 / SIM-MR-204', 'Directory · Mirae Robotics / SIM-MR-204'),
+      reference: pair('초청장 · HANSEONG ROBOTICS / 법인 식별자 미기재', 'Invitation · HANSEONG ROBOTICS / company ID not listed'),
+      question: pair('두 명칭이 같은 법인을 가리키나요?', 'Do both names identify the same company?'),
+      relation: 'unknown', reason: pair('명칭이 다르고 초청장에 식별자가 없어 동일 법인 여부를 판단할 수 없습니다.', 'The names differ. The invitation lacks the identifier needed to establish identity.') },
+    { anchor: 'ICN-S2-005', title: '업체 명부 대조', en: 'Directory check', gate: documentGate('E-ARRIVAL', '전자입국신고', 'arrival declaration'),
+      record: pair('업체 명부 · 미래테크서비스 / SIM-MTS-771', 'Directory · Mirae Tech Service / SIM-MTS-771'),
+      question: pair('두 명부 항목의 법인 식별자가 같은가요?', 'Are the directory company IDs identical?'),
+      relation: 'different', reason: pair('식별자는 서로 다릅니다. 명부만으로 승객과 업체의 관계를 알 수 없습니다.', 'The IDs differ. Directory entries alone establish no relationship to the traveler.') },
+    { anchor: 'ICN-S1-001', title: '행사 참가사 명단', en: 'Event exhibitors', gate: documentGate('SUPPORTING', '컨퍼런스 등록증', 'conference registration'),
+      record: pair('행사 참가사 · 미래로보틱스 / SIM-MR-204', 'Exhibitor · Mirae Robotics / SIM-MR-204'),
+      question: pair('행사 참가사와 어제 명부의 식별자가 같은가요?', 'Does the exhibitor ID match yesterday’s directory entry?'),
+      relation: 'different', reason: pair('행사 명단의 SIM-MR-204와 어제 명부의 SIM-MTS-771을 구분하세요.', 'Distinguish the exhibitor SIM-MR-204 from yesterday’s SIM-MTS-771.') }
+  ] }
 };

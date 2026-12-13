@@ -5,14 +5,16 @@
 import { $, $$, byId, esc, withFocus, markOverflow } from './dom.js';
 import { state, assistLevel } from '../state.js';
 import { current } from '../engines/queue-engine.js';
+import { PERSONAS } from '../../data/personas.js';
 import { getTraveler } from '../engines/traveler-engine.js';
 import { suggestQuestions } from '../engines/suggestion-engine.js';
 import { communicationReady } from '../engines/language-engine.js';
 import { liveRecord } from '../engines/interview-engine.js';
 import { currentLockedStatement } from './statement-lock.js';
-import { showTask } from './task-nav.js';
+import { showTask, followsRecord, scrollToReply } from './task-nav.js';
 import { inspectionStep } from '../engines/inspection-workflow.js';
 import { getLocale } from '../services/i18n.js';
+import { resolveLogQuestionId } from '../engines/statement-lock-engine.js';
 import { currentCoachStep } from './coach.js';
 
 const SUGGEST = '__suggest';
@@ -30,35 +32,98 @@ export function releaseReplies() { hold.until = 0; hold.from = Infinity; renderL
 const msgHTML = (x, t, i, pending = false) => {
   const off = x.offRecord ? ' off-record' : '';
   const avatar = x.type === 'alien' ? `<img class="msgavatar" src="${t?.portrait || ''}" alt="">` : `<span class="msgavatar" aria-hidden="true">${x.type === 'officer' ? '심' : x.type === 'interpreter' ? '통' : 'SYS'}</span>`;
-  const label = `<b>${WHO[x.type] || '시스템'}${x.type === 'alien' && x.behaviorLabel ? `<span class="behavior-event">${esc(x.behaviorLabel)}</span>` : ''}${x.type === 'interpreter' && x.languageLabel ? `<span class="language-event">${esc(x.languageLabel)}</span>` : ''}</b>`;
-  const isAlien = x.type === 'alien' && !pending;
+  const isAlien = x.type === 'alien' && !pending && !x.offRecord && resolveLogQuestionId(x);
+  const label = `<b>${isAlien ? `<span class="log-no">${i + 1}</span>` : ''}${WHO[x.type] || '시스템'}${x.type === 'alien' && x.behaviorLabel ? `<span class="behavior-event">${esc(x.behaviorLabel)}</span>` : ''}${x.type === 'interpreter' && x.languageLabel ? `<span class="language-event">${esc(x.languageLabel)}</span>` : ''}</b>`;
   const locked = currentLockedStatement()?.logIndex === i;
-  const lockBtn = isAlien ? `<button type="button" class="msg-lock-btn ${locked ? 'active' : ''}" data-lock-i="${i}" title="진술 대조" aria-label="진술 대조: 증거자료와 대조">대조</button>` : '';
+  const lockBtn = isAlien ? `<button type="button" class="msg-lock-btn ${locked ? 'active' : ''}" data-lock-i="${i}" aria-pressed="${locked}" aria-label="${getLocale() === 'en' ? 'Compare statement' : '진술 대조'} · ${i + 1}">${getLocale() === 'en' ? 'Compare' : '대조'}</button>` : '';
   let body;
   if (pending) body = '답변을 준비하고 있습니다';
   else if (x.type === 'officer' && x.utterance && x.utterance !== x.text && !x.offRecord) body = `${esc(x.utterance)}<span class="heard">기록 질문 · ${esc(x.text)}</span>`;
   else body = `${x.lead ? `<span class="lead">${esc(x.lead)}</span> ` : ''}${esc(x.type === 'officer' && x.offRecord && x.utterance ? x.utterance : x.text)}`;
   return `<div class="msg ${x.type} ${x.type === 'alien' ? (x.behaviorClass || '') : ''}${off}${pending ? ' pending' : ''}${locked ? ' lock-selected' : ''}" data-i="${i}"${pending ? ' aria-hidden="true"' : ''}>${avatar}${label}${lockBtn}<div class="msgtext">${body}</div></div>`;
 };
+function followReplies(log, count) {
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  jump.id = 'latestReply';
+  jump.hidden = true;
+  count.before(jump);
+  log.tabIndex = 0;
+  jump.onclick = () => {
+    log.dataset.follow = 'true';
+    scrollToReply(log);
+    log.focus({ preventScroll: true });
+    jump.hidden = true;
+  };
+  log.addEventListener('scroll', () => {
+    if (!log.clientHeight) return;
+    const follow = followsRecord(log);
+    log.dataset.follow = String(follow);
+    if (follow) jump.hidden = true;
+  }, { passive: true });
+  const settle = () => {
+    if (log.clientHeight && log.dataset.follow === 'true') scrollToReply(log);
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(settle).observe(log);
+  // A prompt can close and reopen before the next paint. The browser clamps
+  // scrollTop when it closes but the final height hasn't changed, so no resize
+  // fires. Restore the live edge before that delayed scroll looks like a swipe.
+  const prompt = byId('askStatus');
+  if (prompt) new MutationObserver(settle).observe(prompt, { childList: true });
+  return jump;
+}
+
 export function renderLog() {
-  const e = byId('log'), c = current(), t = c ? getTraveler(c.travelerId) : null, logs = state.logs;
-  const keep = e.scrollTop, atBottom = e.scrollHeight - e.scrollTop - e.clientHeight < 24;
+  const e = byId('log'), logs = state.logs;
+  const count = byId('logCount');
+  const label = getLocale() === 'en' ? String(logs.length) : `${logs.length}건`;
+  if (count.textContent !== label) count.textContent = label;
   const same = shownLog.list === logs && shownLog.n <= logs.length && e.childElementCount === shownLog.n;
+  // Both log and changed are emitted for a turn. Don't force layout or touch
+  // the live region a second time when the reply is already on screen.
+  if (same && shownLog.n === logs.length && !shownLog.pending.size) return;
+  const c = current(), t = c ? getTraveler(c.travelerId) : null;
+  const jump = byId('latestReply') || followReplies(e, count);
+  // Capture the reader's last choice, not a transient gap while the
+  // keyboard, a confirmation prompt or a longer reply is being laid out.
+  const atBottom = e.dataset.follow !== 'false';
+  const oldPending = shownLog.pending.size;
   if (same) {
     // replies that were held back are swapped in place (a text change the live region announces once)
-    for (const i of [...shownLog.pending]) if (!isHeld(i, logs[i])) { const el = e.children[i]; if (el) el.outerHTML = msgHTML(logs[i], t, i); shownLog.pending.delete(i); }
+    for (const i of [...shownLog.pending]) {
+      if (isHeld(i, logs[i])) continue;
+      const el = e.children[i];
+      if (el) el.outerHTML = msgHTML(logs[i], t, i);
+      shownLog.pending.delete(i);
+      const read = $(`#questions [data-reply="${i}"]`);
+      if (read) read.disabled = false;
+    }
     if (logs.length > shownLog.n) e.insertAdjacentHTML('beforeend', logs.slice(shownLog.n).map((x, k) => { const i = shownLog.n + k, p = isHeld(i, x); if (p) shownLog.pending.add(i); return msgHTML(x, t, i, p); }).join(''));
   } else {
     shownLog.pending = new Set();
     e.innerHTML = logs.map((x, i) => { const p = isHeld(i, x); if (p) shownLog.pending.add(i); return msgHTML(x, t, i, p); }).join('');
   }
-  // Follow new statements, but do not yank the reader back to the bottom when nothing was added.
-  const grew = !same || logs.length !== shownLog.n; shownLog.list = logs; shownLog.n = logs.length;
-  byId('logCount').textContent = `${logs.length}건`; if (grew || atBottom) e.scrollTop = e.scrollHeight; else e.scrollTop = keep;
+  const newReply = same && (oldPending > shownLog.pending.size ||
+    (logs.length > shownLog.n && logs.slice(shownLog.n).some((x, k) => x.type === 'alien' && !isHeld(shownLog.n + k, x))));
+  shownLog.list = logs; shownLog.n = logs.length;
+  e.dataset.follow = String(!same || atBottom);
+  if (!same || atBottom) {
+    if (e.clientHeight) scrollToReply(e);
+    jump.hidden = true;
+  } else if (newReply) {
+    jump.textContent = getLocale() === 'en' ? 'New reply ↓' : '새 답변 ↓';
+    jump.hidden = false;
+  }
 }
 
 // Beginner wayfinding is presentation only: it never submits a verdict or reveals hidden facts.
 // Only already-unlocked suggested questions are offered, and experienced players keep the full desk.
+export function promptText(q) {
+  const english = getLocale() === 'en' && PERSONAS[current()?.id]?.en?.[q.id];
+  if (english) return english;
+  const prompt = q.observedPrompt;
+  return prompt && current()?.docs.some((doc, i) => doc.k === prompt.doc && state.performed.includes('DOC_READ_' + i)) ? prompt.text : q.q;
+}
 function renderNextStep(suggestions, onSuggest) {
   const el = byId('liveNextStep');
   const scope = byId('liveInputScope');
@@ -94,7 +159,7 @@ function renderNextStep(suggestions, onSuggest) {
     action = () => { showTask('interview'); byId('langInterp')?.click(); };
   } else if (!hasQuestion && next) {
     step = t('1 · 첫 질문', '1 · First question'); detail = t('준비된 질문으로 대화를 시작하세요. 다른 표현으로 직접 물어도 됩니다.', 'Start with an available question, or try your own phrasing.');
-    label = t('이 질문하기 · ', 'Ask · ') + next.q;
+    label = t('이 질문하기 · ', 'Ask · ') + promptText(next);
     action = () => {
       if (!communicationReady(next).ok && state.language && !state.language.interpreterActive) byId('langInterp')?.click();
       onSuggest(next, false);
@@ -113,7 +178,7 @@ function renderNextStep(suggestions, onSuggest) {
   // The first-duty coach banner already explains this step in a sentence; repeating it here pushed the questions
   // below the fold on compact screens. Keep the step name and the action, drop the duplicate paragraph.
   const coachSays = !!currentCoachStep();
-  el.innerHTML = `<div class="live-next-copy"><small>${esc(t('쉬운 진행', 'Guided steps'))}</small><strong>${esc(step)}</strong>${coachSays ? '' : `<p>${esc(detail)}</p>`}</div><button class="live-next-button" type="button" id="liveNextButton">${esc(label)}</button>`;
+  el.innerHTML = `<div class="live-next-copy"><strong>${esc(step)}</strong>${coachSays ? '' : `<p>${esc(detail)}</p>`}</div><button class="live-next-button" type="button" id="liveNextButton">${esc(label)}</button>`;
   byId('liveNextButton').onclick = action;
 }
 
@@ -121,7 +186,18 @@ function renderNextStep(suggestions, onSuggest) {
 let view = SUGGEST, viewCase = null;
 export function currentSuggestions() {
   const c = current(); if (!c) return [];
-  return suggestQuestions(c, { performed: state.performed, asked: state.asked, level: assistLevel(), lastKind: liveRecord()?.lastKind || null, interpreterActive: !!state.language?.interpreterActive, languageMiss: liveRecord()?.languageMiss || 0, ended: state.ended });
+  // Give the record in hand priority among ordinary open questions. Keep the
+  // engine's disclosure, assistance limits, interpreter and follow-up ordering.
+  const doc = state.performed.includes('DOC_READ_' + state.selectedDoc) && c.docs?.[state.selectedDoc];
+  const related = ({ HOTEL: ['hotel', 'lodging'], PNR: ['return', 'route'], INVITATION: ['invite', 'company'],
+    'RESIDENCE CARD': ['residence'], BUSINESS: ['business'], ABTC: ['abtc'] })[doc?.k];
+  const first = q => related?.includes(q.id) && !q.requires?.length;
+  const questions = related ? [...c.questions.filter(first), ...c.questions.filter(q => !first(q))] : c.questions;
+  const suggestions = suggestQuestions({ ...c, questions }, { performed: state.performed, asked: state.asked, level: assistLevel(), lastKind: liveRecord()?.lastKind || null, interpreterActive: !!state.language?.interpreterActive, languageMiss: liveRecord()?.languageMiss || 0, ended: state.ended });
+  if (related) for (const s of suggestions) {
+    if (s.reason === 'open' && first(s.q)) s.docTitle = doc.t;
+  }
+  return suggestions;
 }
 const REASON = { followup: '이어서 확인', open: '', later: '지금 물어볼 수 있음' };
 // Keep the interpreter action outside the question button: nested controls can accidentally
@@ -136,7 +212,7 @@ function appendInterviewQuestion(box, questionButton, q, needsInterp, ask) {
   interpret.className = 'qbtn-interp-link';
   interpret.dataset.interpAsk = q.id;
   interpret.textContent = '통역 연결 후 질문';
-  interpret.setAttribute('aria-label', `통역 연결 후 질문: ${q.q}`);
+  interpret.setAttribute('aria-label', `통역 연결 후 질문: ${promptText(q)}`);
   interpret.disabled = state.ended;
   interpret.onclick = () => {
     if (!state.language?.interpreterActive) byId('langInterp')?.click();
@@ -146,9 +222,29 @@ function appendInterviewQuestion(box, questionButton, q, needsInterp, ask) {
   box.appendChild(group);
 }
 
+function sizeQuestions(expand) {
+  const toggle = byId('expandQuestions');
+  toggle.closest('.panel-interview').classList.toggle('catalogue-open', expand);
+  toggle.setAttribute('aria-expanded', String(expand));
+  toggle.textContent = getLocale() === 'en' ? (expand ? 'Less' : 'More') : (expand ? '접기' : '펼치기');
+}
+
 export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} } = {}) {
   const c = current(); const cats = [...new Set(c.questions.map((q) => q.cat))];
-  if (viewCase !== c.id) { viewCase = c.id; view = SUGGEST; }
+  const toggle = byId('expandQuestions');
+  if (!toggle.onclick) {
+    const open = () => toggle.getAttribute('aria-expanded') === 'true';
+    toggle.onclick = () => sizeQuestions(!open());
+    toggle.parentElement.addEventListener('keydown', (e) => {
+      if (open() && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sizeQuestions(false); toggle.focus(); }
+    });
+    byId('questions').addEventListener('click', (e) => {
+      if (open() && e.target.closest('button')) sizeQuestions(false);
+    }, true);
+    byId('askInput').addEventListener('focus', () => sizeQuestions(false));
+  }
+  sizeQuestions(viewCase === state.logs && toggle.getAttribute('aria-expanded') === 'true');
+  if (viewCase !== state.logs) { viewCase = state.logs; view = SUGGEST; }
   if (!cats.includes(state.qcat)) state.qcat = cats[0];
   const level = assistLevel(); const sugg = currentSuggestions();
   renderNextStep(sugg, onSuggest);
@@ -158,7 +254,7 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
     return { key: x, label: x, extra: done ? `${done}건` : '' }; })];
   // APG tabs: one Tab stop (the selected tab), arrows/Home/End move and select, #questions is the tab panel.
   byId('qtabs').innerHTML = tabs.map((x, i) => { const on = x.key === SUGGEST ? view === SUGGEST : view !== SUGGEST && x.key === state.qcat; const ci = i - 1; return `<button type="button" class="qtab ${x.key === SUGGEST ? 'qtab-suggest ' : ''}${on ? 'on' : ''}" role="tab" id="qtab-${i}" aria-controls="questions" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-cat="${esc(x.key)}"${x.key === SUGGEST ? '' : ` data-hotkey="${Math.min(6, ci + 1)}"`}>${esc(x.label)} <span class="qtab-count">${esc(x.extra)}</span></button>`; }).join('');
-  $$('#qtabs .qtab').forEach((b) => { b.onclick = () => { if (b.dataset.cat === SUGGEST) view = SUGGEST; else { view = 'cat'; state.qcat = b.dataset.cat; } withFocus(() => renderQuestions(onAsk, { onSuggest, onAction })); }; });
+  $$('#qtabs .qtab').forEach((b) => { b.onclick = () => { byId('questions').scrollTop = 0; if (b.dataset.cat === SUGGEST) view = SUGGEST; else { view = 'cat'; state.qcat = b.dataset.cat; } withFocus(() => renderQuestions(onAsk, { onSuggest, onAction })); }; });
   if (!renderQuestions.keys) { renderQuestions.keys = true; byId('qtabs').addEventListener('keydown', (e) => { const all = $$('#qtabs .qtab'), i = all.indexOf(document.activeElement), next = tabKey(e.key, i, all.length); if (i < 0 || next === null) return; e.preventDefault(); all[next].click(); $$('#qtabs .qtab')[next]?.focus(); }); }
   markOverflow(byId('qtabs'));
   const box = byId('questions'); box.innerHTML = '';
@@ -175,7 +271,7 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
         const needsInterp = !comm.ok && state.language && !state.language.interpreterActive;
         const langBadge = needsInterp ? ` · <span class="qbtn-lang-badge" title="이 답변을 사실확인으로 기록하려면 정확한 이해가 필요합니다">답변 확인에 통역 필요</span>` : '';
         b.className = `qbtn suggest ${s.reason}${needsInterp ? ' needs-interp' : ''}`; b.dataset.qid = q.id;
-        b.innerHTML = `${esc(q.q)}<em>${esc(q.cat)}${REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
+        b.innerHTML = `${esc(promptText(q))}<em>${esc(q.cat)}${s.docTitle ? ' · ' + esc(s.docTitle) : REASON[s.reason] ? ' · ' + REASON[s.reason] : ''}${langBadge}</em>`;
         b.onclick = () => onSuggest(q, false);
         appendInterviewQuestion(box, b, q, needsInterp, () => onSuggest(q, false));
       }
@@ -187,6 +283,12 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
   // disclosable simply gets the passenger's on-record response (interview-engine `withheld`);
   // there is no lock, no prerequisite list and no disabled button to work around.
   const qs = c.questions.filter((q) => q.cat === state.qcat);
+  // Link to the first disclosed answer, never to an earlier communication failure.
+  const replies = new Map();
+  for (const [i, line] of state.logs.entries()) {
+    const id = resolveLogQuestionId(line, c);
+    if (id && !replies.has(id)) replies.set(id, i);
+  }
   qs.forEach((q) => {
     const b = document.createElement('button'), wasAsked = state.asked.has(q.id);
     const comm = communicationReady(q);
@@ -195,10 +297,27 @@ export function renderQuestions(onAsk, { onSuggest = onAsk, onAction = () => {} 
     const unlockedByLock = state.performed.includes(`UNLOCK_Q_${q.id}`);
     b.type = 'button'; b.dataset.qid = q.id; b.className = 'qbtn ' + ((q.requires || []).length ? 'branch ' : '') + (wasAsked ? ' asked' : '') + (needsInterp ? ' needs-interp' : '') + (unlockedByLock ? ' lock-unlocked' : ''); b.disabled = state.ended;
     b.innerHTML = wasAsked
-      ? `${esc(q.q)}<em>${esc(q.cat)} · 재질문 · 반복 질문은 효율에 반영${langBadge}</em>`
-      : `${esc(q.q)}<em>${esc(q.cat)}${unlockedByLock ? ' · 모순 추궁 해금' : (q.requires ? ' · 추가 질문' : '')}${langBadge}</em>`;
+      ? `${esc(promptText(q))}<em>${esc(q.cat)} · 재질문 · 반복 질문은 효율에 반영${langBadge}</em>`
+      : `${esc(promptText(q))}<em>${esc(q.cat)}${unlockedByLock ? (getLocale() === 'en' ? ' · Follow-up' : ' · 대조 후속 질문') : (q.requires ? ' · 추가 질문' : '')}${langBadge}</em>`;
     b.onclick = () => onAsk(q, wasAsked);
-    appendInterviewQuestion(box, b, q, needsInterp, () => onAsk(q, wasAsked));
+    const idx = wasAsked ? replies.get(q.id) ?? -1 : -1;
+    if (idx < 0 || needsInterp) return appendInterviewQuestion(box, b, q, needsInterp, () => onAsk(q, wasAsked));
+    const row = document.createElement('div');
+    row.className = 'qbtn-with-interp reviewed';
+    const read = document.createElement('button');
+    read.type = 'button';
+    read.disabled = shownLog.pending.has(idx);
+    read.dataset.reply = idx;
+    read.textContent = (getLocale() === 'en' ? 'Reply ' : '답변 ') + (idx + 1);
+    read.onclick = () => {
+      const line = byId('log').children[idx];
+      const target = line?.querySelector('.msg-lock-btn');
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      line.scrollIntoView({ block: 'center' });
+    };
+    row.append(b, read);
+    box.append(row);
   });
 }
 // Number shortcuts pick a *category* (1 = first category); the 제안 tab is reached with the arrows or a click.

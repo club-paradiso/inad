@@ -135,3 +135,23 @@ test.describe('저장 데이터 손상·복원 경계', () => {
     await H.expectNoErrors(errors);
   });
 });
+
+test('a second tab cannot overwrite a newer regular checkpoint after finishing a passenger', async ({ page, context }) => {
+  test.skip(target === 'legacy');
+  const errors = await H.openGame(page);
+  await H.setSeed(page, SEED);
+  await H.startShift(page);
+  const other = await context.newPage();
+  await H.openGame(other);
+  const newer = JSON.stringify({ version: 1, seed: 300119, nextIndex: 8 });
+  await other.evaluate((raw) => localStorage.setItem('inad-progress-v54', raw), newer);
+  await expect(page.locator('#saveStatus')).toContainText('다른 탭');
+  await H.ensureCommunication(page);
+  await H.solveNormalCase(page);
+  expect(await page.evaluate(() => localStorage.getItem('inad-progress-v54'))).toBe(newer);
+  await expect(page.locator('#saveStatus')).toContainText('다른 탭');
+  await page.reload();
+  await expect(page.locator('#resumeBtn')).toContainText('8/36');
+  await other.close();
+  await H.expectNoErrors(errors);
+});

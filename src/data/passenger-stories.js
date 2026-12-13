@@ -106,14 +106,14 @@ export const REVIEW_ANOMALIES = {
   companionHotel: {
     kinds: ['tourist', 'business'], doc: 'HOTEL',
     fields: () => [['예약자', '동행인 명의 · 피심사인 아님']],
-    question: { cat: '추가소명', q: '숙박예약 명의가 본인이 아닌 이유를 설명해 주십시오.', a: '동행인이 두 사람 객실을 함께 예약했습니다. 제 이름도 투숙객 명단에 등록되어 있습니다.', requires: ['QUESTION_purpose'] },
+    question: { cat: '추가소명', general: '숙소는 누구 이름으로 예약하셨습니까?', q: '숙박예약 명의가 본인이 아닌 이유를 설명해 주십시오.', a: '동행인이 두 사람 객실을 함께 예약했습니다. 제 이름도 투숙객 명단에 등록되어 있습니다.', requires: ['QUESTION_purpose'] },
     lookup: ['contact', '주의', '예약 대표명의는 동행인이지만 투숙객 명단에서 피심사인 성명과 동일 숙박기간이 확인됩니다.'],
     clues: [['DOC_HOTEL', '숙박 명의', '숙박예약 대표명의가 피심사인과 다름.', 'unresolved'], ['LOOKUP_contact', '의심 해소', '동행예약 투숙객 명단에서 피심사인 성명이 확인됨.', 'confirm']]
   },
   pnrAgency: {
     kinds: ['tourist', 'business'], doc: 'PNR',
     fields: () => [['발권처', '여행사 단체 발권 · 개인 앱 조회 불가']],
-    question: { cat: '추가소명', q: '귀국편 예약내역을 본인 휴대전화에서 바로 제시하지 못하는 이유가 있습니까?', a: '여행사가 단체 예약으로 발권해 제 앱에는 안 보이지만 예약번호와 전자티켓이 있습니다.', requires: ['QUESTION_return'] },
+    question: { cat: '추가소명', general: '귀국편 예약을 어떻게 확인할 수 있습니까?', q: '귀국편 예약내역을 본인 휴대전화에서 바로 제시하지 못하는 이유가 있습니까?', a: '여행사가 단체 예약으로 발권해 제 앱에는 안 보이지만 예약번호와 전자티켓이 있습니다.', requires: ['QUESTION_return'] },
     lookup: ['pnr', '주의', '여행사 단체예약 PNR에서 피심사인의 귀국편 전자티켓과 좌석상태가 확인됩니다.'],
     clues: [['DOC_PNR', '귀국편 표시', '개인 앱에서 귀국편이 즉시 조회되지 않음.', 'unresolved'], ['LOOKUP_pnr', '의심 해소', '단체 PNR에서 유효 전자티켓과 귀국편이 확인됨.', 'confirm']],
     returnDelivery: 'agency'
@@ -130,7 +130,7 @@ export const REVIEW_ANOMALIES = {
   ticketName: {
     kinds: ['tourist', 'business'], doc: 'PNR',
     fields: (c) => [['탑승객 성명', misspelt(c.name)]],
-    question: { cat: '추가소명', q: '항공권의 영문 성명이 여권과 한 글자 다릅니다. 이유를 알고 있습니까?', a: '예약할 때 제가 철자를 잘못 입력했습니다. 항공사에 문의했더니 여권번호가 같아서 탑승에는 문제가 없다고 했습니다.', requires: ['QUESTION_return'] },
+    question: { cat: '추가소명', general: '항공권에 영문 성명을 어떻게 입력하셨습니까?', q: '항공권의 영문 성명이 여권과 한 글자 다릅니다. 이유를 알고 있습니까?', a: '예약할 때 제가 철자를 잘못 입력했습니다. 항공사에 문의했더니 여권번호가 같아서 탑승에는 문제가 없다고 했습니다.', requires: ['QUESTION_return'] },
     lookup: ['pnr', '주의', '예약 성명의 철자 한 글자가 여권과 다르지만, 예약에 연결된 여권번호와 생년월일은 피심사인과 일치합니다.'],
     clues: [['DOC_PNR', '성명 철자', '항공권의 영문 성명이 여권과 한 글자 다름.', 'unresolved'], ['LOOKUP_pnr', '의심 해소', '예약에 연결된 여권번호·생년월일이 피심사인과 일치함.', 'confirm']]
   },
@@ -138,7 +138,7 @@ export const REVIEW_ANOMALIES = {
   staySpan: {
     kinds: ['tourist'], doc: 'HOTEL',
     fields: (c) => [['숙박기간', `첫 ${Math.max(1, nightsOf(c) - 2)}박만 예약`]],
-    question: { cat: '추가소명', q: '숙박 예약이 체류 기간보다 짧습니다. 나머지 기간은 어디에서 지냅니까?', a: '뒤쪽 일정은 부산으로 내려가서 지냅니다. 그쪽 숙소는 따로 예약했고 확인 메일을 보여 드릴 수 있습니다.', requires: ['QUESTION_stay'] },
+    question: { cat: '추가소명', general: '여행 후반에는 어디에서 지낼 예정입니까?', q: '숙박 예약이 체류 기간보다 짧습니다. 나머지 기간은 어디에서 지냅니까?', a: '뒤쪽 일정은 부산으로 내려가서 지냅니다. 그쪽 숙소는 따로 예약했고 확인 메일을 보여 드릴 수 있습니다.', requires: ['QUESTION_stay'] },
     lookup: ['contact', '주의', '피심사인이 제시한 두 번째 숙소의 예약 확인 메일이 해당 숙박시설의 예약 기록과 일치합니다.'],
     clues: [['DOC_HOTEL', '숙박 기간', '숙박 예약 기간이 신청한 체류 기간보다 짧음.', 'unresolved'], ['LOOKUP_contact', '의심 해소', '나머지 기간의 숙소 예약이 별도로 확인됨.', 'confirm']]
   },
@@ -146,7 +146,7 @@ export const REVIEW_ANOMALIES = {
   stayExpiry: {
     kinds: ['resident'], doc: 'RESIDENCE CARD',
     fields: () => [['체류기간', '만료일 임박 · 입국일 현재 유효']],
-    question: { cat: '추가소명', q: '체류기간 만료일이 얼마 남지 않았습니다. 이후 계획이 있습니까?', a: '다음 학기 등록을 마쳤습니다. 만료 전에 체류기간 연장을 신청하려고 서류를 준비해 뒀습니다.', requires: ['QUESTION_purpose'] },
+    question: { cat: '추가소명', general: '현재 체류기간이 끝나면 어떻게 하실 계획입니까?', q: '체류기간 만료일이 얼마 남지 않았습니다. 이후 계획이 있습니까?', a: '다음 학기 등록을 마쳤습니다. 만료 전에 체류기간 연장을 신청하려고 서류를 준비해 뒀습니다.', requires: ['QUESTION_purpose'] },
     lookup: ['visa', '주의', '체류기간 만료일이 가깝지만 입국일 현재 유효한 체류기간 안에 있으며 등록 상태에 이상이 없습니다.'],
     clues: [['DOC_RESIDENCE CARD', '체류기간', '체류기간 만료일이 가까움.', 'unresolved'], ['LOOKUP_visa', '의심 해소', '입국일 현재 체류기간이 유효하고 등록 상태가 정상임.', 'confirm']]
   }
@@ -156,12 +156,12 @@ export const REVIEW_ANOMALIES = {
 // Each line states both the activity and the pay, because that pair — not a nervous manner — is the ground.
 export const PAID_ACTIVITY = {
   tourist: [
-    { a: '지인이 운영하는 매장에서 약 2주 동안 일을 도와주고 현금으로 사례비를 받기로 했습니다.', lookup: '국내 연락처가 영업장 운영자로 확인되며 피심사인의 단기 근로 제공 정황과 진술이 일치합니다.' },
-    { a: '사실은 지인 식당 주방에서 머무는 동안 일을 하기로 했습니다. 숙식을 제공받고 주마다 급여를 받기로 했습니다.', lookup: '국내 연락처가 음식점 사업자로 확인되며 피심사인이 진술한 근로 제공 계획과 일치합니다.' },
-    { a: '아는 사람 농장에서 수확 일을 돕기로 했습니다. 일한 날마다 일당을 받기로 했습니다.', lookup: '국내 연락처가 농장 운영자로 확인되며 피심사인이 진술한 일당 근로 계획과 일치합니다.' }
+    { a: '지인이 운영하는 매장에서 약 2주 동안 일을 도와주고 현금으로 사례비를 받기로 했습니다.', lookup: '국내 연락처가 영업장 운영자로 확인됩니다.' },
+    { a: '사실은 지인 식당 주방에서 머무는 동안 일을 하기로 했습니다. 숙식을 제공받고 주마다 급여를 받기로 했습니다.', lookup: '국내 연락처가 음식점 사업자로 확인됩니다.' },
+    { a: '아는 사람 농장에서 수확 일을 돕기로 했습니다. 일한 날마다 일당을 받기로 했습니다.', lookup: '국내 연락처가 농장 운영자로 확인됩니다.' }
   ],
   business: [
-    { a: '회의는 하루뿐입니다. 나머지 기간에는 거래처 공장에서 설비 설치 일을 하고 작업비를 받기로 했습니다.', lookup: '국내 연락처가 설비 설치를 발주한 사업장으로 확인되며 피심사인이 진술한 유상 작업 계획과 일치합니다.' }
+    { a: '회의는 하루뿐입니다. 나머지 기간에는 거래처 공장에서 설비 설치 일을 하고 작업비를 받기로 했습니다.', lookup: '국내 연락처가 설비 설치를 발주한 사업장으로 확인됩니다.' }
   ]
 };
 

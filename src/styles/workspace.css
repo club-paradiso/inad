@@ -283,3 +283,12 @@ body[data-country="NZ"] .atlas-tasks li[data-task-state="done"] { border-top-col
 .atlas-audio-actions .act[aria-pressed="true"] { border-color: var(--booth-muted); text-decoration: underline; text-underline-offset: 3px; }
 .atlas-audio-actions .act:hover { color: var(--booth-text); }
 .atlas-audio-actions .act:focus-visible { outline: 2px solid var(--booth-text); outline-offset: 2px; }
+
+@media (min-width: 1280px) {
+  body[data-country="KR"] .main { --w-booth: clamp(230px, 17.5vw, 288px); --w-right: clamp(300px, 23vw, 370px); }
+}
+body[data-country="KR"] .ph h2 { font-size: 16px; }
+body[data-country="KR"] .ph { min-height: 44px; }
+body[data-country="KR"] .ev p { line-height: 1.5; font-size: var(--fs-body); }
+body[data-country="KR"] .ev label { font-size: max(13px, var(--fs-compact)); }
+body.mode-case .topbar { grid-template-columns: minmax(0, 1fr) auto; }

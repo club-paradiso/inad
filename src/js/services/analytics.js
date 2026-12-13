@@ -1,220 +1,174 @@
-// Privacy-First Product Analytics (v11):
-// Collects coarse, anonymous operational telemetry for gameplay loops and question reliability.
-//
-// Invariants (Non-negotiable):
-// - NO raw audio is ever captured or stored.
-// - NO verbatim user-typed text or transcribed speech is ever captured or stored.
-// - NO personal identifiers, IP addresses, or browser fingerprinting.
-// - Works 100% offline. Aggregates are kept in browser localStorage under a dedicated key.
-// - Completely fail-graceful: network failure or localStorage errors never break gameplay.
-
+// Local counters only. No utterance, audio, model payload, seed or individual identifier.
 import { bus } from './bus.js';
 import { jsonGet, jsonSet } from './storage.js';
 
 export const ANALYTICS_STORAGE_KEY = 'inad-analytics-v11';
-export const ANALYTICS_VERSION = 1;
+export const ANALYTICS_VERSION = 2;
 
-const ALLOWED_EVENT_NAMES = new Set([
-  'interview_turn',
-  'interview_confirm',
-  'interview_confirm_accept',
-  'interview_clarification',
-  'statement_lock_attempt',
-  'statement_lock_success',
-  'statement_lock_unmatched',
-  'premature_decision',
-  'case_start',
-  'case_complete',
-  'session_start',
-  'session_complete',
-  'debrief_open'
-]);
-
-function createEmptyAnalytics() {
+function empty() {
   return {
     version: ANALYTICS_VERSION,
-    firstSessionTime: Date.now(),
-    lastUpdated: Date.now(),
+    openShift: false,
     totals: {
-      sessionsStarted: 0,
-      sessionsCompleted: 0,
-      casesStarted: 0,
-      casesCompleted: 0,
-      questionsAsked: 0,
-      inputSources: {
-        suggestion: 0,
-        list: 0,
-        text: 0,
-        voice: 0
-      },
-      confirmationsOffered: 0,
-      confirmationsAccepted: 0,
-      clarificationsTriggered: 0,
-      statementLocksAttempted: 0,
-      statementLocksSucceeded: 0,
-      contradictionsFound: 0,
-      prematureDecisions: 0,
-      modesPlayed: {
-        live: 0,
-        quick: 0,
-        daily: 0,
-        shift: 0
-      }
+      sessionsCompleted: 0, confirmationsOffered: 0, confirmationsAccepted: 0,
+      clarificationsTriggered: 0, prematureDecisions: 0,
+      inputSources: { suggestion: 0, list: 0, text: 0, voice: 0, clarify: 0 },
+      modesPlayed: { live: 0, quick: 0, daily: 0, shift: 0 },
+      outcomes: { consistent: 0, conflict: 0, discrepancy: 0, unrelated: 0, unassessed: 0, invalid: 0 }
     },
-    cases: {} // coarse aggregates per caseId
+    cases: {}
   };
 }
+const caseCounters = () => ({ starts: 0, completions: 0, questions: 0, contradictions: 0 });
+const sum = (obj, field) => Object.values(obj).reduce((n, v) => n + (field ? v[field] : v), 0);
+const rate = (n, d) => d ? Math.round(100 * n / d) : null;
+const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const known = (bins, key) => typeof key === 'string' && Object.hasOwn(bins, key);
+const count = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e12;
+function bucket(id) {
+  if (typeof id !== 'string') return null;
+  if (/^ICN-S[1-3]-\d{3}$/.test(id)) return id;
+  return /^(NORMAL-\d{1,10}-\d\d|generated)$/.test(id) ? 'generated' : null;
+}
 
-let memoryAnalytics = null;
-let saveTimer = null;
-let installed = false;
-let sessionStartTime = 0;
-
-function loadAnalytics() {
-  if (memoryAnalytics) return memoryAnalytics;
-  const loaded = jsonGet(ANALYTICS_STORAGE_KEY, null);
-  if (loaded && loaded.version === ANALYTICS_VERSION && typeof loaded.totals === 'object') {
-    memoryAnalytics = loaded;
-  } else {
-    memoryAnalytics = createEmptyAnalytics();
+// Decode only the expected shape. Unknown properties (even inside a valid branch) never survive.
+function readCounters(target, raw) {
+  if (!object(raw)) return false;
+  for (const [key, v] of Object.entries(target)) {
+    if (object(v)) { if (!readCounters(v, raw[key])) return false; }
+    else if (count(raw[key])) target[key] = raw[key];
+    else return false;
   }
-  return memoryAnalytics;
+  return true;
 }
-
-function queueSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (!memoryAnalytics) return;
-    memoryAnalytics.lastUpdated = Date.now();
-    try {
-      jsonSet(ANALYTICS_STORAGE_KEY, memoryAnalytics);
-    } catch {
-      // Degrades silently if storage quota exceeded or disabled
+export function decodeAnalytics(raw) {
+  const store = empty();
+  if (!object(raw) || !object(raw.totals)) return store;
+  if (raw.version === 1) {
+    // v1 counted only successful comparisons and never emitted case starts. Their rates
+    // cannot be reconstructed. Retain recorded input counts, never invent missing events.
+    for (const k of Object.keys(store.totals.inputSources)) {
+      const n = raw.totals.inputSources?.[k];
+      if (count(n)) store.totals.inputSources[k] = n;
     }
-  }, 1000);
+    return store;
+  }
+  if (raw.version !== store.version || !object(raw.cases) || typeof raw.openShift !== 'boolean'
+    || !readCounters(store.totals, raw.totals)) return empty();
+  const t = store.totals;
+  store.openShift = raw.openShift;
+  if (t.confirmationsAccepted > t.confirmationsOffered || t.sessionsCompleted + Number(store.openShift) > sum(t.modesPlayed)
+    || (store.openShift && !t.modesPlayed.shift)) return empty();
+  for (const [id, counters] of Object.entries(raw.cases)) {
+    const c = caseCounters();
+    if (bucket(id) !== id || !readCounters(c, counters) || c.completions > c.starts) return empty();
+    store.cases[id] = c;
+  }
+  if (sum(store.cases, 'contradictions') !== t.outcomes.conflict || sum(store.cases, 'questions') > sum(t.inputSources)) return empty();
+  return store;
 }
 
+let memory, timer, unsubscribe, started = Date.now(), future = false;
+function load() {
+  if (!memory) {
+    const raw = jsonGet(ANALYTICS_STORAGE_KEY, null);
+    future = raw?.version > ANALYTICS_VERSION;
+    memory = decodeAnalytics(raw);
+  }
+  return memory;
+}
+function flush() {
+  clearTimeout(timer);
+  timer = null;
+  if (memory && !future) return jsonSet(ANALYTICS_STORAGE_KEY, memory);
+}
 export function installAnalytics() {
-  if (installed) return;
-  installed = true;
-  sessionStartTime = Date.now();
-  loadAnalytics();
-
-  bus.on('analytics', (e) => {
-    if (!e || typeof e.name !== 'string' || !ALLOWED_EVENT_NAMES.has(e.name)) return;
-    recordEvent(e.name, e);
-  });
+  unsubscribe?.();
+  started = Date.now();
+  load();
+  unsubscribe = bus.on('analytics', (e) => recordEvent(e?.name, e));
+  globalThis.addEventListener?.('pagehide', flush);
 }
 
 export function recordEvent(name, data = {}) {
-  const store = loadAnalytics();
-  const totals = store.totals;
-
+  if (!object(data)) return;
+  const store = load(), t = store.totals;
+  const id = bucket(data?.caseId);
+  const row = () => store.cases[id] ??= caseCounters();
   switch (name) {
     case 'session_start':
-      totals.sessionsStarted++;
-      if (data.mode && totals.modesPlayed[data.mode] !== undefined) {
-        totals.modesPlayed[data.mode]++;
+      if (!known(t.modesPlayed, data.mode)) return;
+      if (data.mode === 'shift') {
+        if (data.resume && store.openShift) return;
+        store.openShift = true;
       }
+      t.modesPlayed[data.mode]++;
       break;
-
     case 'session_complete':
-      totals.sessionsCompleted++;
+      if (!known(t.modesPlayed, data.mode) || t.sessionsCompleted >= sum(t.modesPlayed)) return;
+      if (data.mode === 'shift') {
+        if (!store.openShift) return;
+        store.openShift = false;
+      }
+      t.sessionsCompleted++;
       break;
-
     case 'case_start':
-      totals.casesStarted++;
-      if (data.caseId) {
-        store.cases[data.caseId] = store.cases[data.caseId] || { starts: 0, completions: 0, questions: 0, contradictions: 0 };
-        store.cases[data.caseId].starts++;
-      }
+      if (!id) return;
+      row().starts++;
       break;
-
     case 'case_complete':
-      totals.casesCompleted++;
-      if (data.caseId) {
-        store.cases[data.caseId] = store.cases[data.caseId] || { starts: 0, completions: 0, questions: 0, contradictions: 0 };
-        store.cases[data.caseId].completions++;
-      }
+      if (!id || !store.cases[id] || row().completions >= row().starts) return;
+      row().completions++;
       break;
-
     case 'interview_turn':
-      totals.questionsAsked++;
-      if (data.source && totals.inputSources[data.source] !== undefined) {
-        totals.inputSources[data.source]++;
-      }
-      if (data.caseId && store.cases[data.caseId]) {
-        store.cases[data.caseId].questions++;
-      }
+      if (!id || !known(t.inputSources, data.source)) return;
+      t.inputSources[data.source]++;
+      row().questions++;
       break;
-
-    case 'interview_confirm':
-      totals.confirmationsOffered++;
-      break;
-
+    case 'interview_confirm': t.confirmationsOffered++; break;
     case 'interview_confirm_accept':
-      totals.confirmationsAccepted++;
+      if (t.confirmationsAccepted >= t.confirmationsOffered) return;
+      t.confirmationsAccepted++;
       break;
-
-    case 'interview_clarification':
-      totals.clarificationsTriggered++;
+    case 'interview_clarification': t.clarificationsTriggered++; break;
+    case 'statement_lock_result':
+      // One terminal event per command. Attempts are the sum of six disjoint bins.
+      if (!id || !known(t.outcomes, data.outcome)) return;
+      t.outcomes[data.outcome]++;
+      if (data.outcome === 'conflict') row().contradictions++;
       break;
-
-    case 'statement_lock_attempt':
-      totals.statementLocksAttempted++;
-      break;
-
-    case 'statement_lock_success':
-      totals.statementLocksAttempted++;
-      totals.statementLocksSucceeded++;
-      totals.contradictionsFound++;
-      if (data.caseId && store.cases[data.caseId]) {
-        store.cases[data.caseId].contradictions++;
-      }
-      break;
-
-    case 'statement_lock_unmatched':
-      totals.statementLocksAttempted++;
-      break;
-
-    case 'premature_decision':
-      totals.prematureDecisions++;
-      break;
+    case 'premature_decision': t.prematureDecisions++; break;
+    default: return;
   }
-
-  queueSave();
+  timer ??= setTimeout(flush, 750);
+  timer?.unref?.();
 }
 
 export function analyticsSnapshot() {
-  const store = loadAnalytics();
-  const totals = store.totals;
-  const totalInput = Object.values(totals.inputSources).reduce((a, b) => a + b, 0);
-
+  const { version, totals: t, cases } = JSON.parse(JSON.stringify(load()));
+  t.sessionsStarted = sum(t.modesPlayed);
+  t.casesStarted = sum(cases, 'starts');
+  t.casesCompleted = sum(cases, 'completions');
+  t.questionsAsked = sum(t.inputSources);
+  t.statementLocksAttempted = sum(t.outcomes);
+  t.statementLocksSucceeded = t.outcomes.consistent + t.outcomes.conflict;
+  t.contradictionsFound = t.outcomes.conflict;
+  const distribution = (obj) => Object.fromEntries(Object.entries(obj).map(([k, n]) => [k, rate(n, sum(obj))]));
   return {
-    version: store.version,
-    uptimeSeconds: Math.floor((Date.now() - sessionStartTime) / 1000),
-    totals: { ...totals },
+    version, uptimeSeconds: Math.floor((Date.now() - started) / 1000), totals: t, cases,
     rates: {
-      confirmationAcceptRate: totals.confirmationsOffered > 0
-        ? Math.round((totals.confirmationsAccepted / totals.confirmationsOffered) * 100) : 0,
-      statementLockSuccessRate: totals.statementLocksAttempted > 0
-        ? Math.round((totals.statementLocksSucceeded / totals.statementLocksAttempted) * 100) : 0,
-      inputDistribution: {
-        suggestion: totalInput > 0 ? Math.round((totals.inputSources.suggestion / totalInput) * 100) : 0,
-        list: totalInput > 0 ? Math.round((totals.inputSources.list / totalInput) * 100) : 0,
-        text: totalInput > 0 ? Math.round((totals.inputSources.text / totalInput) * 100) : 0,
-        voice: totalInput > 0 ? Math.round((totals.inputSources.voice / totalInput) * 100) : 0
-      }
-    },
-    cases: { ...store.cases }
+      confirmationAcceptRate: rate(t.confirmationsAccepted, t.confirmationsOffered),
+      statementLockSuccessRate: rate(t.statementLocksSucceeded, t.statementLocksAttempted),
+      sessionCompletionRate: rate(t.sessionsCompleted, t.sessionsStarted),
+      caseCompletionRate: rate(t.casesCompleted, t.casesStarted),
+      inputDistribution: distribution(t.inputSources),
+      comparisonDistribution: distribution(t.outcomes)
+    }
   };
 }
 
 export function resetAnalytics() {
-  memoryAnalytics = createEmptyAnalytics();
-  try {
-    jsonSet(ANALYTICS_STORAGE_KEY, memoryAnalytics);
-  } catch {
-    // Graceful
-  }
+  memory = empty();
+  future = false;
+  return flush();
 }

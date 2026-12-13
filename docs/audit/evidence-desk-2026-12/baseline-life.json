@@ -1,0 +1,316 @@
+{
+  "browser": "158.0.8127.0",
+  "seed": 271828,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "time": "2026-12-12T17:43:58.016Z",
+  "trace": {
+    "counts": {
+      "BeginFrame": 180,
+      "DroppedFrame": 2,
+      "DrawFrame": 179,
+      "Layout": 45,
+      "UpdateLayoutTree": 222,
+      "Paint": 33
+    },
+    "long": [
+      {
+        "name": "Layout",
+        "ms": 56
+      }
+    ]
+  },
+  "mockNpc": [
+    {
+      "mode": "http500",
+      "progress": true,
+      "ms": 43,
+      "fallback": true
+    },
+    {
+      "mode": "timeout",
+      "progress": true,
+      "ms": 3232,
+      "fallback": true
+    }
+  ],
+  "resumeMs": 52.1,
+  "shift": {
+    "stats": {
+      "processed": 36,
+      "admitted": 27,
+      "secondary": 15,
+      "refused": 8,
+      "refugee": 1,
+      "investigation": 1,
+      "interpreter": 36
+    },
+    "strikes": 0,
+    "reports": 36,
+    "title": "근무 종료 · 종합 근무평정",
+    "samples": [
+      {
+        "id": "NORMAL-271828-03",
+        "nextMs": 84.3
+      },
+      {
+        "id": "ICN-S1-001",
+        "nextMs": 37.5
+      },
+      {
+        "id": "ICN-S1-003",
+        "nextMs": 33.4
+      },
+      {
+        "id": "NORMAL-271828-08",
+        "nextMs": 46.7
+      },
+      {
+        "id": "NORMAL-271828-01",
+        "nextMs": 39.7
+      },
+      {
+        "id": "ICN-S1-002",
+        "nextMs": 33.1
+      },
+      {
+        "id": "NORMAL-271828-05",
+        "nextMs": 41.9
+      },
+      {
+        "id": "NORMAL-271828-06",
+        "nextMs": 105
+      },
+      {
+        "id": "NORMAL-271828-02",
+        "nextMs": 47.6
+      },
+      {
+        "id": "NORMAL-271828-04",
+        "nextMs": 46.1
+      },
+      {
+        "id": "ICN-S1-004",
+        "nextMs": 40.5
+      },
+      {
+        "id": "NORMAL-271828-07",
+        "nextMs": 46.6
+      },
+      {
+        "id": "NORMAL-271828-15",
+        "nextMs": 47.2
+      },
+      {
+        "id": "ICN-S2-006",
+        "nextMs": 34.9
+      },
+      {
+        "id": "NORMAL-271828-10",
+        "nextMs": 46.6
+      },
+      {
+        "id": "NORMAL-271828-16",
+        "nextMs": 45.1
+      },
+      {
+        "id": "ICN-S2-007",
+        "nextMs": 47.9
+      },
+      {
+        "id": "NORMAL-271828-11",
+        "nextMs": 44.2
+      },
+      {
+        "id": "NORMAL-271828-09",
+        "nextMs": 38.9
+      },
+      {
+        "id": "NORMAL-271828-13",
+        "nextMs": 38.3
+      },
+      {
+        "id": "NORMAL-271828-12",
+        "nextMs": 38.7
+      },
+      {
+        "id": "NORMAL-271828-14",
+        "nextMs": 29.8
+      },
+      {
+        "id": "ICN-S2-008",
+        "nextMs": 150.2
+      },
+      {
+        "id": "ICN-S2-005",
+        "nextMs": 28
+      },
+      {
+        "id": "NORMAL-271828-20",
+        "nextMs": 37.6
+      },
+      {
+        "id": "ICN-S3-012",
+        "nextMs": 34.5
+      },
+      {
+        "id": "NORMAL-271828-19",
+        "nextMs": 35
+      },
+      {
+        "id": "NORMAL-271828-17",
+        "nextMs": 39.9
+      },
+      {
+        "id": "ICN-S3-011",
+        "nextMs": 30.8
+      },
+      {
+        "id": "ICN-S3-010",
+        "nextMs": 133.9
+      },
+      {
+        "id": "NORMAL-271828-18",
+        "nextMs": 28.4
+      },
+      {
+        "id": "NORMAL-271828-22",
+        "nextMs": 51.6
+      },
+      {
+        "id": "NORMAL-271828-23",
+        "nextMs": 42.9
+      },
+      {
+        "id": "ICN-S3-009",
+        "nextMs": 63.8
+      },
+      {
+        "id": "NORMAL-271828-21",
+        "nextMs": 39.3
+      },
+      {
+        "id": "NORMAL-271828-24",
+        "nextMs": 37.6
+      }
+    ],
+    "scriptedMs": 11938,
+    "post": {
+      "heapBytes": 6141480,
+      "documents": 1,
+      "nodes": 2460,
+      "jsEventListeners": 205,
+      "audio": {
+        "wanted": false,
+        "loaded": true,
+        "paused": true,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    }
+  },
+  "retries": [
+    {
+      "retries": 0,
+      "heapBytes": 3696820,
+      "documents": 1,
+      "nodes": 1974,
+      "jsEventListeners": 190,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 4,
+      "heapBytes": 5131880,
+      "documents": 1,
+      "nodes": 2654,
+      "jsEventListeners": 201,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 8,
+      "heapBytes": 5302184,
+      "documents": 1,
+      "nodes": 2654,
+      "jsEventListeners": 201,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    },
+    {
+      "retries": 12,
+      "heapBytes": 5556592,
+      "documents": 1,
+      "nodes": 2654,
+      "jsEventListeners": 201,
+      "audio": {
+        "wanted": true,
+        "loaded": true,
+        "paused": false,
+        "src": "assets/audio/hall-ambience.ogg"
+      }
+    }
+  ],
+  "library": [
+    {
+      "country": "CA",
+      "ms": 73.1
+    },
+    {
+      "country": "GB",
+      "ms": 53.2
+    },
+    {
+      "country": "CA",
+      "ms": 45.2
+    },
+    {
+      "country": "GB",
+      "ms": 41.7
+    }
+  ],
+  "history": {
+    "answers": 8,
+    "logRows": 21,
+    "pairs": [
+      {
+        "evidence": 31.7,
+        "interview": 33.3,
+        "top": 1149
+      },
+      {
+        "evidence": 33.8,
+        "interview": 33,
+        "top": 1149
+      },
+      {
+        "evidence": 33.2,
+        "interview": 33.7,
+        "top": 1149
+      },
+      {
+        "evidence": 33,
+        "interview": 33.3,
+        "top": 1149
+      },
+      {
+        "evidence": 33.3,
+        "interview": 33.3,
+        "top": 1149
+      }
+    ]
+  }
+}

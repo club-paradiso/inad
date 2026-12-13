@@ -81,16 +81,30 @@ body.pref-reduce-motion .lp canvas { animation: none; transition: none; }
 /* Rows are named by placement, not by source order: the coach banner and the Statement Lock dock are optional
    rows (auto, 0 when hidden). Left to auto-placement they took the transcript's 1fr track and pushed the record,
    the question box and the list one track down — at 1024×768 the passenger's statement was 29px tall. */
-.panel-interview { grid-template-rows: auto auto auto minmax(96px, 1fr) auto minmax(auto, 1.1fr); }
-.panel-interview > .ph { grid-row: 1; }
+.panel-interview { grid-template-rows: auto auto auto minmax(112px, 1fr) auto minmax(128px, 1.1fr); overflow-y: auto; }
+.panel-interview > .ph { grid-row: 1; min-height: calc(var(--size-touch) + 1px); }
 .panel-interview > .coach-banner { grid-row: 2; }
 .panel-interview > .statement-lock-dock { grid-row: 3; }
 .panel-interview > .log { grid-row: 4; }
 .panel-interview > .ask-bar { grid-row: 5; }
 .panel-interview > .composer { grid-row: 6; }
 /* official interview record: speaker column + statement, the passenger's words set larger than the examiner's */
-.log .msg.alien .msgtext { font-size: 14px; color: var(--text); }
-.log .msg.officer .msgtext { color: var(--text-2); }
+.log .msg.alien .msgtext { font-size: max(1rem, var(--fs-body)); line-height: 1.55; color: var(--text); }
+body.pref-font-large .log .msg.alien .msgtext { font-size: max(1.125rem, var(--fs-body)); }
+.log .msg.alien:has(.msg-lock-btn) { grid-template-columns: 24px minmax(0, 1fr) auto; }
+#log { background: var(--surface); }
+#log .msg { padding-block: 10px; }
+#log .msg.alien { border-bottom-color: var(--border); }
+#log .msg.alien b { color: var(--accent-text); }
+#log .msg.alien .msgavatar { height: 30px; }
+#log .log-no { margin-right: 6px; font: 700 var(--fs-label) var(--mono); }
+#log .msg.officer .msgtext { color: var(--text-2); font-size: max(.875rem, var(--fs-body)); }
+#log .msg.officer .msgavatar { background: var(--chrome-2); }
+#log .msg:is(.system,.interpreter) { background: var(--surface-2); margin-inline: -12px; padding: 6px 12px; }
+#log .msg.interpreter .msgtext { font-size: var(--fs-label); }
+#log .msg.alien:focus-within { background: var(--accent-soft); }
+#log .msg-lock-btn:not(.active) { border-color: transparent; background: var(--accent-soft); }
+#log .msg-lock-btn:hover { background: var(--accent); color: var(--text-inverse); }
 .msg .heard { display: block; margin-top: 2px; font-size: var(--fs-meta); color: var(--text-3); }
 .msg .lead { color: var(--text-3); margin-right: 4px; }
 .msg.off-record .msgtext { color: var(--text-2); }
@@ -121,10 +135,15 @@ body.pref-reduce-motion .lp canvas { animation: none; transition: none; }
 .qbtn.action { color: var(--accent-text); font-weight: 600; }
 .qs-empty { padding: 10px 12px; font-size: var(--fs-label); color: var(--text-3); }
 
-/* ---- touch tablets: the question bar keeps 44 px targets wherever the pointer is coarse ---- */
-@media (pointer: coarse) {
-  .ask-bar input, .mic-btn, .ask-send, .assist-btn, .ask-status button { min-height: var(--size-touch); }
-  .mic-btn, .ask-send, .assist-btn { min-width: var(--size-touch); }
+.panel-interview :is(.ask-bar input, .mic-btn, .ask-send, .assist-btn, .ask-status button, .lang-btn, .qbtn, .qtab, .qbtn-interp-link) {
+  min-height: var(--size-touch); min-width: var(--size-touch);
+}
+.panel-interview .ask-bar input { font-size: max(1rem, var(--fs-body)); }
+.ask-status { max-height: 22dvh; overflow-y: auto; }
+.language-toolbar .language-actions { flex-wrap: wrap; }
+@media (max-height: 600px), (min-width: 1024px) and (max-width: 1279px) {
+  .language-toolbar { padding: 4px 8px; }
+  .language-toolbar .language-status { white-space: normal; }
 }
 
 /* ---- phone ---- */
@@ -143,14 +162,14 @@ body.pref-reduce-motion .lp canvas { animation: none; transition: none; }
   .stage-caption { font-size: 15px; }
 }
 /* landscape phones: portrait beside the identity, both inside the short viewport */
-@media (max-height: 500px) and (max-width: 1023px) {
+@media (min-width: 600px) and (max-height: 500px) and (max-width: 1023px) {
   .panel-subject.booth { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
   .booth .booth-stage { grid-column: 1; grid-row: 2 / 4; }
   .booth .booth-stage .stage-portrait { height: min(62dvh, 300px); }
   .booth .subject { grid-column: 2; grid-row: 2; }
   .booth .subject-aux { grid-column: 2; grid-row: 3; }
   /* conversation | questions side by side: the short viewport cannot stack record, question box and list */
-  .panel-interview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+  .panel-interview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(104px, 1fr) auto; }
   .panel-interview > :is(.ph, .coach-banner, .statement-lock-dock) { grid-column: 1 / -1; }
   .panel-interview > .log { grid-column: 1; grid-row: 4; }
   .panel-interview > .ask-bar { grid-column: 1; grid-row: 5; }
@@ -159,10 +178,12 @@ body.pref-reduce-motion .lp canvas { animation: none; transition: none; }
 /* compact desktops (1024–1279, short screens): the conversation needs the height more than the side notes */
 @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 820px) {
   .booth .aux-detail { display: none; }
-  .language-toolbar .language-status { display: none; }
+  .panel-interview { grid-template-rows: auto auto auto minmax(112px, 1fr) auto minmax(150px, 1.6fr); }
+  .language-toolbar .language-status { white-space: nowrap; }
+
   .ask-bar { padding: 6px 10px; }
   .ask-bar input, .mic-btn, .ask-send { height: 32px; }
-  .panel-interview { grid-template-rows: auto auto auto minmax(72px, 1fr) auto minmax(210px, 2fr); }
+
 }
 @media (prefers-reduced-motion: reduce) { .stage-caption { transition: none; } }
 body.pref-reduce-motion .stage-caption { transition: none; }
@@ -214,43 +235,47 @@ body.mode-case :is(.opsbar, .workload, .ops-toggle, #dailyBtn) { display: none; 
 .assist-opt.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 @media (max-width: 767px) { .debrief-actions { bottom: calc(-16px - var(--safe-bottom)); margin: 0 -16px calc(-16px - var(--safe-bottom)); padding: 12px 16px calc(12px + var(--safe-bottom)); } }
 
-/* ---- v11 Statement Lock (진술 대조) ---- */
-.statement-lock-dock { margin: 0 0 8px; border-radius: var(--r-1); border: 1px solid var(--border); overflow: hidden; transition: all var(--t-fast) var(--ease); font-size: var(--fs-compact); }
+/* A comparison stays in reach while reading the record. Its own text can
+   scroll on a short screen without taking over the transcript track. */
+.statement-lock-dock {
+  min-width: 0; min-height: 112px; max-height: clamp(112px, 18dvh, 180px); overflow: auto;
+  border-block: 1px solid var(--border); background: var(--accent-soft);
+  scrollbar-width: thin;
+}
 .statement-lock-dock[hidden] { display: none; }
-.statement-lock-dock.lock-active { background: var(--surface-2); border-color: var(--accent); }
-.statement-lock-dock.lock-matched { background: var(--warning-soft); border-color: var(--warning); }
-.statement-lock-dock.lock-unmatched { background: var(--surface); border-color: var(--border); }
-
-.lock-active-card { display: grid; gap: 6px; padding: 10px 12px; }
-.lock-active-source { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.lock-badge { font-size: var(--fs-meta); font-weight: 700; color: var(--accent-text); padding: 1px 6px; background: var(--accent-soft); border-radius: 2px; }
-.lock-quote { margin: 0; font-weight: 600; color: var(--text); font-style: italic; }
-.lock-active-guide { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: var(--fs-meta); color: var(--text-2); }
-.lock-cancel-btn { height: 24px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--elevated); font-size: var(--fs-meta); font-weight: 600; cursor: pointer; color: var(--text-2); }
-.lock-cancel-btn:hover { color: var(--text); border-color: var(--text-3); }
-
-.lock-result-card { display: grid; gap: 4px; padding: 10px 12px; }
-.lock-result-head { display: flex; align-items: center; gap: 8px; }
-.lock-result-title { font-size: var(--fs-compact); font-weight: 700; color: var(--text); flex: 1; }
-.lock-result-body { margin: 0; font-size: var(--fs-label); color: var(--text-2); line-height: 1.45; }
-.lock-close-btn { width: 22px; height: 22px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; color: var(--text-3); font-size: 14px; border-radius: 2px; }
-.lock-close-btn:hover { background: var(--border-subtle); color: var(--text); }
-
-.lock-tag { font-size: var(--fs-meta); font-weight: 700; padding: 1px 6px; border-radius: 2px; letter-spacing: .02em; }
-.lock-tag.critical { background: var(--danger); color: #fff; }
-.lock-tag.conflict { background: var(--warning); color: #fff; }
-.lock-tag.success { background: var(--accent); color: #fff; }
-.lock-tag.neutral { background: var(--border); color: var(--text-2); }
-
-.msg-lock-btn { margin-left: auto; height: 22px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface); color: var(--text-2); font-size: var(--fs-meta); font-weight: 600; cursor: pointer; transition: all var(--t-fast) var(--ease); opacity: .7; }
-.msg.alien:hover .msg-lock-btn, .msg-lock-btn:focus-visible, .msg-lock-btn.active { opacity: 1; }
-.msg-lock-btn:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
-.msg-lock-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
-.msg.lock-selected { border-left: 3px solid var(--accent); background: var(--surface-2); }
-
-@keyframes lockPulseAnim { 0% { box-shadow: 0 0 0 0 rgba(220, 100, 30, .4); } 70% { box-shadow: 0 0 0 8px rgba(220, 100, 30, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 100, 30, 0); } }
-.lock-pulse { animation: lockPulseAnim .6s ease-out; }
-
+.lock-badge { margin-right: auto; }
+body.statement-lock-mode .panel-interview .coach-banner { display: none; }
+@media (max-height: 500px) and (max-width: 1023px) {
+  .statement-lock-dock.lock-active { min-height: 88px; }
+  .panel-interview:has(.lock-active) { grid-template-rows: auto auto auto minmax(80px, 1fr) auto; }
+  .panel-interview:has(.lock-active) .ask-bar { padding-block: 4px; }
+}
+.lock-follow { width: 100%; height: auto; text-align: left; }
+.lock-active-card, .lock-result-card { display: grid; gap: 4px; padding: 0 12px 8px; }
+.lock-result-head, .lock-active-guide { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lock-badge, .lock-tag { color: var(--accent-text); font-size: var(--fs-compact); }
+.lock-quote, .lock-pair blockquote { margin: 0; font-size: max(.9375rem, var(--fs-body)); overflow-wrap: anywhere; }
+.lock-active-guide { color: var(--text-2); font-size: var(--fs-label); }
+.lock-result-title { font-size: var(--fs-body); }
+.lock-result-body { margin: 0; font-size: var(--fs-body); color: var(--text-2); line-height: 1.5; }
+.lock-pair summary { width: fit-content; cursor: pointer; min-height: var(--size-touch); padding: 12px 0; font-weight: 600; color: var(--accent-text); }
+.lock-pair > div { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); }
+.lock-pair blockquote b { display: block; font-size: var(--fs-label); color: var(--text-2); }
+.lock-pair blockquote { color: var(--text); padding-left: 8px; border-left: 2px solid var(--border-strong); }
+:is(.lock-cancel-btn, .lock-close-btn, .lock-jump, .lock-follow, .msg-lock-btn, #latestReply) {
+  flex: none; min-height: var(--size-touch); min-width: var(--size-touch);
+  padding: 0 8px; font-size: var(--fs-compact); border: 1px solid var(--border);
+  border-radius: var(--r-1); color: var(--accent-text); background: var(--surface); font-weight: 600;
+}
+.lock-close-btn, .lock-cancel-btn { background: transparent; border: 0; }
+:is(.lock-close-btn, .lock-cancel-btn, .lock-jump, .msg-lock-btn, #latestReply):hover { background: var(--panel-head); }
+#latestReply:not([hidden]) + #logCount { display: none; }
+.msg-lock-btn { grid-area: 1 / 3 / 3 / 4; align-self: start; position: sticky; top: 0; }
+.msg-lock-btn.active { color: var(--text-inverse); background: var(--accent); border-color: var(--accent); }
+.msg.lock-selected { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+@media (min-width: 1024px) {
+  .lock-jump { display: none; }
+}
 /* Interactive targets when statement lock is armed */
 body.statement-lock-mode .doc-field[data-doc-key] { cursor: pointer; border-radius: 2px; }
 body.statement-lock-mode .doc-field[data-doc-key]:hover { outline: 1px dashed var(--accent); background: var(--accent-soft); }
@@ -277,8 +302,8 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 .coach-icon { font-size: 14px; flex-shrink: 0; }
 .coach-text { flex: 1; font-weight: 500; }
 .coach-dismiss-btn {
-  width: 22px;
-  height: 22px;
+  width: var(--size-touch);
+  height: var(--size-touch);
   display: grid;
   place-items: center;
   border: 0;
@@ -291,20 +316,6 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 }
 .coach-dismiss-btn:hover { background: var(--border-subtle); color: var(--text); }
 @keyframes coachFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-
-/* Mobile bottom sheet for Statement Lock dock */
-@media (max-width: 767px) {
-  .statement-lock-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 45;
-    box-shadow: 0 -4px 16px rgba(0,0,0,.2);
-    border-radius: var(--r-2) var(--r-2) 0 0;
-    border-left: 0;
-    border-right: 0;
-    border-bottom: 0;
-  }
-}
 
 /* Audio wave pulse during mic recording */
 #micBtn.recording {
@@ -324,15 +335,22 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 /* A single safe next action in guided play. The full workstation stays accessible. */
 .live-next-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .live-next-step[hidden], .live-input-scope[hidden] { display: none; }
-.live-next-copy { flex: 1 1 180px; min-width: 0; }
-.live-next-copy small { display: block; font-size: var(--fs-meta); color: var(--text-3); }
+.live-next-copy { flex: 1 1 112px; min-width: 0; }
 .live-next-copy strong { display: block; font-size: var(--fs-compact); }
 .live-next-copy p { margin: 2px 0 0; color: var(--text-2); font-size: var(--fs-label); line-height: 1.45; }
 .live-next-button { flex: 0 1 auto; min-width: 44px; min-height: 44px; max-width: 100%; padding: 8px 10px; text-align: left; border: 1px solid var(--accent); border-radius: var(--r-1); background: var(--accent); color: var(--text-inverse); font-size: var(--fs-compact); font-weight: 700; overflow-wrap: anywhere; }
 .live-next-button:hover { background: var(--accent-hover); }
 .live-next-button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .live-input-scope { padding: 6px 12px; margin: 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; background: var(--surface); }
-@media (max-width: 767px) { .live-next-step { display: grid; } .live-next-button { width: 100%; } }
+/* Keep a single compact guide row when the coach is speaking. */
+.live-next-step:not(:has(p)) { flex-wrap: nowrap; padding-block: 5px; }
+.live-next-step:not(:has(p)) .live-next-copy { flex: 1 0 5.8em; }
+.live-next-button { line-height: 1.45; word-break: keep-all; }
+.panel-interview .lang-btn:not(.on) { border-color: transparent; }
+.panel-interview .lang-btn:not(.on):hover { background: var(--accent-soft); }
+.panel-interview .qbtn { font-size: max(.875rem,var(--fs-body)); line-height: 1.5; }
+.reviewed > button:last-child { background: var(--surface-2); padding-inline: 10px; min-width: var(--size-touch); min-height: var(--size-touch); color: var(--accent-text); font-size: var(--fs-label); white-space: nowrap; }
+.reviewed > button:last-child:hover { background: var(--accent-soft); }
 
 /* An obvious first action on a phone, directly on the portrait instead of behind task tabs. */
 .booth-interview-cta { display: none; }
@@ -354,7 +372,8 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 /* Five explicit grid tracks are required: the guidance card and scope explanation precede
    the existing language controls, tabs and scrollable questions. Implicit tracks put the
    tab strip on top of the language buttons, making them impossible to click. */
-.composer { grid-template-rows: auto auto auto max-content minmax(0, 1fr); }
+.composer { grid-template-rows: repeat(5, max-content); overflow-y: auto; align-content: start; max-height: none; }
+.composer .qs { overflow: visible; }
 .composer > .live-next-step { grid-row: 1; }
 .composer > .live-input-scope { grid-row: 2; }
 .composer > .language-toolbar { grid-row: 3; }
@@ -378,8 +397,8 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 .qbtn-with-interp > .qbtn { width: 100%; min-width: 0; text-align: left; }
 .qbtn-with-interp > .qbtn-interp-link { align-self: stretch; min-width: 88px; }
 @media (max-width: 430px) {
-  .qbtn-with-interp { grid-template-columns: minmax(0, 1fr); }
-  .qbtn-with-interp > .qbtn-interp-link { min-height: 36px; }
+  .qbtn-with-interp:not(.reviewed) { grid-template-columns: minmax(0, 1fr); }
+
 }
 .qbtn-interp-link {
   display: inline-block;
@@ -399,9 +418,9 @@ body.statement-lock-mode #terminal .line[data-lookup-kind]:hover { outline: 1px 
 
 
 /* P1-4: contextual, accessible document-to-dialogue comparison controls */
-.doc-field[data-doc-key] { position: relative; padding-right: 28px; }
+.doc-field[data-doc-key] { position: relative; padding-right: 48px; min-height: var(--size-touch); }
 .doc-compare-btn {
-  position: absolute; top: 0; right: 0; width: 25px; height: 25px;
+  position: absolute; top: 0; right: 0; width: var(--size-touch); height: var(--size-touch);
   display: inline-grid; place-items: center; font-size: 15px; font-weight: 700;
   border: 1px solid var(--border); border-radius: var(--r-1);
   background: var(--elevated); color: var(--text-2); cursor: pointer;
@@ -422,13 +441,13 @@ body.statement-lock-mode #docTabs .tab.lock-candidate {
   grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px;
   padding: 10px; margin: 6px 0; border: 1px solid var(--accent);
   border-radius: var(--r-1); background: var(--surface); color: var(--text);
-  box-shadow: var(--shadow-sm); min-width: 0;
+  min-width: 0;
 }
-.doc-statement-picker > strong { font-size: var(--fs-label); }
+.doc-statement-picker strong { font-size: var(--fs-body); }
 .doc-compare-statement, .doc-compare-cancel {
-  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  width: 100%; min-height: var(--size-touch); min-width: var(--size-touch); padding: 8px 10px; border: 1px solid var(--border);
   border-radius: var(--r-1); text-align: left; cursor: pointer;
-  color: var(--text); background: var(--elevated); font-size: var(--fs-label);
+  color: var(--text); background: var(--elevated); font-size: max(.9375rem, var(--fs-body));
   overflow-wrap: anywhere;
 }
 .doc-compare-statement:hover, .doc-compare-statement:focus-visible {
@@ -436,9 +455,140 @@ body.statement-lock-mode #docTabs .tab.lock-candidate {
 }
 .doc-compare-cancel { width: fit-content; align-self: flex-end; color: var(--text-2); }
 .doc-lock-feedback {
-  display: grid; gap: 3px; padding: 10px 12px; border-left: 3px solid var(--accent);
+  grid-column: 1 / -1; display: grid; gap: 4px; padding: 4px 12px; border-left: 3px solid var(--accent);
   border-radius: var(--r-1); background: var(--accent-soft); color: var(--text);
   font-size: var(--fs-label); line-height: 1.5;
 }
-.doc-lock-feedback > span { color: var(--text-2); overflow-wrap: anywhere; }
-@media (pointer: coarse) { .doc-compare-btn { min-width: 36px; min-height: 36px; } }
+
+/* On the wide desk both sources are visible. Keep the transcript header
+   compact while the full result is beside the field. Switching documents
+   restores its details, including when :has is unsupported. */
+@media (min-width: 1024px) {
+  body:has(#docview .doc-lock-feedback) #statementLockDock { min-height: var(--size-touch); }
+  body:has(#docview .doc-lock-feedback) #statementLockDock .lock-pair[open] { grid-column: 1 / -1; }
+  body:has(#docview .doc-lock-feedback) #statementLockDock .lock-result-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  body:has(#docview .doc-lock-feedback) #statementLockDock .lock-result-card > :is(.lock-result-body, .lock-result-title, .lock-follow) {
+    display: none;
+  }
+}
+
+/* One transcript and one catalogue. Give the speaker the flexible track. */
+#expandQuestions, #pinnedReply { display: none; }
+#log { overflow-anchor: none; overscroll-behavior: contain; }
+#log .msg.alien { grid-template-columns: 36px minmax(0,1fr) auto; }
+#log .msg.alien .msgavatar { width: 36px; height: 44px; }
+#log .msg.officer .msgavatar { grid-column: 2; }
+#log .msg.officer { margin-left: 8%; grid-template-columns: minmax(0,1fr) 24px; text-align: right; }
+#log .msg.officer :is(b,.msgtext) { grid-column: 1; }
+#log .msg.officer .heard { font-size: var(--fs-label); }
+#askStatus .dismiss-offer { margin-left: auto; }
+#askStatus button { min-width: var(--size-touch); line-height: 1.4; }
+#askStatus :is([data-retry-interpreter],[data-confirm]) { background: var(--accent-soft); color: var(--accent-text); }
+@media (max-width:767px), (max-width:1023px) and (max-height:500px) {
+  #pinnedReply:not([hidden]) { display: block; background: var(--accent-soft); padding-inline: 12px; border-bottom: 1px solid var(--border); }
+  #pinnedReply summary { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--accent-text); line-height: var(--size-touch); }
+  #pinnedReply blockquote { margin: 0; line-height: 1.55; font-size: 1rem; }
+  #pinnedReply button { min-height: var(--size-touch); }
+  body[data-task="interview"]:not([data-atlas]) .case-mini { display: block; }
+  body[data-task="interview"]:not([data-atlas]) .case-no { display: none; }
+  body:not([data-atlas]) { --h-mobile-header: 46px; --h-tasknav: 48px; }
+}
+@media (max-width:1279px) {
+  .panel-interview .coach-banner { padding: 2px 8px; }
+  .panel-interview :is(#liveNextStep, .coach-icon) { display: none; }
+  .panel-interview :is(.language-current, #liveInputScope) {
+    display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .panel-interview .language-toolbar { display: flex; padding: 2px 6px; min-width: 0; overflow-x: auto; }
+  .language-toolbar .language-actions { flex-wrap: nowrap; }
+  .panel-interview .ask-bar { padding: 6px 8px; }
+  .panel-interview .ask-status { grid-row: 1; }
+  .panel-interview .qbtn { padding-block: 5px; }
+  .panel-interview .qbtn-with-interp:not(.reviewed) { grid-template-columns: minmax(0,1fr) auto; }
+  .panel-interview .qbtn-interp-link { max-width: 90px; }
+  .panel-interview .qbtn-with-interp:not(.reviewed) em { display: none; }
+  .panel-interview .qbtn-with-interp em { font-size: var(--fs-label); }
+  .panel-interview .qs { overscroll-behavior: contain; }
+}
+@media (min-width:768px) and (max-width:1279px) and (min-height:501px) {
+  body:not([data-atlas]) .main { grid-template-rows: fit-content(28%) minmax(0,1fr); }
+}
+@media (max-width:599px), (max-width:1279px) and (min-height:501px) {
+  .zone-interview .panel-interview {
+    --list-height: clamp(64px, 13.5dvh, 146px);
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto minmax(96px,1fr) auto var(--list-height) auto;
+  }
+  .zone-interview .panel-interview.catalogue-open {
+    grid-template-rows: auto auto auto minmax(96px, 30%) auto minmax(88px,1fr) auto;
+  }
+  .panel-interview > :is(.log,.coach-banner,.statement-lock-dock) { grid-column: 1/-1; }
+  .panel-interview > .ph { grid-area: 1/2; justify-content: end; padding-inline: 0 6px; }
+  .panel-interview :is(h2, #logCount), .panel-interview:has(#latestReply:not([hidden])) #assistBtn { display: none; }
+  .panel-interview .composer { display: contents; }
+  .composer > .language-toolbar { grid-area: 1/1; }
+  .composer > .qtabs { grid-area: 5/1; border-top: 1px solid var(--border); }
+  #expandQuestions {
+    display: block; grid-area: 5/2; min-width: var(--size-touch); min-height: var(--size-touch);
+    background: var(--accent-soft); color: var(--accent-text); font-size: var(--fs-label); font-weight: 700;
+  }
+  .composer > .qs { grid-area: 6/1/7/-1; overflow: auto; }
+  #expandQuestions[aria-expanded="false"] + .qs { grid-auto-rows: minmax(max(50%, 54px), auto); scroll-snap-type: y proximity; }
+  #expandQuestions[aria-expanded="false"] + .qs > * { scroll-snap-align: start; }
+  .panel-interview .qbtn.suggest:first-child { border-left-color: var(--accent); }
+  .panel-interview .assist-btn { padding-inline: 4px; }
+  .panel-interview .lang-btn { padding-inline: 6px; }
+  .panel-interview > .ask-bar { grid-area: 7/1/8/-1; }
+  .panel-interview:has(.ask-status:not(:empty)) { --list-height: 64px; }
+
+}
+@media (max-width:599px) and (max-height:640px) {
+  .zone-interview .panel-interview { --list-height: 64px; }
+  #expandQuestions[aria-expanded="false"] + .qs { grid-auto-rows: minmax(100%,auto); }
+}
+@media (min-width:768px) and (max-width:1279px) and (max-height:900px) {
+  body:not([data-atlas]) .main { grid-template-rows: fit-content(25%) minmax(0,1fr); }
+  .zone-interview .panel-interview { --list-height: 110px; }
+}
+@media (max-width:599px) and (max-height:640px), (min-width:768px) and (max-width:1279px) and (max-height:900px) {
+  .panel-interview:has(.ask-status:not(:empty)) .coach-banner { display: none; }
+  .panel-interview:has(.ask-status button) :is(.qtabs,#expandQuestions,.qs) { display: none; }
+  .zone-interview .panel-interview:has(.ask-status button) { --list-height: 0px; }
+}
+@media (max-width:599px) and (max-height:510px) {
+  .panel-interview .coach-banner { display: none; }
+}
+
+@media (max-height: 600px) {
+  .debrief-actions { position: static; }
+}
+
+/* The visual viewport can be much smaller than the layout viewport. Do not
+   let the log's usual minimum push the submit target behind the task bar. */
+.soft-keyboard body:not([data-atlas]) .app {
+  position: fixed; top: var(--vtop); inset-inline: 0; height: var(--vvh);
+}
+.soft-keyboard .panel-interview :is(.coach-banner,.statement-lock-dock) { display: none; }
+.soft-keyboard .panel-interview .ask-status { max-height: calc(var(--vvh) * .28); }
+@media (max-width:767px), (max-width:1023px) and (max-height:500px) {
+  .soft-keyboard body[data-task="interview"]:not([data-atlas]) .app {
+    --h-mobile-header: 0px; --safe-bottom: 0px; --safe-top: 0px;
+  }
+  .soft-keyboard body[data-task="interview"]:not([data-atlas]) .topbar { display: none; }
+  .short-keyboard body[data-task="interview"]:not([data-atlas]) .app { --h-casebar: 0px; }
+  .short-keyboard body[data-task="interview"]:not([data-atlas]) :is(.casebar, .story-case-strip,.panel-interview .ph,.panel-interview .language-toolbar) { display: none; }
+}
+@media (min-width:768px) and (max-width:1279px) and (min-height:501px) {
+  .soft-keyboard body:not([data-atlas]) .main { grid-template-rows: 0 minmax(0,1fr); }
+}
+@media (max-width:599px), (max-width:1279px) and (min-height:501px) {
+  .soft-keyboard .panel-interview :is(#qtabs,#expandQuestions,#questions) { display: none; }
+  .soft-keyboard .zone-interview .panel-interview { grid-template-rows: auto auto auto minmax(0,1fr) auto 0 auto; }
+}
+@media (min-width:600px) and (max-width:1023px) and (max-height:500px) {
+  .soft-keyboard .zone-interview .panel-interview { grid-template-rows: auto auto auto minmax(0,1fr) auto; }
+}

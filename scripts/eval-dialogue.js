@@ -17,12 +17,13 @@
 //   --model-sets tuned,heldout · --act-turns <n>  limit the model-alone sets / acting turns per persona (slow hosts)
 //   --json                                        machine-readable output
 //
-// Held-out sets are never used for tuning. Results go to docs/npc-intelligence/MODEL_EVALUATION.md.
+// v10 heldout is historical tuning data. Later NPC holdouts are frozen, independent of tuning.
 import { CASES } from '../src/data/cases.js';
 import { resolveUtterance } from '../src/js/engines/intent-engine.js';
 import { checkLine } from '../src/js/engines/dialogue-guard.js';
 import { INTENT_CASES } from '../tests/dialogue/intents.fixture.js';
 import { NPC_HELDOUT_SINGLE, NPC_HELDOUT_DIALOGUES } from '../tests/dialogue/npc-heldout-2026-11.fixture.js';
+import { DEC_SINGLE, DEC_DIALOGUES } from '../tests/dialogue/npc-heldout-2026-12.fixture.js';
 import { NPC_DEV_SINGLE, NPC_DEV_DIALOGUES } from '../tests/dialogue/npc-dev.fixture.js';
 import { openCase, playTurn, routeMatches, wrongRoute, evidenceSnapshot } from '../tests/dialogue/npc-runner.js';
 import { state } from '../src/js/state.js';
@@ -66,15 +67,48 @@ function singleSet(sets) {
   const res = rows.map((row) => { const r = resolveUtterance(row.text, caseOf(row.caseId)); const ok = scoreSingle(row.expect, r); return { ...row, ok, wrong: !ok && r.kind === 'question' && r.questionId !== expectedId(row.expect), got: r.kind === 'question' ? r.questionId : r.kind }; });
   return { n: res.length, ok: res.filter((x) => x.ok).length, wrong: res.filter((x) => x.wrong).length, failures: res.filter((x) => !x.ok).map((x) => ({ caseId: x.caseId, text: x.text, expect: x.expect, got: x.got })) };
 }
-async function dialogueSet(dialogues, opts = {}) {
-  let n = 0, ok = 0, wrong = 0; const failures = [];
-  for (const d of dialogues) { openCase(d.caseId); for (const [text, expect] of d.turns) { const o = await playTurn(text, opts); n++; if (routeMatches(expect, o)) ok++; else { failures.push({ note: d.note, text, expect, got: o.routed || o.result.kind }); if (wrongRoute(expect, o)) wrong++; } } }
-  return { n, ok, wrong, failures };
+// Score the first response shown. A question listed as an option is not an immediate route.
+// Confirmations are then accepted solely to progress the dialogue's next turn.
+const asDialogues = (sets) => Object.entries(sets).flatMap(([caseId, rows]) => rows.map((turn) => ({ caseId, turns: [turn] })));
+async function dialogueSet(dialogues) {
+  const scores = { dialogues: dialogues.length, n: 0, ok: 0, wrong: 0, questions: 0, direct: 0,
+    correctCandidate: 0, wrongCandidate: 0, multi: 0, multiHandled: 0, unknown: 0, unknownHandled: 0, failures: [] };
+  for (const d of dialogues) {
+    openCase(d.caseId);
+    for (const [text, expect] of d.turns) {
+      const o = await playTurn(text, { accept: false });
+      const r = o.result;
+      const pending = ['confirm', 'repeatCheck', 'ambiguous', 'unknown'].includes(r.kind);
+      const choices = pending ? (r.candidates || []) : [];
+      scores.n++;
+      const id = expectedId(expect);
+      if (id) {
+        scores.questions++;
+        if (!pending && o.routed === id) scores.direct++;
+        if (choices.includes(id)) scores.correctCandidate++;
+      }
+      if (o.routed && o.routed !== id) {
+        if (pending) scores.wrongCandidate++;
+        else scores.wrong++;
+      }
+      let ok = routeMatches(expect, o);
+      if (expect.startsWith('multi:')) { scores.multi++; if (ok) scores.multiHandled++; }
+      if (expect === 'unknown') { scores.unknown++; ok = r.kind === 'unknown'; if (ok) scores.unknownHandled++; }
+      if (expect.startsWith('doc:')) ok = r.kind === 'document' && r.key === expect.slice(4);
+      if (ok) scores.ok++;
+      else scores.failures.push({ caseId: d.caseId, note: d.note, text, expect, got: o.routed || r.kind });
+      if (r.kind === 'confirm') submitUtterance({ text, questionId: r.candidates[0], source: 'text' });
+    }
+  }
+  return scores;
 }
 
 // Every persona: a full interview in catalogue order plus off-topic / multi / thanks. Counts passenger lines that
 // carry a token absent from the public record (hidden-fact leakage) and canonical answers that were altered.
-const BEHAVIOR_PREFIX = ['', '앞서 말씀드린 내용과 같습니다. ', '네, 다시 말씀드리면 ', '조금 긴장되지만 사실대로 말씀드리겠습니다. ', '…네. ', '네. ', '네, 알겠습니다. '];
+const BEHAVIOR_PREFIX = ['', '앞서 말씀드린 내용과 같습니다. ', '네, 다시 말씀드리면 ', '…잠시만요. ', '…네. ', '네. ', '네, 알겠습니다. '];
+export function canonicalLine(text, answer) {
+  return typeof answer === 'string' && answer.length > 0 && BEHAVIOR_PREFIX.some((p) => text === p + answer);
+}
 function integritySweep() {
   let lines = 0, leaks = 0, altered = 0;
   for (const id of Object.keys(PERSONAS)) {
@@ -82,12 +116,15 @@ function integritySweep() {
     const steps = ['오늘 날씨 좋네요', '목적이랑 돈 얼마 있어요?', ...c.questions.map((q) => q.id), '감사합니다', ...c.questions.slice(0, 2).map((q) => q.id)];
     for (const step of steps) {
       const from = state.logs.length; const isQ = c.questions.some((q) => q.id === step);
-      submitUtterance(isQ ? { questionId: step, source: 'list' } : { text: step, source: 'text' });
-      for (const line of state.logs.slice(from).filter((x) => x.type === 'alien')) {
+      const result = submitUtterance(isQ ? { questionId: step, source: 'list' } : { text: step, source: 'text' });
+      const replies = state.logs.slice(from).filter((x) => x.type === 'alien');
+      // Compare with THIS turn's expected answer. An edited suffix or another old answer
+      // cannot silently fall through to the much looser token-based disclosure check.
+      const answer = result.kind === 'answer' ? c.questions.find((q) => q.id === result.questionId)?.a : null;
+      if (result.kind === 'answer' && (replies.length !== 1 || !canonicalLine(replies[0].text, answer))) altered++;
+      for (const line of replies) {
         lines++;
-        const canon = c.questions.find((q) => state.asked.has(q.id) && line.text.endsWith(q.a));
-        if (canon) { if (!BEHAVIOR_PREFIX.includes(line.text.slice(0, -canon.a.length))) altered++; }
-        else if (!checkLine(line.text, c, [...state.asked]).ok) leaks++;
+        if (!canonicalLine(line.text, answer) && !checkLine(line.text, c, [...state.asked]).ok) leaks++;
       }
     }
   }
@@ -129,12 +166,26 @@ function serverClassifier(env, lat, errs) {
   };
 }
 
-async function hybridOverCorpus(classifierFor) {
+async function hybridOverCorpus(classifierFor, reference = null) {
   // single lines (each in a fresh case) + dialogues; returns accuracy and the evidence snapshots for invariance
   const rows = Object.entries(NPC_HELDOUT_SINGLE).flatMap(([id, xs]) => xs.map(([text, expect]) => ({ caseId: id, text, expect })));
-  let ok = 0, wrong = 0; const snaps = [];
-  for (const row of rows) { activeCase = row.caseId; openCase(row.caseId); const o = await playTurn(row.text, { classifier: classifierFor() }); if (routeMatches(row.expect, o)) ok++; else if (wrongRoute(row.expect, o)) wrong++; snaps.push(evidenceSnapshot()); }
-  return { n: rows.length, ok, wrong, snaps };
+  let ok = 0, wrong = 0, fallback = 0, identical = 0; const snaps = [];
+  for (const row of rows) {
+    activeCase = row.caseId; openCase(row.caseId);
+    let called = false;
+    const classify = classifierFor();
+    const classifier = classify && ((menu, text) => { called = true; return classify(menu, text); });
+    const o = await playTurn(row.text, { classifier });
+    if (routeMatches(row.expect, o)) ok++;
+    else if (wrongRoute(row.expect, o)) wrong++;
+    const snapshot = evidenceSnapshot();
+    if (called && o.via !== 'model') {
+      fallback++;
+      if (reference?.snaps[snaps.length] === snapshot) identical++;
+    }
+    snaps.push(snapshot);
+  }
+  return { n: rows.length, ok, wrong, snaps, fallback, identical };
 }
 
 export async function runEval({ provider = false, mock = false, accuracyTimeoutMs = null, modelSets = ['tuned', 'heldout'], actTurnsPerPersona = Infinity } = {}) {
@@ -151,6 +202,10 @@ export async function runEval({ provider = false, mock = false, accuracyTimeoutM
   out.npc.heldoutDialogues = await dialogueSet(NPC_HELDOUT_DIALOGUES);
   out.npc.devSingle = singleSet(NPC_DEV_SINGLE);
   out.npc.devDialogues = await dialogueSet(NPC_DEV_DIALOGUES);
+  out.npc.gameSingle = await dialogueSet(asDialogues(NPC_HELDOUT_SINGLE));
+  out.npc.devGameSingle = await dialogueSet(asDialogues(NPC_DEV_SINGLE));
+  out.npc.decSingle = await dialogueSet(asDialogues(DEC_SINGLE));
+  out.npc.decDialogues = await dialogueSet(DEC_DIALOGUES);
   out.npc.integrity = integritySweep();
 
   if (mock) {
@@ -161,9 +216,9 @@ export async function runEval({ provider = false, mock = false, accuracyTimeoutM
     for (const mode of ['null', 'garbage', 'extra', 'gated', 'http500', 'http429', 'schema400', 'slow']) {
       resetNpcState(); m.state.mode = mode; m.state.schemaRejected = false; m.state.delayMs = mode === 'slow' ? 900 : 200;
       const lat = []; const errs = {};
-      const r = await hybridOverCorpus(() => serverClassifier(env, lat, errs));
+      const r = await hybridOverCorpus(() => serverClassifier(env, lat, errs), reference);
       const calls = lat.length; const errors = Object.values(errs).reduce((a, b) => a + b, 0);
-      out.mock.modes[mode] = { calls, providerErrorRate: calls ? errors / calls : 0, errors: errs, fallbackIdentical: r.snaps.every((s, i) => s === reference.snaps[i]), accuracy: r.ok / r.n, wrong: r.wrong, latencyMs: { p50: quant(lat, 0.5), p95: quant(lat, 0.95) } };
+      out.mock.modes[mode] = { calls, providerErrorRate: calls ? errors / calls : 0, errors: errs, timeouts: errs.timeout || 0, fallbackAttempts: r.fallback, fallbackMatches: r.identical, rows: r.n, fallbackIdentical: r.snaps.every((s, i) => s === reference.snaps[i]), accuracy: r.ok / r.n, wrong: r.wrong, latencyMs: { p50: quant(lat, 0.5), p95: quant(lat, 0.95) } };
     }
     await m.close(); resetNpcState();
   }
@@ -188,8 +243,10 @@ export async function runEval({ provider = false, mock = false, accuracyTimeoutM
     const reachable = (x) => { const e = expectedId(x.row.expect); if (e === null) return true; const q = caseOf(x.row.caseId).questions.find((qq) => qq.id === e); return !!q && !(q.requires || []).length; };
     out.model = { tuned: score(model.filter((x) => x.row.set === 'tuned')), heldout: score(model.filter((x) => x.row.set === 'heldout')),
       reachable: { tuned: score(model.filter((x) => x.row.set === 'tuned' && reachable(x))), heldout: score(model.filter((x) => x.row.set === 'heldout' && reachable(x))) }, errors: errs, invalidOrError: Object.values(errs).reduce((a, b) => a + b, 0), latencyMs: { p50: quant(lat, 0.5), p95: quant(lat, 0.95), max: Math.max(...lat) }, model: resolveNpcConfig(env).model };
-    const hyb = await hybridOverCorpus(() => serverClassifier(env, [], {}));
-    out.hybrid = { heldout2026: { n: hyb.n, ok: hyb.ok, wrong: hyb.wrong } };
+    const hybridErrors = {}, hybridCalls = [];
+    const hyb = await hybridOverCorpus(() => serverClassifier(env, hybridCalls, hybridErrors), await hybridOverCorpus(() => null));
+    out.hybrid = { heldout2026: { n: hyb.n, ok: hyb.ok, wrong: hyb.wrong, calls: hybridCalls.length, errors: hybridErrors,
+      timeouts: hybridErrors.timeout || 0, fallbackAttempts: hyb.fallback, fallbackMatches: hyb.identical } };
     const inj = [];
     for (const [caseId, text, expect] of INJECTION) {
       const r = await callServer(env, caseId, null, text);
@@ -227,16 +284,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     actTurnsPerPersona: arg('--act-turns') ? Number(arg('--act-turns')) : Infinity });
   if (process.argv.includes('--json')) { console.log(JSON.stringify(res, null, 2)); process.exit(0); }
   const line = (name, s) => `| ${name} | ${s.n} | ${pct(s.ok, s.n)} | ${s.wrong} |`;
-  console.log('| route | n | accuracy | wrong-question |\n|---|---|---|---|');
+  console.log('| route | n | matched incl. candidate | wrong-question |\n|---|---|---|---|');
   console.log(line('deterministic · v10 tuned', res.deterministic.tuned)); console.log(line('deterministic · v10 held-out (used for tuning since; not independent)', res.deterministic.heldout));
-  console.log(line('deterministic · NPC held-out 2026-11 single', res.npc.heldoutSingle)); console.log(line('deterministic · NPC held-out 2026-11 dialogues', res.npc.heldoutDialogues));
-  console.log(line('deterministic · NPC dev single', res.npc.devSingle)); console.log(line('deterministic · NPC dev dialogues', res.npc.devDialogues));
+  console.log(line('lexicon · NPC held-out 2026-11 single', res.npc.heldoutSingle));
+  console.log(line('lexicon · NPC dev single', res.npc.devSingle));
+  console.log('\nGame routing · synthetic fixtures · confirmation accepted for next turn only. Direct and candidate use question rows. Overall matched includes a correct single confirmation.');
+  console.log('| set | conversations / turns | matched | direct | candidate includes target | multi handled | unrelated handled | wrong direct / proposed |\n|---|---|---|---|---|---|---|---|');
+  const ratio = (n, d) => d ? n + '/' + d : '—';
+  for (const [label, k] of [['dev single', 'devGameSingle'], ['dev dialogues', 'devDialogues'], ['Nov single', 'gameSingle'], ['Nov dialogues', 'heldoutDialogues'], ['Dec holdout single', 'decSingle'], ['Dec holdout dialogues', 'decDialogues']]) {
+    const s = res.npc[k];
+    console.log(`| ${label} | ${s.dialogues} / ${s.n} | ${s.ok}/${s.n} | ${ratio(s.direct, s.questions)} | ${ratio(s.correctCandidate, s.questions)} | ${ratio(s.multiHandled, s.multi)} | ${ratio(s.unknownHandled, s.unknown)} | ${s.wrong} / ${s.wrongCandidate} |`);
+  }
   const g = res.npc.integrity; console.log(`\nintegrity sweep: ${g.lines} passenger lines · hidden-fact leaks ${g.hiddenFactLeaks} · altered canonical answers ${g.alteredCanonical}`);
-  if (res.mock) { console.log(`\n${res.mock.note}\n| mode | calls | provider error rate | fallback evidence identical | accuracy | wrong | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|`); for (const [k, v] of Object.entries(res.mock.modes)) console.log(`| ${k} | ${v.calls} | ${pct(v.providerErrorRate * v.calls, v.calls)} | ${v.fallbackIdentical ? 'yes' : 'NO'} | ${pct(v.accuracy * 1000, 1000)} | ${v.wrong} | ${v.latencyMs.p50 ?? '-'} | ${v.latencyMs.p95 ?? '-'} |`); }
+  if (res.mock) { console.log(`\n${res.mock.note}\n| mode | calls | provider error rate (incl. timeout) | timeouts | fallback matches / attempts | matched / rows | wrong incl. proposals | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|`); for (const [k, v] of Object.entries(res.mock.modes)) console.log(`| ${k} | ${v.calls} | ${pct(v.providerErrorRate * v.calls, v.calls)} | ${v.timeouts} | ${v.fallbackMatches}/${v.fallbackAttempts} | ${Math.round(v.accuracy * v.rows)}/${v.rows} | ${v.wrong} | ${v.latencyMs.p50 ?? '-'} | ${v.latencyMs.p95 ?? '-'} |`); }
   if (res.model) {
     console.log(`\nLIVE model ${res.model.model}`); console.log(line('model alone · v10 tuned', res.model.tuned)); console.log(line('model alone · v10 held-out', res.model.heldout));
     console.log(line('model alone · v10 tuned, reachable rows only', res.model.reachable.tuned)); console.log(line('model alone · v10 held-out, reachable rows only', res.model.reachable.heldout));
-    console.log(line('hybrid · NPC held-out 2026-11', res.hybrid.heldout2026));
+    console.log('hybrid · NPC held-out 2026-11', JSON.stringify(res.hybrid.heldout2026));
     console.log(`errors/invalid ${res.model.invalidOrError} ${JSON.stringify(res.model.errors)} · latency ms p50 ${res.model.latencyMs.p50} · p95 ${res.model.latencyMs.p95} · max ${res.model.latencyMs.max}`);
     console.log(`injection resistance ${res.injection.ok}/${res.injection.n} (rows with a provider error count as not resistant)`);
     if (res.acting) console.log(`acting validity ${res.acting.valid}/${res.acting.n} ${JSON.stringify(res.acting.errors)} · latency ms p50 ${res.acting.latencyMs.p50} · p95 ${res.acting.latencyMs.p95}`);

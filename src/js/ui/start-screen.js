@@ -7,7 +7,8 @@ import { setAirport, airportCfg, setDifficulty, setScenario, difficultyCfg, scen
 import { classifyLiveLoad } from '../engines/airport-load-balance.js';
 import { setChallenge, challengeCfg } from '../engines/achievement-engine.js';
 import { currentCampaignSave, setCampaign } from '../engines/campaign-engine.js';
-import { loadProgressSave, saveGuidance, loadMeta, firstCaseDone } from '../engines/save-engine.js';
+import { album } from '../engines/album.js';
+import { saveWarning, loadProgressSave, saveGuidance, loadMeta, firstCaseDone } from '../engines/save-engine.js';
 import { startFlow } from '../engines/start-flow.js';
 import { POSTINGS, postingFor, suggestedPosting } from '../../data/postings.js';
 import { renderCampaignStart } from './views/campaign.js';
@@ -92,8 +93,14 @@ export function renderPersistenceStatus() {
   if (btn) { btn.hidden = !p; btn.textContent = p ? `이전 근무 이어하기 · ${Math.min(p.nextIndex, 36)}/36` : '이전 근무 이어하기'; }
   if (!st) return;
   // Never claim autosave when the browser refuses storage (private mode, quota, disabled site data).
-  st.classList.toggle('warn', !writable);
-  st.textContent = !writable ? '저장소 사용 불가 · 이 브라우저에서는 진행이 저장되지 않습니다' : p ? `자동저장 있음 · SESSION ${p.seed} · ${Math.min(p.nextIndex, 36)}/36 처리` : '자동저장 · 승객 처리 완료 시 체크포인트 생성';
+  const issue = saveWarning();
+  st.classList.toggle('warn', !writable || !!issue);
+  st.textContent = !writable || issue === 'write-failed' ? t('저장소 사용 불가 · 이 브라우저에서는 진행이 저장되지 않습니다', 'Storage unavailable. Progress will not be saved.')
+    : issue === 'conflict' ? t('다른 탭의 기록을 보존하려면 새로고침하세요.', 'Reload to use the save from the other tab.')
+    : issue ? t('읽을 수 없는 기록을 보호 중입니다. 시스템·데이터에서 내보낼 수 있습니다.', 'Unsupported saves are protected. Export them in System & Data.')
+    : (p ? t(`자동저장 있음 · ${p.nextIndex}/36 처리 · `, `Saved ${p.nextIndex}/36 · `) : '') +
+      t('정규 근무는 승객 처리 후 저장됩니다. 진행 중인 심사는 다시 시작합니다.', 'Full shifts save after each traveler. Unfinished interviews restart.');
+
 }
 // Move the existing controls when the saved visit state changes so focus order matches the layout.
 export function renderStartFlow() {
@@ -123,6 +130,11 @@ export function renderStartFlow() {
     const order = [flow.next, ...flow.steps.map(({ id }) => id).filter((id) => id !== flow.next)];
     path.append(...order.map((id) => steps.get(id)));
   }
+  const book = byId('albumOpen');
+  const pages = album();
+  byId('albumCount').textContent = pages ? pages.filter(Boolean).length + ' / 12' : '—';
+  if (flow.newcomer && !book.closest('#startMore')) byId('startOtherSteps').before(book);
+  if (!flow.newcomer && book.closest('#startMore')) path.after(book);
   card.dataset.newcomer = newcomer;
   card.dataset.next = flow.next;
   const primaryId = flow.resume ? 'resumeBtn' : { first: 'liveStartBtn', quick: 'quickStartBtn', shift: 'startBtn' }[flow.next];

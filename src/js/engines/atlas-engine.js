@@ -2,7 +2,7 @@
 import { state } from '../state.js';
 import { countryPack, countryAirport, SIMULATION_RULESET } from '../../data/country-packs.js';
 import { atlasScenario, atlasScenarios } from './atlas-library.js';
-import { storeGetRaw, storeSet, parseJSON } from '../services/storage.js';
+import { readSlot, storeGetRaw, storeSet, parseJSON } from '../services/storage.js';
 import { bus } from '../services/bus.js';
 import { createEmptyGraph, validateGraphState, compareFacts, evaluateDebrief } from './atlas-graph-engine.js';
 import { validEncounter, callEncounter, finishEncounter } from './atlas-encounter.js';
@@ -33,8 +33,9 @@ export function emptyAtlasCase(c) {
   return { countryId: c.countryId, scenarioId: c.id, rulesetVersion: SIMULATION_RULESET, asked: [], reviewed: [], tasks: [], selectedDoc: c.documents[0].id, pages: Object.fromEntries(c.documents.map((d) => [d.id, 0])), zoom: 100, search: '', searched: false, selectedRecord: null, revealedRecords: [], notes: '', outcome: null, completed: false, rationale: '', graph: createEmptyGraph() };
 }
 export function atlasCaseValid(v, c) {
+  if (!c) return false;
   const allowedQuestions = [...c.questions, ...(c.investigativeQuestions || [])].map((q) => q.id);
-  return plain(v) && !!c && v.countryId === c.countryId && v.scenarioId === c.id && v.rulesetVersion === SIMULATION_RULESET &&
+  return plain(v) && v.countryId === c.countryId && v.scenarioId === c.id && v.rulesetVersion === SIMULATION_RULESET &&
     list(v.asked, allowedQuestions) && list(v.reviewed, c.documents.map((d) => d.id)) && list(v.tasks, c.tasks.map((t) => t.id)) &&
     c.documents.some((d) => d.id === v.selectedDoc) && plain(v.pages) && Object.keys(v.pages).length === c.documents.length && c.documents.every((d) => Number.isInteger(v.pages[d.id]) && v.pages[d.id] >= 0 && v.pages[d.id] < d.pages.length) &&
     [100, 125, 150].includes(v.zoom) && bounded(v.search, 120) && typeof v.searched === 'boolean' && (v.selectedRecord === null || c.records.some((r) => r.id === v.selectedRecord)) && (v.revealedRecords === undefined || list(v.revealedRecords, c.records.map((r) => r.id))) && bounded(v.notes, 4000) && bounded(v.rationale, 4000) &&
@@ -52,12 +53,22 @@ export function atlasCaseValid(v, c) {
 function graphConsistent(v, c) {
   const g = v.graph, found = (c.comparisons || []).filter((x) => g.discoveries.includes(x.findingId));
   const unlockedQ = found.flatMap((x) => x.unlocks?.questions || []), unlockedR = found.flatMap((x) => x.unlocks?.evidenceRequests || []);
-  const factIds = facts(c).map((f) => f.id), findingIds = (c.comparisons || []).map((x) => x.findingId);
+  const findingIds = (c.comparisons || []).map((x) => x.findingId);
   const pair = (h, x) => [h.factA, h.factB].sort().join('|') === [...x.facts].sort().join('|');
-  const justified = g.history === undefined || found.every((x) => g.history.some((h) => h.findingId === x.findingId && pair(h, x)));
+  // Builds before revealedRecords only retained the last search. A previous record
+  // search cannot be reconstructed, but statement/request gates must still hold.
+  const acquired = (id) => {
+    const f = facts(c).find((x) => x.id === id);
+    return (f?.sourceType === 'record' && v.revealedRecords === undefined) || atlasFactVisible(c, v, f);
+  };
+  const justified = found.every((x) => x.facts.every(acquired) && (g.history === undefined || g.history.some((h) => h.findingId === x.findingId && pair(h, x))));
   return justified && g.selectedFacts.every((id) => atlasFactVisible(c, v, facts(c).find((f) => f.id === id))) && subset(g.discoveries, findingIds) && subset(g.unlockedQuestions, unlockedQ) && subset(g.evidenceRequests, unlockedR) &&
     v.asked.every((q) => !(c.investigativeQuestions || []).some((x) => x.id === q) || g.unlockedQuestions.includes(q)) &&
-    (g.history || []).every((h) => factIds.includes(h.factA) && factIds.includes(h.factB) && (h.findingId === null || findingIds.includes(h.findingId)));
+    (g.history || []).every((h) => {
+      const { comparison } = compareFacts(c, h.factA, h.factB);
+      return comparison && h.findingId === comparison.findingId && h.type === comparison.type &&
+        (h.findingId === null || g.discoveries.includes(h.findingId)) && acquired(h.factA) && acquired(h.factB);
+    });
 }
 // Reject unsupported content rather than normalising it into another country or losing future fields.
 // v1 → v2: documents added to an existing case start on page 1. Nothing else changes;
@@ -109,12 +120,12 @@ export function validateAtlasSave(raw) {
   if (!plain(v) || v.version !== ATLAS_VERSION || !plain(v.sessions) || !['counter', 'system'].includes(v.view)) return false;
   return Object.entries(v.sessions).every(([id, s]) => {
     const p = countryPack(id);
-    return id !== 'KR' && !!p && plain(s) && s.countryId === id && s.sessionMode === 'simulation' && s.rulesetVersion === SIMULATION_RULESET && countryAirport(id, s.airportId) && ['guided', 'independent'].includes(s.difficulty) && ['ko', 'en'].includes(s.interviewLanguage) && plain(s.cases) && Object.keys(s.cases).length <= atlasScenarios(id).length && !!s.cases[s.activeId] && Object.entries(s.cases).every(([cid, v]) => atlasCaseValid(v, atlasScenario(id, cid)));
+    return id !== 'KR' && !!p && plain(s) && s.countryId === id && s.sessionMode === 'simulation' && s.rulesetVersion === SIMULATION_RULESET && countryAirport(id, s.airportId) && ['guided', 'independent'].includes(s.difficulty) && ['ko', 'en'].includes(s.interviewLanguage) && plain(s.cases) && Object.keys(s.cases).length <= atlasScenarios(id).length && typeof s.activeId === 'string' && Object.hasOwn(s.cases, s.activeId) && Object.entries(s.cases).every(([cid, v]) => atlasCaseValid(v, atlasScenario(id, cid)));
   });
 }
 export function atlasSnapshot() { return JSON.parse(JSON.stringify({ version: ATLAS_VERSION, view: state.atlas.view, sessions: state.atlas.sessions })); }
 export function loadAtlas() {
-  const raw = storeGetRaw(ATLAS_KEY);
+  const raw = readSlot(ATLAS_KEY);
   // A tab may save newer evidence after this tab loads. Keep our observed bytes
   // so this tab cannot silently replace that newer save with an older snapshot.
   state.atlas.persistedRaw = raw;
@@ -126,7 +137,7 @@ export function loadAtlas() {
   return storeGetRaw(COUNTRY_KEY) || 'KR';
 }
 export function persistAtlas() {
-  const raw = storeGetRaw(ATLAS_KEY);
+  const raw = readSlot(ATLAS_KEY);
   if (state.atlas.storageBlocked) return false;
   if (raw !== null && !validateAtlasSave(parseJSON(raw))) {
     state.atlas.storageBlocked = true; state.atlas.saveStatus = 'protected'; return false;
@@ -306,6 +317,10 @@ export function atlasCompare() {
   if (!v.graph.selectedFacts.every((id) => atlasFactVisible(c, v, facts(c).find((f) => f.id === id)))) return { ok: false, reason: 'not-visible' };
   const res = compareFacts(c, v.graph.selectedFacts[0], v.graph.selectedFacts[1]);
   if (!res.ok) return res;
+  const last = v.graph.history?.at(-1);
+  if (last && v.graph.selectedFacts.includes(last.factA) && v.graph.selectedFacts.includes(last.factB)) {
+    return { ...res, replayed: true };
+  }
   if (v.graph.investigationPath === null) {
     v.graph.investigationPath = v.asked.length === 0 ? 'records_first' : 'interview_first';
   }
@@ -320,6 +335,9 @@ export function atlasCompare() {
   // One entry per distinct pair (moved to the end when repeated): bounded by the case's
   // pair count, and every discovery keeps the entry that justifies it.
   const key = [...v.graph.selectedFacts].sort().join('|');
+  // Legacy graphs never stored a timestamped timeline. Keep them in that
+  // format rather than making up timestamps or a partial, invalid history.
+  if (!v.graph.history) { changed(); return res; }
   const repeat = v.graph.history.findIndex((h) => [h.factA, h.factB].sort().join('|') === key);
   if (repeat >= 0) v.graph.history.splice(repeat, 1);
   v.graph.history.push({

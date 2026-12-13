@@ -11,18 +11,20 @@ import { installErrorCollectors, runDiagnostics, diagnosticText } from './servic
 import { scheduleUiEnhancements } from './services/ui-enhancements.js';
 import { RELEASE } from '../data/legal-baseline.js';
 import { newSessionSeed, displayDateKo } from './engines/rng.js';
-import { buildSession, current, caseForQueueItem, screeningNo, singleCaseSession, rosterSession, quickRosterFor } from './engines/queue-engine.js';
+import { CONTENT_VERSION } from './engines/comparison-rules.js';
+import { getLocale } from './services/i18n.js';
+import { coreCaseMap, buildSession, current, caseForQueueItem, screeningNo, singleCaseSession, rosterSession, quickRosterFor } from './engines/queue-engine.js';
 import { getTraveler } from './engines/traveler-engine.js';
 import * as caseEngine from './engines/case-engine.js';
 import * as legal from './engines/legal-engine.js';
 import { generateEventSchedule, applyScenarioStart, takeScheduledBreak, difficultyCfg, eventEffectText, appliedLiveLoad } from './engines/operation-engine.js';
 import { setInterviewLanguage, requestInterpreter, languageProfileFor } from './engines/language-engine.js';
 import { applyChallengeStart } from './engines/achievement-engine.js';
-import { loadProgressSave, applyProgressToState, clearProgressSave, loadMeta, saveBestGrade, markFirstCaseDone, makeBundle, validateBundle, applyBundle, saveAudioPreference } from './engines/save-engine.js';
+import { trackSavedSlots, noteSaveChange, loadProgressSave, applyProgressToState, clearProgressSave, loadMeta, saveBestGrade, markFirstCaseDone, makeBundle, validateBundle, applyBundle, saveAudioPreference } from './engines/save-engine.js';
 import { loadCampaign } from './engines/campaign-engine.js';
 import { syncCampaignState, prepareCampaignForStart, applyCampaignDayCarry, currentCampaignSave, clearCampaign } from './engines/campaign-engine.js';
 import { travelPartyFor } from './engines/companion-engine.js';
-import { $, $$, byId, focusKey, restoreFocus } from './ui/dom.js';
+import { $, $$, byId, esc, focusKey, restoreFocus } from './ui/dom.js';
 import { showModal, closeModal, requestCloseModal, isModalOpen, bindModalChrome } from './ui/modals.js';
 import { initNotices, toast, showAnnouncement, announceA11y, showFieldEventToast } from './ui/toast.js';
 import { renderTop, renderQueue, renderWorkloadOnly, renderEventBar, renderChallengeHud, renderCampaignHud, renderStoryStrip, renderAudioButton, preloadQueueImages, startClock, showCallout } from './ui/shell.js';
@@ -42,6 +44,7 @@ import { showSourceRegistry } from './ui/decision-basis.js';
 import { showDoc, showCaseResult, showShiftTransition, showShiftComplete, showGameOver, showFatalAbuse, showRefusalReasons, showQuickSummary } from './ui/views/reports.js';
 import { bindLiveInterview, submitTurn, resetLiveInterview, syncAssistButton } from './ui/live-interview.js';
 import { installAnalytics, analyticsSnapshot } from './services/analytics.js';
+import { inspectionTrace } from './engines/comparison-ledger.js';
 import { buildDebrief } from './engines/debrief-engine.js';
 import { preloadFieldNotes, fieldNoteNow } from './services/field-notes-loader.js';
 import { interviewSummary } from './engines/interview-engine.js';
@@ -68,11 +71,12 @@ function renderAll() {
   if (state.countryId !== 'KR') { renderAtlas(); return; }
   if (!current()) return;
   const focus = focusKey();
-  renderTop(); renderQueue(); renderPassenger(); renderLog(); renderQuestions(onAsk, { onSuggest: (q) => submitTurn({ questionId: q.id, source: 'suggestion' }), onAction: (a) => { if (a === 'interpreter') byId('langInterp').click(); } }); syncAssistButton(); renderDocs({ onSelect: (i) => { showWorkbenchTab('docs'); caseEngine.selectDocument(i); cues.paperOpen(); notify.pulse('#docview .doc-stage', 'scan-active', 520); }, onZoom: (d, html, i) => { cues.paperOpen(); if (Number.isInteger(i) && state.documentReviews?.[i] !== 'followup') caseEngine.setDocumentReview(i, 'reviewed'); showModal('문서 확대 · ' + d.t, `<div class="doc-modal-wrap">${html}</div>`, { size: 'wide' }); }, onReview: (i, status) => caseEngine.setDocumentReview(i, status), onCompare: (i, source, status, note) => caseEngine.recordComparison(i, source, status, note), onRequestReturn: () => caseEngine.requestReturnDocument(), onRequestDocument: (i) => {
+  renderTop(); renderQueue(); renderPassenger(); renderLog(); renderQuestions(onAsk, { onSuggest: (q) => submitTurn({ questionId: q.id, source: 'suggestion' }), onAction: (a) => { if (a === 'interpreter') byId('langInterp').click(); } }); syncAssistButton(); renderDocs({ onSelect: (i) => { showWorkbenchTab('docs'); caseEngine.selectDocument(i); cues.paperOpen(); notify.pulse('#docview .doc-stage', 'scan-active', 200); }, onZoom: (d, html, i) => { cues.paperOpen(); if (Number.isInteger(i) && state.documentReviews?.[i] !== 'followup') caseEngine.setDocumentReview(i, 'reviewed'); showModal('문서 확대 · ' + d.t, `<div class="doc-modal-wrap">${html}</div>`, { size: 'wide' }); }, onReview: (i, status) => caseEngine.setDocumentReview(i, status), onCompare: (i, source, status, note) => caseEngine.recordComparison(i, source, status, note), onRequestReturn: () => caseEngine.requestReturnDocument(), onRequestDocument: (i) => {
     const outcome = caseEngine.requestCaseDocument(i);
     if (outcome.ok && !outcome.repeated) byId('docRequestStatus')?.focus({ preventScroll: true });
   } });
   renderMatrix(); renderEntry(); renderTerminal(); renderStatementLockDock(); renderCoachBanner(); renderActions({ onRefugee: refugeeFlow, onSjp: () => openProc('sjp'), onReopen: (mode) => openProc(mode) }); renderStoryStrip();
+  renderEpisodeTarget();
   restoreFocus(focus);
 }
 // Every question button goes through the v10 dispatcher (same engine call, plus the passenger's acting).
@@ -110,7 +114,7 @@ function startShiftFlow() {
   const saved = loadProgressSave();
   const replaceNote = saved ? `<p class="inline-note warn" id="briefReplaceNote">저장된 근무(SESSION ${saved.seed} · ${Math.min(saved.nextIndex, 36)}/36)는 새 근무를 시작하면 삭제됩니다. 이어서 하려면 이 창을 닫고 ‘이전 근무 이어하기’를 선택하십시오.</p>` : '';
   showModal('금일 입국심사 브리핑', briefingHTML({ preview, reviewCount, cfg: difficultyCfg(), seed: session.seed, parties: session.parties.length, normalCount: session.normalCases.length, eventCount: state.eventSchedule.length, dateKo: displayDateKo() }) + replaceNote);
-  byId('briefStart').onclick = () => { clearProgressSave(); state.sessionSaved = false; state.mistakes = []; closeModal(); hideStartOverlay(); state.started = true; applyChallengeStart(); applyScenarioStart(); applyCampaignDayCarry(); ensureAudio(); cues.pa(); showAnnouncement('근무 시작', '제1근무조 입국심사를 시작합니다.', 'SHIFT', 2300); beginCase(); };
+  byId('briefStart').onclick = () => { clearProgressSave(); state.sessionSaved = false; state.mistakes = []; closeModal(); hideStartOverlay(); state.started = true; applyChallengeStart(); applyScenarioStart(); applyCampaignDayCarry(); ensureAudio(); bus.emit('analytics', { name: 'session_start', mode: 'shift' }); cues.pa(); showAnnouncement('근무 시작', '제1근무조 입국심사를 시작합니다.', 'SHIFT', 2300); beginCase(); };
 }
 function resumeFlow() {
   // Resuming replaces the running shift with the last checkpoint (and would erase in-case penalties): start screen only.
@@ -121,6 +125,7 @@ function resumeFlow() {
   regenerate(p.seed); applyProgressToState(p); if (!state.eventSchedule) state.eventSchedule = generateEventSchedule(p.seed, state.difficulty);
   hideStartOverlay(); renderCampaignHud(); syncOptionButtons();
   if (state.caseIndex >= session.queue.length) { shiftCompleteFlow(); return; }
+  bus.emit('analytics', { name: 'session_start', mode: 'shift', resume: true });
   // The checkpoint is written before the shift-transition choice (break or not); offer it again.
   const prevItem = session.queue[state.caseIndex - 1], nextItem = session.queue[state.caseIndex];
   if (prevItem && nextItem && prevItem.shift !== nextItem.shift) { showShiftTransition(nextItem.shift, { onBegin: () => beginCase(true), onBreak: () => { takeScheduledBreak(); beginCase(true); toast('교대지원 휴식을 마치고 심사를 재개합니다.'); } }); return; }
@@ -128,7 +133,7 @@ function resumeFlow() {
 }
 
 // ---- decisions -----------------------------------------------------------------------------
-function handleVerdict(r) { if (r.guard) { showGuidedGuard(r.guard); return false; } if (r.gameOver) { gameOverFlow(); return false; } return r.ok; }
+function handleVerdict(r) { if (r.guard) { bus.emit('analytics', { name: 'premature_decision' }); showGuidedGuard(); return false; } if (r.gameOver) { gameOverFlow(); return false; } return r.ok; }
 function decideClearFlow() { closeProcedureScreen(); const r = caseEngine.decideClear(); if (!handleVerdict(r)) return; showDoc(r.doc.title, r.doc.rows, r.doc.foot, () => finishFlow(r.finish), { stamp: 'admit' }); }
 function openRefusalFlow() { showRefusalReasons(legal.refusalReasons, (code, extras) => { closeModal(); const r = caseEngine.decideRefusal(code, extras); if (!handleVerdict(r)) return; closeProcedureScreen(); showDoc(r.doc.title, r.doc.rows, r.doc.foot, () => { caseEngine.beginRepatriation(); openProc('repatriation'); }, { continueLabel: '송환 절차 · 다음 심사로 계속', stamp: 'refuse' }); }, legal.additionalGrounds); }
 function sjpFlow() { const r = caseEngine.sjpMenu(); if (!handleVerdict(r)) return; openProc('sjp'); }
@@ -146,20 +151,61 @@ function runProcedureAction(a, ctx = {}) {
   if (r.open) { openProc(r.open); return; }
   if (r.rerender) renderProcedureScreen(procHandlers);
 }
+let book = null, activePage = null;
+function renderEpisodeTarget() {
+  if (!activePage || state.countryId !== 'KR' || current()?.id !== book.episodes[activePage.index].id) return;
+  const target = byId('episodeTarget');
+  const label = book.targetText(activePage, state.comparisonResults, CONTENT_VERSION, getLocale());
+  target.hidden = false;
+  if (target.textContent !== label) target.textContent = label;
+}
+function chooseEpisode() {
+  const canReplay = state.started && activePage && state.sessionMode === 'case';
+  if (!book || state.countryId !== 'KR' || (state.started && !canReplay)) return;
+  book.openAlbum({
+    show: showModal, close: closeModal, byId, esc, lang: getLocale(),
+    portrait: id => getTraveler(coreCaseMap.get(id).travelerId).portrait,
+    play(index, route) {
+      activePage = { index, route };
+      liveInterviewFlow(true, book.episodes[index].id);
+    }
+  });
+}
+async function loadEpisodes() {
+  const button = byId('albumOpen');
+  if (button.disabled) return;
+  button.disabled = true;
+  try { book = await import('./ui/arrivals.js'); }
+  catch {
+    toast(getLocale() === 'en' ? 'Could not load the casebook. Try again.' : '사건집을 불러오지 못했습니다. 다시 시도하세요.');
+    return;
+  } finally { button.disabled = false; }
+  if (!state.started && !isModalOpen()) { button.focus(); chooseEpisode(); }
+}
 function finishFlow(label) {
   closeProcedureScreen();
-  const record = { performed: state.performed.slice(), discoveredClues: [...state.discoveredClues], asked: [...state.asked], mistakes: state.mistakes.filter((m) => m.caseIndex === state.caseIndex), label, interview: interviewSummary() };
+  const record = { trace: inspectionTrace(current(), state), performed: state.performed.slice(), discoveredClues: [...state.discoveredClues], asked: [...state.asked], mistakes: state.mistakes.filter((m) => m.caseIndex === state.caseIndex), label, interview: interviewSummary() };
   const r = caseEngine.finishCase(label); r.debrief = buildDebrief(r.c, record); r.debrief.fieldNote = fieldNoteNow(r.c.id, document.documentElement.lang === 'en' ? 'en' : 'ko');
-  bus.emit('analytics', { name: 'case_complete', mode: state.sessionMode, label });
   if (state.sessionMode === 'case') {
     setDutyActive(false); markFirstCaseDone();
-    showCaseResult(r, null, { mode: 'case', onRetry: () => liveInterviewFlow(true), onContinue: () => quickShiftFlow(true, false, true), onExit: () => location.reload() });
+    if (activePage) {
+      const {index, route} = activePage;
+      const result = book.progress(index, r.procedure, state.comparisonResults, CONTENT_VERSION);
+      showCaseResult(r, null, { mode: 'case', onPractice: chooseEpisode, onRetry: () => liveInterviewFlow(true), onExit: () => location.reload() });
+      const btn = byId('nextPractice');
+      btn.textContent = getLocale() === 'en' ? 'Return to casebook' : '사건집으로';
+      btn.onclick = chooseEpisode;
+      book.review({index, route, result, lang:getLocale(), host: byId('modalBody').querySelector('.report-person')});
+      return;
+    }
+    const practice = [LIVE_CASE.caseId, 'ICN-S1-003', 'ICN-S1-001'];
+    const next = practice[practice.indexOf(r.c.id) + 1];
+    showCaseResult(r, null, { mode: 'case', onPractice: next ? () => liveInterviewFlow(true, next) : null, onRetry: () => liveInterviewFlow(true), onContinue: () => quickShiftFlow(true, false, true), onExit: () => location.reload() });
     return;
   }
   if (state.sessionMode === 'daily') {
     setDutyActive(false);
     const d = dailyCase(); const result = dailyResult(d.dateKey, r.c, r.report, r.debrief, record.interview); const first = saveDailyResult(result);
-    bus.emit('analytics', { name: 'daily_complete', label });
     showCaseResult(r, null, { mode: 'daily', daily: { result, first, share: shareText(result) }, onExit: () => location.reload() });
     return;
   }
@@ -205,10 +251,14 @@ function liveInterviewFlow(retry = false, caseId = retry ? liveCaseId : LIVE_CAS
   if (!singleCaseSession(caseId)) { toast('라이브 인터뷰 사건을 찾지 못했습니다.'); return; }
   // First passenger of the session: 안내 모드 coaching applies (no strikes, one guard), the v9 screen tour does not.
   state.caseIndex = 0; state.tutorialPrimaryShown = true; state.started = true; document.body.classList.add('mode-case');
-  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: retry ? 'live_retry' : 'live_start' });
+  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: 'session_start', mode: 'live' });
   // One-click live interview: no queue-call overlay intercepting question or language controls.
   // The passenger's opening statement is already in the transcript and stage.
   beginCase(true);
+  if (activePage) {
+    const e = book.episodes[activePage.index];
+    showAnnouncement(e[getLocale()], e.paths[activePage.route][getLocale()], String(activePage.index+1) + ' / 12', 3800);
+  }
 }
 // Quick Shift: six passengers, nothing written to the shift checkpoint.
 // First time: the fixed introductory roster with 안내 coaching. After one has been finished (v13): a roster drawn
@@ -228,7 +278,7 @@ function quickShiftFlow(retry = false, fresh = false, afterLive = false) {
   if (!rosterSession(rotating ? quickRosterFor(seed) : intro)) { toast('짧은 근무 명단을 만들지 못했습니다.'); return; }
   quickPlan = { seed, rotating, afterLive: afterLive || (!!quickPlan?.afterLive && retry && !fresh) };
   state.caseIndex = 0; state.tutorialPrimaryShown = true; state.started = true; document.body.classList.add('mode-case');
-  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: retry ? 'quick_retry' : 'quick_start' });
+  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: 'session_start', mode: 'quick' });
   showAnnouncement('짧은 근무', rotating ? `새로 배치된 승객 ${session.queue.length}명을 심사합니다. 안내 없이 진행합니다.` : `승객 ${session.queue.length}명을 심사합니다.`, 'SHIFT', 2000); beginCase();
 }
 // Case of the Day: the same case and seed for everyone on a Korean calendar day; standard rules, no coaching.
@@ -239,7 +289,7 @@ function dailyFlow() {
   regenerate(d.seed); state.eventSchedule = [];
   if (!singleCaseSession(d.caseId)) { toast('오늘의 사건을 찾지 못했습니다.'); return; }
   state.caseIndex = 0; state.tutorialPrimaryShown = true; state.started = true; document.body.classList.add('mode-case');
-  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: 'daily_start' });
+  hideStartOverlay(); ensureAudio(); bus.emit('analytics', { name: 'session_start', mode: 'daily' });
   showAnnouncement('오늘의 사건', `${d.dateKey} · 모두에게 같은 승객입니다.`, 'DAILY', 2000); beginCase();
 }
 function renderDailyCaseButton() { const b = byId('dailyCaseBtn'); if (!b) return; const r = loadDailyResults()[dailyCase().dateKey]; b.textContent = r ? `오늘의 사건 · 완료 ${r.keyClues.found}/${r.keyClues.total}` : '오늘의 사건'; }
@@ -322,6 +372,8 @@ function subscribe() {
   const warned = new Set();
   bus.on('persistence', (e) => {
     if (!e || e.ok !== false || warned.has(e.reason)) return; warned.add(e.reason);
+    if (e.reason === 'conflict') return toast('다른 탭의 기록을 보존했습니다. 이 탭에서는 저장되지 않으니 새로고침하세요.');
+    if (e.reason === 'invalid-save') return toast('기록을 읽을 수 없어 덮어쓰지 않았습니다. 시스템·데이터에서 내보내기로 보관하세요.');
     toast(e.reason === 'future-save' ? '더 새로운 버전에서 만든 저장 데이터가 있어 이 버전은 저장하지 않습니다.' : e.reason === 'career-write-failed' ? '근무기록을 저장하지 못해 체크포인트를 보존했습니다. 시스템·데이터에서 내보내기를 권장합니다.' : '브라우저 저장소에 쓸 수 없어 진행이 저장되지 않았습니다.');
   });
 }
@@ -359,23 +411,37 @@ function installHooks() {
 
 // ---- boot ----------------------------------------------------------------------------------------
 function boot() {
+  trackSavedSlots();
+  window.addEventListener('storage', (event) => noteSaveChange(event.key));
   installErrorCollectors(); installAnalytics(); initNotices(); initAudio(); bindModalChrome(); tutorial.bind(); ensureImportInput(); applyPreferences();
   byId('brandTag').textContent = `v${RELEASE.version}`; byId('startReleaseChip').textContent = `v${RELEASE.version} · ${RELEASE.label}`;
   buildSession(newSessionSeed()); state.eventSchedule = generateEventSchedule(session.seed, state.difficulty);
-  setTimeout(preloadFieldNotes, 0); // debrief commentary: off the entry bundle, fetched once the page is up
+
   subscribe(); bindChrome(); bindWorkbenchTabs(); bindTaskNav(); bindKeyboard(); installHooks(); bindLiveInterview({ render: renderAll });
   bindStatementLockListeners();
+  document.addEventListener('inad:localechange', renderEpisodeTarget);
+  byId('albumOpen').onclick = loadEpisodes;
+  byId('startMore').ontoggle = ({target}) => {
+    if (target.open && target.closest('[data-newcomer=true]')) target.scrollIntoView({ block: 'start' });
+  };
   byId('liveStartBtn').onclick = () => liveInterviewFlow(); byId('quickStartBtn').onclick = () => quickShiftFlow(); byId('dailyCaseBtn').onclick = () => dailyFlow(); renderDailyCaseButton();
   if (quickShiftCompletedBefore()) byId('quickRungNote').textContent = '승객 6명 · 약 15분 · 할 때마다 다른 승객 구성 · 안내 없이 진행합니다';
   const daySeed = syncCampaignState();
   bindStartScreen({ onStart: startShiftFlow, onResume: resumeFlow, onRecords: recordsFlow, onProfile: showPlayerProfile, onSettings: showSettings, onSystem: showSystemCenter, onReroll: () => { regenerate(); toast('새 근무 배치를 생성했습니다.'); }, onCampaignArchive: showCampaignArchive, onCampaignAbandon: () => requestAbandonCampaign(syncOptionButtons) });
   if (daySeed && session.seed !== daySeed) regenerate(daySeed);
-  byId('sessionSeed').textContent = String(session.seed); renderQueue(); renderTop(); renderEventBar(); renderDailyStart(showDailyMissions); renderPersistenceStatus(); syncOptionButtons(); startClock();
+  byId('sessionSeed').textContent = String(session.seed); renderTop(); renderEventBar(); renderDailyStart(showDailyMissions); renderPersistenceStatus(); syncOptionButtons(); startClock();
   scheduleUiEnhancements();
   initAtlas({ renderKorean: renderAll, settings: showSettings, system: showSystemCenter });
   if (typeof window !== 'undefined' && window.visualViewport) {
     const onViewport = () => {
-      document.documentElement.style.setProperty('--vvh', `${window.visualViewport.height}px`);
+      const { height, scale, offsetTop } = window.visualViewport;
+      // Pinch zoom must still pan freely. A keyboard can shrink only the visual viewport.
+      const root = document.documentElement;
+      const keyboard = scale === 1 && innerHeight - height > 90;
+      root.classList.toggle('soft-keyboard', keyboard);
+      root.classList.toggle('short-keyboard', keyboard && height < 410);
+      root.style.setProperty('--vvh', height + 'px');
+      root.style.setProperty('--vtop', offsetTop + 'px');
     };
     window.visualViewport.addEventListener('resize', onViewport);
     window.visualViewport.addEventListener('scroll', onViewport);

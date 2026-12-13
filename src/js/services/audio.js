@@ -4,14 +4,23 @@
 import { state } from '../state.js';
 import { bus } from './bus.js';
 
-let ac = null;
+let ac = null, resuming = false;
+function releaseResume() { resuming = false; }
 export function ensureAudio() {
   if (!state.audio || typeof window === 'undefined') return null;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     ac = ac || new Ctx();
-    if (ac.state === 'suspended') ac.resume();
+    // A cue may contain several notes. A single pending resume is enough.
+    // Navigation can reject it in Firefox; let the next gesture retry.
+    if (ac.state === 'suspended' && !resuming) {
+      const pending = ac.resume();
+      if (pending?.then) {
+        resuming = true;
+        pending.then(releaseResume, releaseResume);
+      }
+    }
     return ac;
   } catch (e) {
     return null;
@@ -69,6 +78,7 @@ function fadeAmbience(to, done) {
 export function ambienceWanted() { return !!(state.audio && state.started && dutyActive && typeof document !== 'undefined' && !document.hidden); }
 export function syncAmbience() {
   if (typeof document === 'undefined') return;
+  if (document.hidden) { stopAmbience(); return; }
   if (!ambienceWanted()) { if (amb && !amb.paused) fadeAmbience(0, () => { if (!ambienceWanted()) amb.pause(); }); return; }
   const el = ambienceEl(); if (!el) return;
   if (el.paused) {
@@ -80,9 +90,15 @@ export function syncAmbience() {
 }
 export function ambienceState() { return { wanted: ambienceWanted(), loaded: !!amb, paused: amb ? amb.paused : true, src: amb ? amb.getAttribute('src') : '' }; }
 
+function stopAmbience() {
+  clearInterval(ambFade);
+  amb?.pause();
+}
 export function initAudio() {
   bus.on('changed', syncAmbience);
   document.addEventListener('visibilitychange', syncAmbience);
+  window.addEventListener('pagehide', stopAmbience);
+  window.addEventListener('pageshow', syncAmbience);
   bus.on('sound', ({ cue, arg }) => { const fn = cues[cue]; if (fn) fn(arg); });
   document.addEventListener('pointerdown', () => { if (state.audio) ensureAudio(); }, { once: true });
   document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.matches('#audioBtn') && state.audio) cues.click(); });

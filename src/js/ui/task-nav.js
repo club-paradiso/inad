@@ -1,6 +1,7 @@
 // Viewport task navigation. One DOM for every form factor: the workspace zones (승객 · 인터뷰 · 자료 · 판단)
 // are always rendered; `body[data-task]` only decides which zone tablet/phone layouts show (CSS owns the
 // breakpoints). Desktop ignores the attribute. This is presentation state, so it lives on the DOM, not in state.js.
+import { bus } from '../services/bus.js';
 import { $$, byId } from './dom.js';
 
 export const TASKS = ['passenger', 'interview', 'evidence', 'assessment'];
@@ -21,16 +22,45 @@ function syncNav() {
 }
 export function showTask(name, { focus = false } = {}) {
   if (!TASKS.includes(name)) return;
-  const arriving = currentTask() !== name;
+  // WebKit may restore a stale offset after display:none. Snapshot before
+  // changing the task; only restore containers whose identity survived.
+  const switching = isStacked() && name !== currentTask() && !document.body.dataset.atlas;
+  if (switching) for (const node of scrollers(currentTask())) {
+    if (node.clientHeight) offsets.set(node, [node.scrollTop, node.scrollLeft]);
+  }
+  const log = byId('log');
   document.body.dataset.task = name;
   syncNav();
-  // The record is rendered while its zone is hidden on phones, where setting scrollTop does nothing: arriving at the
-  // interview then showed the system notices instead of what the passenger last said. Pin to the newest line.
-  if (name === 'interview' && arriving && isStacked()) { const log = byId('log'); if (log) log.scrollTop = log.scrollHeight; }
+  if (switching) for (const node of scrollers(name)) {
+    const offset = offsets.get(node);
+    if (offset && node.clientHeight) { node.scrollTop = offset[0]; node.scrollLeft = offset[1]; }
+  }
+  // Keep the native scrollers (including document and question panes) in place.
+  // Only the first visit or a reader already following the live edge should move.
+  if (log?.clientHeight && log.dataset.follow !== 'false') scrollToReply(log);
+  if (!focus || !isStacked()) return;
   const zone = document.querySelector(`.zone[data-zone="${name}"]`);
-  if (zone && isStacked()) { zone.scrollTop = 0; if (focus) zone.querySelector('button:not([disabled]), [tabindex]')?.focus?.(); }
+  const target = remembered.get(zone);
+  if (target?.isConnected && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
+  else zone?.querySelector('button:not([disabled]), [tabindex]')?.focus({ preventScroll: true });
 }
 
+const remembered = new WeakMap(), offsets = new WeakMap();
+function scrollers(task) {
+  const zone = document.querySelector(`.zone[data-zone="${task}"]`);
+  return zone ? [zone, ...$$('.scroll, .panel, .composer', zone)] : [];
+}
+// A scroll event may arrive *after* the coach or confirmation changes
+// the available height. Remember where the app placed the reader.
+const autoEdge = new WeakMap();
+export function scrollToReply(log) {
+  log.scrollTop = log.scrollHeight;
+  autoEdge.set(log, log.scrollTop);
+}
+export function followsRecord(log) {
+  if (log.dataset.follow === 'true' && log.scrollTop === autoEdge.get(log)) return true;
+  return log.clientHeight ? log.scrollHeight - log.scrollTop - log.clientHeight < 24 : log.dataset.follow !== 'false';
+}
 // Reveal the zone that contains an element (used by keyboard shortcuts and document selection on narrow layouts).
 export function revealZone(el) {
   const zone = el?.closest?.('.zone'); if (!zone) return;
@@ -59,11 +89,23 @@ export function placeForViewport() {
 
 export function bindTaskNav({ onChange } = {}) {
   placeForViewport();
+  bus.on('case:init', () => {
+    // Only a new passenger resets reading positions. A tab visit never does.
+    $$('.zone, .zone .panel, .zone .scroll:not(#log), .zone .composer').forEach((el) => {
+      remembered.delete(el); offsets.delete(el);
+      el.scrollTop = 0;
+      el.scrollLeft = 0;
+    });
+  });
+  document.addEventListener('focusin', (event) => {
+    const zone = event.target.closest('.zone');
+    if (zone) remembered.set(zone, event.target);
+  });
   window.matchMedia(PHONE_QUERY).addEventListener('change', () => { placeForViewport(); syncNav(); });
   window.matchMedia(STACKED_QUERY).addEventListener('change', syncNav);
   // the UI-language button is created later by the optional i18n module
   document.addEventListener('inad:localechange', placeForViewport);
-  $$('#taskNav button').forEach((b) => { b.onclick = () => { showTask(b.dataset.task); onChange && onChange(b.dataset.task); }; });
+  $$('#taskNav button').forEach((b) => { b.onclick = (event) => { showTask(b.dataset.task, { focus: event.detail === 0 }); onChange && onChange(b.dataset.task); }; });
   const toggle = byId('opsToggle'), app = byId('app');
   if (toggle && app) {
     const set = (open) => { app.classList.toggle('ops-open', open); toggle.setAttribute('aria-expanded', String(open)); };

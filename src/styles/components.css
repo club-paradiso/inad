@@ -381,3 +381,14 @@ summary.basis-head small { flex-basis: 100%; font-weight: 500; color: var(--text
 /* A pending fact points to the relevant tool, without performing work for the player. */
 .fact-navigation { grid-column: 1 / -1; justify-self: start; min-height: 44px; border: 0; background: transparent; padding: 8px 0; color: var(--accent-text); font: 600 var(--fs-compact)/1.5 var(--font); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fact-navigation:hover { color: var(--accent-hover); }
+
+/* Same record in the decision column and the final review. */
+.case-trace { border-block-start: 1px solid var(--border); margin-top: var(--s-2); line-height: var(--lh-loose); font-size: var(--fs-body); overflow-wrap: anywhere; }
+.case-trace summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; color: var(--accent-text); font-weight: 700; }
+.case-trace summary::after { content: '+'; margin-inline-start: auto; }
+.case-trace[open] summary::after { content: '−'; }
+.case-trace ol { margin: 0; padding: 0; list-style: none; }
+.case-trace li { border-left: 3px solid var(--accent); padding: 6px 10px; margin-bottom: 8px; background: var(--surface); }
+.case-trace strong { color: var(--accent-text); }
+.case-trace p { color: var(--text); margin: 4px 0; font-size: max(15px,var(--fs-body)); }
+.case-trace small { color: var(--text-2); font-size: var(--fs-compact); }

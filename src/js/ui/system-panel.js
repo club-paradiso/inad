@@ -14,7 +14,8 @@ import { getLocale } from '../services/i18n.js';
 import { notify } from '../services/bus.js';
 import { classifyEntryBasis, ketaStatus, arrivalDeclarationStatus } from '../engines/decision-model.js';
 import { renderBasisPanel } from './decision-basis.js';
-import { comparisonSummary } from '../engines/comparison-ledger.js';
+import { traceHTML } from './evidence-trace.js';
+import { inspectionTrace, comparisonSummary } from '../engines/comparison-ledger.js';
 
 export function bioInfo(c) { const raw = parseFloat((c.bio.match(/[0-9]+(?:\.[0-9]+)?/) || ['99.0'])[0]); return { raw, bad: raw < 85 || /불일치|오류/.test(c.bio), label: isNaN(raw) ? '—' : raw.toFixed(1) + '%' }; }
 
@@ -24,11 +25,13 @@ export function renderEntry() {
   const earr = (c.docs || []).find((d) => d.k === 'E-ARRIVAL'); const fm = {}; (earr?.fields || []).forEach((r) => { fm[r[0]] = r[1]; });
   const stayPlace = fm['체류지'] || fm['체류예정지'] || fm['숙소'] || null, contact = fm['국내연락처'] || fm['연락처'] || null;
   const row = (k, v, cls = '') => `<div class="ec ${cls}"><label>${esc(k)}</label><b>${esc(v)}</b></div>`;
-  byId('entry').innerHTML = `<div class="bio-compare"><div class="bio-compare-head">생체정보 본인확인 · 출입국관리법 제12조의2</div><div class="bio-pair"><div class="bio-shot passport">${docPhotoHTML(pp, 'bio-frame', '여권 사진')}<small>여권 사진</small></div><div class="bio-score ${b.bad ? 'bad' : ''}">${b.bad ? '불일치' : '일치'}<small>게임상 대조 결과</small></div><div class="bio-shot"><img src="${t.portrait}" alt="실시간 촬영"><small>실시간 촬영</small></div></div></div>
+  const entryHTML = `<div class="bio-compare"><div class="bio-compare-head">생체정보 본인확인 · 출입국관리법 제12조의2</div><div class="bio-pair"><div class="bio-shot passport">${docPhotoHTML(pp, 'bio-frame', '여권 사진')}<small>여권 사진</small></div><div class="bio-score ${b.bad ? 'bad' : ''}">${b.bad ? '불일치' : '일치'}<small>게임상 대조 결과</small></div><div class="bio-shot"><img src="${t.portrait}" alt="실시간 촬영"><small>실시간 촬영</small></div></div></div>
 <div class="entry-section"><h3>신원 · 여권</h3><div class="entry-grid">${row('성명(로마자)', t.name.latin)}${row('국적', `${t.nationality.korean} · ${t.nationality.code}`)}${row('생년월일', t.passport.birthDate || c.dob || '—')}${row('여권번호', t.passport.number || c.passport)}${row('여권 만료', t.passport.expiry || '—')}${row('전자여권 칩', c.chip)}</div></div>
 <div class="entry-section"><h3>입국 근거 · 사전여행허가</h3><div class="entry-grid">${row('입국 근거 구분', `${basis.label} · ${basis.basis}`, 'wide')}${row('적용 내용', c.basisDetail, 'wide')}${row('사증', c.visa)}${row('K-ETA(사전여행허가)', keta.text, keta.status === 'PASS' ? '' : 'attention')}${row('전자입국신고', decl.text, 'wide')}</div></div>
 <div class="entry-section"><h3>여행 · 목적 · 체류</h3><div class="entry-grid">${row('입국편 · 운수업자', `${c.arrival} · ${c.carrier}`, 'wide')}${row('귀국·이동', knownReturn(c, state) || '미확인 · 항공 PNR·예약자료 확인 전')}${row('신고 입국목적', declaredPurpose(c, state))}${row('신청 체류기간', c.stay)}${row('체류예정지', stayPlace || '전자입국신고 자료 참조')}${contact ? row('국내 연락처', contact) : ''}${row('규제정보', c.watch, /확인 필요|규제/.test(c.watch || '') ? 'attention' : '')}</div></div>
 <div class="lawline">국적은 사증면제협정·무사증 입국허가·K-ETA 등 <b>입국 근거 산정</b>에만 사용합니다(제7조). 위험도·범죄 가능성은 국적으로 산정하지 않습니다. K-ETA는 사증이 아니며 사전여행허가서입니다(제7조의3).</div>`;
+  const entry = byId('entry');
+  if (entry._html !== entryHTML || !entry.childElementCount) { entry.innerHTML = entryHTML; entry._html = entryHTML; }
   renderDocStatus(c, b, keta, decl);
 }
 // Document count in the workbench tab; the biometric / e-Arrival / lookup facts live in the 판단 panel (no duplicate tiles).
@@ -120,10 +123,18 @@ export function renderMatrix() {
   let hint = `확인 ${known.known}/${known.total} · 질문 ${state.asked.size}개 · 조회 ${state.looked.size}개 · 판단은 언제든 내릴 수 있고, 부족한 확인은 결과 피드백에 반영됩니다.`;
   if (state.stage === 'REFUGEE') hint = '난민 회부심사 절차 진행 중. 해당 절차를 먼저 완료하십시오.';
   byId('readyHint').textContent = hint;
+  const trace = byId('decisionTrace');
+  const open = trace.querySelector('details')?.open;
+  const html = traceHTML(inspectionTrace(c, state), true);
+  if (trace._rendered !== html) {
+    trace.innerHTML = html;
+    trace._rendered = html;
+    if (open && trace.firstElementChild) trace.firstElementChild.open = true;
+  }
   const ct = byId('caseTimer'); if (ct) ct.textContent = fmtClock(state.caseWorkSeconds || 0);
   const cq = current(); const clip = (v) => (v.length > 20 ? v.slice(0, 19) + '…' : v);
   // Readable chips: never surface internal ids (QUESTION_purpose → the question the examiner asked).
-  const done = state.performed.map((x) => {
+  const done = state.performed.filter(x => !/^(LOCK_|UNLOCK_Q_)/.test(x)).map((x) => {
     if (ACTION_NAMES[x]) return ACTION_NAMES[x];
     if (x.startsWith('QUESTION_')) { const q = (cq?.questions || []).find((y) => y.id === x.slice(9)); return q ? `문답 · ${clip(q.q)}` : '문답'; }
     if (x.startsWith('LOOKUP_')) return `조회 · ${lookupName(x.slice(7))}`;

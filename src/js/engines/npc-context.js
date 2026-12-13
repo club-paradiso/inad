@@ -24,7 +24,7 @@ export const CONFIDENTIAL_CASE_FIELDS = ['questions[].a', 'questions[].requires'
 
 // Same rule as clue-engine disclosureReady, without importing game state (the server has none).
 export function disclosureReadyFor(q, performed = []) {
-  if (q?.id && performed.includes(`UNLOCK_Q_${q.id}`)) return true;
+  if (!q?.id || !Array.isArray(performed)) return false;
   return !(q?.requires || []).some((x) => !performed.includes(x));
 }
 
@@ -93,6 +93,9 @@ export function confidentialStrings(c) {
 export function auditOutbound(serialized, c, menuIds = []) {
   const s = String(serialized || ''); const hits = [];
   confidentialStrings(c).forEach((x, i) => { if (s.includes(x)) hits.push(`confidential#${i}`); });
-  for (const q of c?.questions || []) if (!menuIds.includes(q.id) && s.includes(q.q)) hits.push(`closed-question:${q.id}`);
+  const gloss = PERSONAS[c?.id]?.en || {};
+  for (const q of c?.questions || []) {
+    if (!menuIds.includes(q.id) && (s.includes(q.q) || (gloss[q.id] && s.includes(gloss[q.id])))) hits.push(`closed-question:${q.id}`);
+  }
   return { ok: hits.length === 0, hits };
 }

@@ -1,6 +1,6 @@
 /* Physical-document surfaces: every document type keeps its own visual grammar on a paper surface.
    The paper keeps its own layout (MRZ, stubs, stickers); on phones the sheet fills the width and fields stack. */
-.doc-stage { padding: 12px; display: grid; gap: 8px; position: relative; }
+.doc-stage { container-type: inline-size; padding: 12px; display: grid; gap: 8px; position: relative; }
 .doc-toolbar { display: flex; justify-content: space-between; align-items: center; }
 .doc-toolbar-left { display: flex; gap: 6px; align-items: center; }
 .doc-type-badge { font: 600 var(--fs-meta)/1 var(--mono); letter-spacing: .06em; color: var(--text-2); }
@@ -10,8 +10,8 @@
 .doc-validity.alert::before { background: var(--danger); }
 /* line icons share the document-list icon stroke (uiIcon → .ui-svg) */
 .ui-svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.doc-zoom { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--elevated); font-size: var(--fs-label); font-weight: 600; color: var(--text-2); }
-.doc-stage.scan-active::after { content: ""; position: absolute; left: 12px; right: 12px; top: 44px; height: 2px; background: var(--accent); opacity: .6; animation: scan 520ms var(--ease); pointer-events: none; }
+.doc-zoom { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--elevated); font-size: var(--fs-label); font-weight: 600; color: var(--text-2); }
+.doc-stage.scan-active::after { content: ""; position: absolute; left: 12px; right: 12px; top: 44px; height: 2px; background: var(--accent); opacity: .6; animation: scan 200ms var(--ease); pointer-events: none; }
 @keyframes scan { from { transform: translateY(0); opacity: .7; } to { transform: translateY(220px); opacity: 0; } }
 
 .docsheet { position: relative; background: var(--document); color: var(--document-ink); border: 1px solid #d9d3c4; border-radius: var(--r-2); box-shadow: var(--shadow-1); font-size: var(--fs-label); overflow: hidden; max-width: 720px; }
@@ -21,7 +21,7 @@
 .doc-field { min-width: 0; }
 .doc-field.wide { grid-column: 1 / -1; }
 .field-label { display: block; font-size: var(--fs-meta); color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; }
-.field-value { display: block; font-size: var(--fs-compact); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field-value { display: block; font-size: max(15px, var(--fs-body)); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
 .doc-footnote { margin-top: 12px; font-size: var(--fs-meta); color: var(--text-3); }
 
 /* passport */
@@ -280,4 +280,18 @@ span.doc-photo-clip > img.doc-photo { display: block; width: 100%; height: 100%;
 }
 @media (max-width: 420px) {
   .ticket-meta { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A sheet must fit its column even on a wide monitor with four open panes. */
+.docsheet .doc-field .field-value { font-size: max(15px,var(--fs-body)); line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+.docsheet .field-label { font-size: max(12px, var(--fs-label)); text-transform: none; }
+@container (max-width: 420px) {
+  .passport-main { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .passport-photo-wrap { width: 80px; height: 102px; }
+  .passport-fields .doc-grid-fields { grid-template-columns: minmax(0,1fr); }
+  .passport-fields .doc-field { border-bottom: 1px solid var(--border); }
+  .ticket-meta { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 290px) {
+  .passport-main, .doc-grid-fields { grid-template-columns: minmax(0,1fr); }
 }

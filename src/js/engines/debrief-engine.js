@@ -1,7 +1,7 @@
 // Case debrief (v10, pure). Built only after a case has ended (finishCase), from the deterministic record:
 // the case data, what the examiner performed, which clues were found, and the decision. It explains why the
 // decision followed from the evidence and what an examiner could have looked at; it never changes a score.
-import { refusalReason, caseLawRef, describeAction } from './legal-engine.js';
+import { refusalReason, caseLawRef, missingRequirements, describeAction } from './legal-engine.js';
 
 export { describeAction };
 
@@ -20,11 +20,12 @@ export function buildDebrief(c, record) {
   const evidenceFound = clues.filter((x) => found.has(x.id)).map((x) => ({ title: x.title, text: x.text, kind: x.kind, key: !!x.key, via: describeAction(x.trigger, c) }));
   const evidenceMissed = clues.filter((x) => x.key && !found.has(x.id)).map((x) => ({ title: x.title, text: x.text, kind: x.kind, via: describeAction(x.trigger, c) }));
   const required = c.required || [];
+  const outstanding = new Set(missingRequirements(c, performed));
   const keyTriggers = new Set(clues.filter((x) => x.key).map((x) => x.trigger));
   const meaningful = (c.questions || []).filter((q) => asked.has(q.id) && (required.includes('QUESTION_' + q.id) || keyTriggers.has('QUESTION_' + q.id))).map((q) => q.q);
-  const missedQuestions = (c.questions || []).filter((q) => !asked.has(q.id) && (required.includes('QUESTION_' + q.id) || keyTriggers.has('QUESTION_' + q.id))).map((q) => ({ q: q.q, gated: (q.requires || []).filter((r) => !done.has(r)).map((r) => describeAction(r, c)) }));
+  const missedQuestions = (c.questions || []).filter((q) => !asked.has(q.id) && outstanding.has('QUESTION_' + q.id)).map((q) => ({ q: q.q, gated: (q.requires || []).filter((r) => !done.has(r)).map((r) => describeAction(r, c)) }));
   const steps = required.filter((x) => !x.startsWith('QUESTION_'));
-  const procedure = { done: steps.filter((x) => done.has(x)).map((x) => describeAction(x, c)), missing: steps.filter((x) => !done.has(x)).map((x) => describeAction(x, c)) };
+  const procedure = { done: steps.filter((x) => done.has(x)).map((x) => describeAction(x, c)), missing: steps.filter((x) => outstanding.has(x)).map((x) => describeAction(x, c)) };
   const mistakes = record.mistakes || [];
   const offTrack = mistakes.map((m) => m.msg || String(m));
   // A case only ends on a decision the engine accepted, so earlier rejected attempts (a wrong refusal
@@ -34,6 +35,7 @@ export function buildDebrief(c, record) {
   const thinNotes = mistakes.filter(isThin).map((m) => m.msg || String(m));
   const attempts = mistakes.filter((m) => !isThin(m)).map((m) => m.msg || String(m));
   const basis = decisiveBasis(c);
+  const validity = record.trace?.pairs?.find(p => p.validity)?.validity;
   const keyTotal = clues.filter((x) => x.key).length, keyFound = clues.filter((x) => x.key && found.has(x.id)).length;
   // Core summary (P2-2): the few lines a player reads first — the decision, its basis, the key
   // evidence balance and the single most important miss. Everything else stays in the detail
@@ -47,12 +49,16 @@ export function buildDebrief(c, record) {
     attempts: attempts.length,
     headline: thinNotes.length ? thinNotes[0]
       : attempts.length ? `최종 판단은 확인된 사실과 맞습니다. 다만 결정 전에 받아들여지지 않은 시도가 ${attempts.length}회 있었습니다: ${attempts[0]}`
-      : evidenceMissed.length ? `핵심 단서 ${evidenceMissed.length}건을 확인하지 못했습니다: ${evidenceMissed[0].title}`
+      : missedQuestions.length ? `다음에는 이 질문도 검토하세요. “${missedQuestions[0].q}”`
       : procedure.missing.length ? `판단은 근거와 맞지만 확인 절차 ${procedure.missing.length}건이 남았습니다.`
+      : validity === 'verified' ? '조회로 현재 유효한 등록 상태를 확인했습니다. 진술과 등록증의 만료일이 왜 다른지는 알 수 없습니다.'
+      : validity === 'pending' ? '진술과 등록증의 만료일이 다릅니다. 입국자격을 조회하면 현재 유효한지 확인할 수 있습니다.'
+      : done.has('LOCK_guests') && done.has('QUESTION_friend') && done.has('LOOKUP_pnr') && c.id === 'ICN-S2-006' ? '바우처의 투숙객 두 이름이 승객의 설명과 맞았습니다. 함께 오가는 일정은 항공 예약에서 따로 확인했습니다.'
+      : evidenceMissed.length ? '판단에 필요한 확인을 마쳤습니다. 추가로 살펴볼 자료는 아래에 정리했습니다.'
       : '확인된 사실과 법적 근거에 맞는 판단입니다.'
   };
   return {
-    core,
+    core, trace: record.trace,
     decision: record.label || '-', basis,
     evidence: { found: evidenceFound, missed: evidenceMissed },
     questions: { meaningful, missed: missedQuestions, total: asked.size },

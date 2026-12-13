@@ -72,3 +72,25 @@ export function documentRequestCopy(doc) {
     name
   };
 }
+
+// A visa record names its holder by the passport it was issued against. The holder rows mirror the
+// passport the passenger presented, so they never add a discrepancy the case did not author.
+export function visaHolderRows(d, c) {
+  const passport = (c?.docs || []).find((x) => x.k === 'PASSPORT'); const fm = documentFields(d); const pf = documentFields(passport || {});
+  const rows = d.fields || [];
+  const holder = [];
+  if (!fm['성명'] && pf['성명']) holder.push(['성명', pf['성명']]);
+  if (!fm['여권번호'] && pf['여권번호']) holder.push(['여권번호', pf['여권번호']]);
+  return [...holder, ...rows];
+}
+// Printed passport data that the authored document does not list separately (birth date, sex, expiry)
+// comes from the passport holder's own record. A field the document itself prints always wins.
+export function passportPrintedRows(d, pp, c) {
+  const fm = documentFields(d); const rows = [];
+  const dob = c?.dob || pp?.passport?.birthDate; const sex = c?.sex || pp?.passport?.sex;
+  if (!fm['생년월일'] && dob) rows.push(['생년월일', dob]);
+  const sexLabel = { M: 'M · 남', F: 'F · 여', X: 'X' }[sex] || '';
+  if (!fm['성별'] && sexLabel) rows.push(['성별', sexLabel]);
+  if (!fm['만료일'] && pp?.passport?.expiry) rows.push(['만료일', pp.passport.expiry]);
+  return rows;
+}

@@ -1,14 +1,14 @@
 /* Start overlay (duty setup) and tutorial spotlight. Primary choice first, details by progressive disclosure. */
-.startover { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; overflow: auto; background: var(--canvas); }
+.startover { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; overflow: auto; background: var(--chrome); }
 .startover.hide { display: none; }
 .startcard { width: min(960px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: auto; display: grid; align-content: start; gap: 20px; --start-px: 32px; --start-pt: 28px; padding: var(--start-pt) var(--start-px) 24px; background: var(--elevated); border: 1px solid var(--border); border-top: 4px solid var(--chrome); border-radius: var(--r-3); box-shadow: var(--shadow-3); }
 .start-head { position: relative; display: grid; align-content: space-between; gap: 16px; min-height: 184px; margin: calc(-1 * var(--start-pt)) calc(-1 * var(--start-px)) 0; padding: var(--start-pt) var(--start-px) 18px; background: var(--chrome); color: var(--chrome-text); overflow: clip; }
 /* the hall before opening (generated scene, src/assets/scenes). The scrim keeps every line of copy above 4.5:1. */
 .start-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
-.start-head::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(20, 35, 47, .95), rgba(20, 35, 47, .7)); }
-.start-head-copy { position: relative; z-index: 2; display: grid; gap: 4px; }
+.start-head::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(13, 28, 41, .97), rgba(13, 28, 41, .62) 36%, rgba(13, 28, 41, .07) 82%); }
+.start-head-copy { text-wrap: balance; position: relative; z-index: 2; display: grid; gap: 4px; }
 body.pref-contrast .start-scene { display: none; }
-.start-title { font-size: 36px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: inherit; }
+.start-title { font-size: 48px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: inherit; }
 .start-explain { margin: 0; color: inherit; font-size: var(--fs-body); line-height: var(--lh-body); }
 .start-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
 .start-main { display: grid; gap: 12px; min-width: 0; }
@@ -81,7 +81,7 @@ body.pref-contrast .start-scene { display: none; }
 .start-rung-copy b { font-size: var(--fs-compact); font-weight: 700; }
 .start-rung-copy span { font-size: var(--fs-label); color: var(--text-2); line-height: 1.45; }
 .start-shift-setup { display: grid; gap: 10px; }
-.startcard[data-newcomer="true"] { width: min(704px, 100%); }
+.startcard[data-newcomer="true"] { width: min(880px, 100%); }
 .startcard[data-newcomer="true"] .start-body { grid-template-columns: minmax(0, 1fr); }
 .startcard[data-newcomer="true"] #startPath .start-step { grid-template-columns: 1fr; padding: 0; border: 0; background: transparent; text-align: center; }
 .startcard[data-newcomer="true"] #startPath .start-step-state { display: none; }
@@ -124,7 +124,7 @@ body.pref-contrast .start-scene { display: none; }
   .startcard { width: 100%; max-height: none; min-height: 100%; border: 0; border-radius: 0; box-shadow: none; --start-px: 16px; --start-pt: calc(20px + var(--safe-top)); padding: var(--start-pt) var(--start-px) calc(24px + var(--safe-bottom)); gap: 16px; }
   .startover:has(.startcard[data-newcomer="true"]) { align-items: safe center; padding: max(12px, var(--safe-top)) 12px max(12px, var(--safe-bottom)); }
   .startcard[data-newcomer="true"] { min-height: 0; --start-pt: 16px; padding-bottom: 16px; border: 1px solid var(--border); border-radius: var(--r-3); }
-  .start-title { font-size: 32px; }
+  .start-title { font-size: 40px; }
   .start-body { grid-template-columns: 1fr; gap: 12px; }
   .setup-bar { flex-direction: column; align-items: stretch; }
   .setup-actions { justify-content: flex-start; }
@@ -149,3 +149,17 @@ body.pref-contrast .start-scene { display: none; }
 /* Regular duty stays available in one click; six presets do not precede the first interview. */
 .posting-box > summary { min-height: 44px; padding: 12px 0; cursor: pointer; color: var(--text); font-size: var(--fs-body); font-weight: 600; }
 .posting-box[open] > summary { border-bottom: 1px solid var(--border-subtle); margin-bottom: 12px; }
+
+/* The first view looks out over the empty hall before taking a post. */
+.startcard[data-newcomer="true"] .start-head { min-height: clamp(190px, 38dvh, 372px); }
+.startcard[data-newcomer="true"] .start-title { font-size: clamp(48px, 9vw, 88px); letter-spacing: -.055em; line-height: 1; }
+.startcard[data-newcomer="true"] .start-explain { margin-top: 8px; font-size: max(15px, var(--fs-body)); word-break: keep-all; }
+.startcard[data-newcomer="true"] .start-step-note { font-size: 14px; }
+@media (min-width: 768px) {
+  .startcard[data-newcomer="true"] #startPath .start-step { grid-template-columns: minmax(0, 1fr) minmax(240px, 44%); text-align: left; }
+  .startcard[data-newcomer="true"] .start-more > summary { border-top: 1px solid var(--border); }
+}
+@media (max-height: 500px) {
+  .startcard[data-newcomer="true"] .start-head { min-height: 0; gap: 4px; }
+  .startcard[data-newcomer="true"] .start-title { font-size: 32px; }
+}

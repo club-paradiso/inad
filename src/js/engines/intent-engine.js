@@ -46,9 +46,9 @@ export const overlap = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; 
 const profiles = new WeakMap();
 function profile(q, caseId) {
   let p = profiles.get(q); if (p) return p;
-  const en = PERSONAS[caseId]?.en?.[q.id] || '';
+  const en = PERSONAS[caseId]?.intentEn?.[q.id] || PERSONAS[caseId]?.en?.[q.id] || '';
   // Korean question text and the persona's English gloss are separate views of the same question.
-  p = { views: [conceptsOf(q.q), en ? conceptsOf(en) : null].filter((x) => x && x.size), bigrams: koBigrams(q.q), tokens: enTokens(en) }; profiles.set(q, p); return p;
+  p = { views: [conceptsOf(q.intentAlias || q.q), en ? conceptsOf(en) : null].filter((x) => x && x.size), bigrams: koBigrams(q.intentAlias || q.q), tokens: enTokens(en) }; profiles.set(q, p); return p;
 }
 
 // Concept weights per case (inverse document frequency over the case's questions): a concept that only one
@@ -94,6 +94,11 @@ function multiQuestion(t, c) {
   if (parts.length < 2) return null;
   const ids = [];
   for (const part of parts) {
+    const scoped = scopedIntent(part, c);
+    if (scoped) {
+      if (scoped.questionId && !ids.includes(scoped.questionId)) ids.push(scoped.questionId);
+      continue;
+    }
     const sc = (c.questions || []).map((q) => ({ q, score: scoreQuestion(part, q, c.id, c) })).sort((a, b) => b.score - a.score);
     const [b1, b2] = sc; if (!b1 || b1.score < MATCH_THRESHOLD || (b2 && b1.score - b2.score < AMBIGUITY_MARGIN / 2)) continue;
     if (!ids.includes(b1.q.id)) ids.push(b1.q.id);
@@ -113,11 +118,55 @@ function followUp(route, t, c, ctx, scored) {
   return { kind: 'question', questionId: b1.q.id, score: Math.min(Math.round(b1.s * 1000) / 1000, FOLLOWUP_SCORE_CAP), context: true };
 }
 
+// Disambiguate *who/what* a field belongs to before trusting a shared keyword.
+// Explicit roles can stand alone. Ellipsis requires the preceding disclosed topic and confirmation.
+// Only route to questions in this case. No answer text or hidden case facts are read here.
+function scopedIntent(t, c, ctx) {
+  const s = t.replace(/\s/g, '');
+  const last = ctx?.lastTopic;
+  const offer = (id, implicit = false) => c.questions.some(q => q.id === id)
+    ? { kind: 'question', questionId: id, score: implicit ? FOLLOWUP_SCORE_CAP : 0.8, context: implicit } : { kind: 'unknown', candidates: [], unavailable: true };
+  const name = /성함|성명|이름|명의|예약자|name|friendcalled/.test(s);
+  const booking = /예약|booking|reservation/.test(s) && !/항공|귀국|비행|티켓|flight|ticket/.test(s);
+  if (/누구(랑|와|하고)(함께|같이)?(여행|오셨|왔)|whocamewithyou|whodidyoucomewith|who(areyou|is)travell?ingwith/.test(s)) {
+    const companion = c.questions.find(q => ['friend', 'companion'].includes(q.id) && /동행|함께여행/.test(normalizeUtterance(q.q).replace(/\s/g, '')));
+    if (companion) return offer(companion.id);
+  }
+  if (c.questions.some(q => q.id === 'return') && /언제|며칠|when/.test(s) &&
+      /귀국|돌아가|돌아갈|출국|return|goingback|leaving/.test(s) &&
+      !/친구|동행|돈|비용|구매|구입|friend|buy|pay/.test(s)) return offer('return');
+  if (booking && name && /왜|이유|어째서|why/.test(s) &&
+      /친구|본인|명의|다른|friend|yourname|differentname/.test(s) &&
+      !/비용|결제|지불|pay|paid|cost/.test(s) && c.questions.some(q => q.id === 'bookingName')) return offer('hotel');
+  if (booking && name && !/왜|이유|어째서|why|상호|호텔(의)?이름|nameof(the)?hotel|hotelname/.test(s)) {
+    if (/누구|누가|명의|예약자|본인|whose|yourname|nameon|nameunder/.test(s)) return offer('bookingName');
+  }
+  if (booking && /누가|어떻게예약|whobooked|whomade|howdid/.test(s) && !/돈|비용|결제|부담|지불|pay|paid|cost/.test(s) && c.questions.some(q => q.id === 'bookingName')) return offer('hotel');
+  if (name && !booking && !/호텔|숙소|회사|hotel|company/.test(s) && /친구|동행|friend|companion/.test(s) && !/국적|연락한|본명|알게|nationality|met|realname|예약/.test(s)) {
+    return offer(c.questions.some(q => q.id === 'companion' && /친구/.test(q.q)) ? 'companion' : 'friend');
+  }
+  if (name && last === 'hotel' && /본인|같이|이름도|yourname/.test(s) && !/여권|항공|passport|flight/.test(s)) return offer('bookingName', true);
+  if (/언제까지|만료|유효|expir|valid/.test(s) && !/여권|비자|passport|visa/.test(s)) {
+    if (/등록증|등록카드|registrationcard|residencecard/.test(s) || (/체류기간/.test(s) && c.questions.some(q => q.id === 'expiry'))) return offer('expiry');
+    if (last === 'residence' && /그럼|그러면|그거|그건|it/.test(s) && !/머무|머물|지내|여행|stay/.test(s)) return offer('expiry', true);
+  }
+  if (last === 'contact' && /거기|그집|그곳|there/.test(s) && /살|사세|사나|삽니|live/.test(s)) return offer('addressOwner', true);
+  if (/그분|그사람|them|him|her/.test(s) && /알게|만났|만나|meet|know/.test(s)) {
+    if (last === 'contact' || last === 'addressOwner') return offer('host', true);
+    if (last === 'friend') return offer('alex', true);
+  }
+  if (last === 'funds' && /따로|별도|separate|yourown/.test(s) && /돈|현금|카드|경비|비용|money|cash|card|funds/.test(s)) return offer('separateFunds', true);
+  return null;
+}
+
 // Resolve an utterance against the current case. `c` is a case object (questions, docs). `ctx` (optional) is the
 // interview's id-only memory view: { lastTopic } — without it the result is exactly the context-free one.
 export function resolveUtterance(text, c, ctx = null) {
   const t = normalizeUtterance(text);
   if (!t) return { kind: 'empty' };
+  // An exact, unique canonical prompt is the same command as selecting that prompt.
+  const exact = (c.questions || []).filter(q => normalizeUtterance(q.q) === t || normalizeUtterance(PERSONAS[c.id]?.en?.[q.id]) === t);
+  if (exact.length === 1) return { kind: 'question', questionId: exact[0].id, score: 1 };
   const scored = (c.questions || []).map((q) => ({ q, score: scoreQuestion(t, q, c.id, c) })).sort((a, b) => b.score - a.score);
   const best = scored[0], second = scored[1];
   // A short meta utterance ("통역 불러 주세요", "hello") wins unless a question clearly matched as well.
@@ -127,6 +176,8 @@ export function resolveUtterance(text, c, ctx = null) {
   if (multi) return { kind: 'multi', candidates: multi };
   const doc = docRequest(t, c);
   if (doc && (!best || best.score < MATCH_THRESHOLD + 0.15)) return { kind: 'document', ...doc };
+  const scoped = scopedIntent(t, c, ctx);
+  if (scoped) return scoped;
   let route;
   if (!best || best.score < MATCH_THRESHOLD) route = { kind: 'unknown', candidates: scored.slice(0, 2).filter((x) => x.score > 0.15).map((x) => x.q.id), offTopic: !best || best.score < 0.08 };
   else if (second && best.score - second.score < AMBIGUITY_MARGIN && second.score >= MATCH_THRESHOLD) route = { kind: 'ambiguous', candidates: [best.q.id, second.q.id], score: best.score };

@@ -6,7 +6,7 @@ export const MOTION = {
   blink: { meanGapMs: 4200, jitterMs: 2200, closeMs: 70, holdMs: 30, openMs: 110, doubleChance: 0.12 },
   breath: { periodMs: 4600, liftPx: 0.7, scale: 0.0035 },
   sway: { periodMs: 9000, deg: 0.22, driftPx: 0.6 },
-  jaw: { maxOpen: 0.016, syllablesPerSec: { ko: 6.2, en: 4.6 }, punctuationPauseMs: 260 },
+  jaw: { maxOpen: 0.008, syllablesPerSec: { ko: 6.2, en: 4.6 }, punctuationPauseMs: 260 },
   // How long the passenger takes before answering, by delivery. Bounded so the game never feels sluggish.
   reactionMs: { plain: 420, considered: 750, hesitant: 1150, confused: 520, withheld: 900 },
   // Pose offsets per state (fractions of portrait height / degrees). Small on purpose.

@@ -245,9 +245,11 @@ function compareDockHTML(c, v) {
   let resultBanner = '';
   if (lastHistory) {
     const matchedCmp = (c.comparisons || []).find((cmp) => cmp.findingId === lastHistory.findingId);
+    const previous = [lastHistory.factA, lastHistory.factB].map(id => allFacts.find(f => f.id === id));
+    const pair = previous.every(f => atlas.atlasFactVisible(c, v, f)) ? previous.map(f => text(f.label)).join(' ↔ ') : '';
     const title = matchedCmp ? text(matchedCmp.title) : l('대조 결과', 'Comparison result');
-    const explanation = matchedCmp ? text(matchedCmp.explanation) : l('직접 연결 미확인', 'No direct link');
-    resultBanner = `<div class="atlas-result-box type-${lastHistory.type.toLowerCase()}" role="status"><div class="result-badge-row"><span class="rel-badge badge-${lastHistory.type.toLowerCase()}">${esc(relText(lastHistory.type))}</span><strong>${esc(title)}</strong></div><p>${esc(explanation)}</p></div>`;
+    const explanation = matchedCmp ? text(matchedCmp.explanation) : l('이 조합은 자동 대조 범위 밖입니다. 두 기록을 직접 확인하세요.', 'No automatic check for this pair. Review both records.');
+    resultBanner = `<div class="atlas-result-box type-${lastHistory.type.toLowerCase()}" role="status"><div class="result-badge-row"><span class="rel-badge badge-${lastHistory.type.toLowerCase()}">${esc(relText(lastHistory.type))}</span><strong>${esc(title)}</strong></div><small>${esc(pair)}</small><p>${esc(explanation)}</p></div>`;
   }
 
   const discoveriesHTML = g.discoveries.length ? `
