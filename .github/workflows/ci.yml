@@ -10,10 +10,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  inspection-workbench:
-    # Independent, quick visual evidence while the complete regression suites run.
+  v13-archive:
+    # The old product and its contract run in isolation from the new release tree.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --ipc=host
@@ -24,15 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
-      - name: Inspect responsive workbench and record reuse
-        run: npx playwright test tests/e2e/inspection-workbench.spec.js tests/e2e/postings.spec.js
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: inspection-workbench-evidence
-          path: test-results/dist/
-          if-no-files-found: warn
+      - run: npm run build:v13
+      - run: npm run test:v13:integrity
+      - run: npm run test:v13:e2e
+      - name: Source parity of archived flows
+        run: INAD_TARGET=src npx playwright test tests/e2e/flows-primary.spec.js tests/e2e/flows-special.spec.js tests/e2e/a11y-structure.spec.js
   source-integrity:
     # Guards the canonical v6.1 artifact (byte-exact) and the generated release entry point.
     runs-on: ubuntu-latest
@@ -43,15 +39,15 @@ jobs:
           set -euo pipefail
           test "$(wc -c < legacy/v6.1/INAD_Article12_v6_1_KR.html)" -eq 1514881
           echo "53bee5c1a4fe72a78f5e42eca1f3de0e11623e5d2ded752e995116c742a3a812  legacy/v6.1/INAD_Article12_v6_1_KR.html" | sha256sum -c -
-      - name: Verify Article 12 application entry point (root index.html = generated release mirror)
+      - name: Verify Night Shift application entry point (root index.html = generated release mirror)
         run: |
           set -euo pipefail
           test -s index.html
           test "$(wc -c < index.html)" -lt 50000
-          grep -Fq '<title>INAD</title>' index.html
+          grep -Fq '<title>INAD — Night Shift</title>' index.html
           grep -Fq 'GENERATED FILE, DO NOT EDIT' index.html
-          grep -Fq '2026-09-07' index.html
-          grep -Fq 'INAD_SAVE_BUNDLE' index.html
+          grep -Fq 'id="stage"' index.html
+          grep -Fq 'art/hall.webp' index.html
           grep -Fq 'type="module"' index.html
           grep -Fq 'rel="stylesheet"' index.html
           sha256sum index.html
@@ -83,9 +79,9 @@ jobs:
       - run: npm run test:integrity
       - run: npm run test:e2e
       - name: Legacy baseline parity (v6.1 behaviour)
-        run: INAD_TARGET=legacy npm run test:e2e
-      - name: Dev source parity (native ESM, no bundle) — core flows
-        run: INAD_TARGET=src npx playwright test tests/e2e/flows-primary.spec.js tests/e2e/flows-special.spec.js tests/e2e/a11y-structure.spec.js
+        run: npm run test:e2e:legacy
+      - name: Night Shift source parity
+        run: INAD_TARGET=src npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -116,8 +112,12 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - name: Verify generated release mirror
-        run: git diff --exit-code -- index.html
+      - name: Night Shift in both engines
+        env:
+          INAD_BROWSER: ${{ matrix.browser }}
+        run: npm run test:e2e
+      - name: Build archived desk for ATLAS
+        run: npm run build:v13
       - name: Cross-browser ATLAS critical journeys
         env:
           INAD_BROWSER: ${{ matrix.browser }}
