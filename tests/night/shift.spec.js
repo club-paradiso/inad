@@ -188,3 +188,23 @@ test.describe('touch and sound',()=>{
     expect(errors).toEqual([]);
   });
 });
+
+test('short Safari viewport keeps the stamp legible and exit controls on screen after rotation',async({browser,browserName,baseURL})=>{
+  const p=await browser.newPage({baseURL,viewport:{width:390,height:664},hasTouch:true,
+    ...(browserName==='webkit'?{isMobile:true}:{})});
+  try{
+    await p.goto('./');
+    const tap=async(...keys)=>{for(const k of keys)await button(p,k).tap()};
+    const gold=await button(p,'begin').evaluate(el=>getComputedStyle(el).backgroundImage);
+    await tap('audio','begin','scan','ask:where','tab:stamp','choose:admit','ink');
+    const stamp=button(p,'stamp');
+    await expect(stamp).toBeEnabled();
+    await expect(stamp).toBeInViewport({ratio:0.98});
+    expect(await stamp.evaluate(el=>getComputedStyle(el).backgroundImage)).toBe(gold);
+    await p.setViewportSize({width:750,height:342});
+    await tap('stamp');await next(p);
+    await expect(button(p,'next')).toBeInViewport({ratio:0.98});
+    await shot(p,'rotated');
+    await tap('next');await expect(button(p,'scan')).toBeVisible();
+  }finally{await p.close()}
+});

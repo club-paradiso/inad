@@ -2,7 +2,7 @@
 .hardware{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;font-size:11px;letter-spacing:.26em;color:#b0b8ad}
 .hardware i{margin:0 4px}
 nav,.strip,.rulings,.bar{display:flex;gap:4px}
-nav button,.rulings button,.commit,.strip button,.list{background:linear-gradient(#2b3b3d,#223032);border:1px solid #4d5a59;box-shadow:0 2px 0 #0b1718,inset 1px 1px #73807d38;border-radius:3px}
+nav button,.rulings button,.commit:not(.gold),.strip button,.list{background:linear-gradient(#2b3b3d,#223032);border:1px solid #4d5a59;box-shadow:0 2px 0 #0b1718,inset 1px 1px #73807d38;border-radius:3px}
 nav button{font-size:.95rem;gap:6px;color:#d9e1d8;padding:7px 3px;flex:1;position:relative;font-weight:600}
 nav button[aria-pressed=true],.strip button[aria-pressed=true],.list[aria-pressed=true],.rulings button[aria-pressed=true]{background:#b9d7c5;color:var(--black);border-color:#d4ebdf}
 nav sup{font-size:12px}
