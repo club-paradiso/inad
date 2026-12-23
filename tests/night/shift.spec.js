@@ -201,7 +201,11 @@ test('short Safari viewport keeps the stamp legible and exit controls on screen 
     await expect(stamp).toBeEnabled();
     await expect(stamp).toBeInViewport({ratio:0.98});
     expect(await stamp.evaluate(el=>getComputedStyle(el).backgroundImage)).toBe(gold);
+    await p.setViewportSize({width:430,height:750});
+    await expect(stamp).toBeInViewport({ratio:0.98});
     await p.setViewportSize({width:750,height:342});
+    await expect(stamp).toBeInViewport({ratio:0.98});
+    await expect(button(p,'undo')).toBeInViewport({ratio:0.98});
     await tap('stamp');await next(p);
     await expect(button(p,'next')).toBeInViewport({ratio:0.98});
     await shot(p,'rotated');

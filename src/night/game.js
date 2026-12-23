@@ -510,15 +510,21 @@ function command(action) {
       });
     }
   }
-  if(ui.tab==='stamp'){
-    const pane=stage.querySelector('.pane');
-    // On a short screen, jumping to the end hides unselected seats or proof.
-    const split=ui.mode==='split';
-    const step=split&&!ui.target?pane.querySelector('.subhead'):
-      split&&!ui.proof?pane.querySelector('.strip + .subhead'):null;
-    pane.scrollTop=step?Math.max(0,step.offsetTop-8):pane.scrollHeight;
-  }
+  if(ui.tab==='stamp')revealDecision();
 }
+function revealDecision(){
+  const pane=stage.querySelector('.pane');
+  // On a short screen, jumping to the end hides unselected seats or proof.
+  const split=ui.mode==='split';
+  const step=split&&!ui.target?pane.querySelector('.subhead'):
+    split&&!ui.proof?pane.querySelector('.strip + .subhead'):null;
+  pane.scrollTop=step?Math.max(0,step.offsetTop-8):pane.scrollHeight;
+}
+// Rotation or the return of Safari's bars can shorten the pane after inking.
+// Only follow the active ruling, leaving notes and document scroll untouched.
+window.addEventListener('resize',()=>{
+  if(screen==='desk'&&ui.tab==='stamp'&&ui.mode)revealDecision();
+});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-do]');
   // Tap count can span two different buttons on mobile. The ink delay and
