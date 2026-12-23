@@ -1,10 +1,15 @@
 # INAD — NIGHT SHIFT
 
-**야간근무 · 제1화 명단에 없는 사람**
+**일곱 밤, 마흔여덟 명**
 
-탑승객은 189명이었다. 도착한 것은 190이었다.
+어제 내가 입국시킨 사람이 오늘 내 도장을 들고 출근했다.
 
-2008년 11월 10일, 해진국제공항 06번 창구를 맡는다. 입국 도장을 찍는 순간 승인 명단 전원에게 문이 열린다. 여권을 스캔하고, 여행객에게 묻고, 두 출처를 고정해 대조한 뒤 심사를 결정한다. 근무 지침은 책 아이콘에서 언제든 다시 볼 수 있다.
+2008년 11월 10일, 해진국제공항 06번 창구를 맡는다. 입국 도장을 찍는 순간 승인 명단 전원에게 문이 열린다. 여권을 스캔하고, 여행객에게 묻고, 두 출처를 고정해 대조한 뒤 심사를 결정한다. 오늘 내린 처분은 내일 창구로 돌아온다. 근무 지침은 책 아이콘에서 언제든 다시 볼 수 있다.
+
+- **첫 근무 시작**: 7일 48건 캠페인. 밤마다 저장되고, 새로고침해도 하던 심사로 돌아온다.
+- **단편 플레이**: 1일차 여섯 건만으로 끝나는 짧은 이야기. 결말 셋. 끝낸 뒤 그 기록으로 2일차를 시작할 수도 있다.
+- **난이도**: 첫 근무(안내 있음) · 야간근무(근거 인용) · 심야 당직(두 출처, 제한된 조회와 인계차). 근무 중에 바꾸면 다음 승객부터 적용된다.
+- **공포 연출**은 난이도와 따로 고른다. 음량, 소리 자막, 동작 줄이기, 고대비, 큰 글자도 설정에 있다.
 
 ![06번 창구에서 시작하는 야간근무](docs/night/screens/1440-title.webp)
 
@@ -23,7 +28,7 @@ npm run dev
 
 ## 개발과 검증
 
-기본 경로 `/`는 `src/night/` 한 작품만 연다. `npm run build`가 `dist/`와 루트의 `index.html` 미러를 생성한다. 소스는 `src/night/index.html`, `game.js`, `cases.js`, `engines/shift.js`, `sound.js`에 있다. 릴리스 파일은 `node scripts/static-server.js dist 4173`로 별도 확인할 수 있다.
+기본 경로 `/`는 `src/night/` 한 작품만 연다. `npm run build`가 `dist/`와 루트의 `index.html` 미러를 생성한다. 소스는 `src/night/` 아래에 있고, 구조와 저장 형태는 [확장 작업 기록](docs/INAD-NIGHT-SHIFT-EXPANSION.md)에 정리했다. 사건 자료는 `cases.js`와 `cases/night2~7.js`이며 밤마다 별도 파일로 받는다. 릴리스 파일은 `node scripts/static-server.js dist 4173`로 별도 확인할 수 있다.
 
 ```sh
 npx playwright install chromium firefox webkit
@@ -34,7 +39,7 @@ INAD_BROWSER=webkit INAD_PORT=4381 npm run test:e2e
 
 - [첫 근무 관찰 가이드](docs/night/PLAYTEST.md)와 [10인 관찰표](docs/night/OBSERVATIONS.csv)
 - [확인한 환경, 오류 수정, 플레이 화면](docs/night/QA.md)에는 일부 장면이 공개된다.
-- [개발자용 사건표와 결말 조건](docs/night/DESIGN.md)은 스포일러를 포함한다.
+- [사건표 48건](docs/night/CASES.md)과 [결말 조건·설계 원칙](docs/night/DESIGN.md)은 스포일러를 포함한다. 사건표는 `node scripts/night-cases.js`가 만든다.
 
 ## 원작 보존
 
