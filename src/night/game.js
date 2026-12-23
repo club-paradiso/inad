@@ -1,7 +1,8 @@
 import {roster,line} from './cases.js';
 import {initial,act,current,evidence,questions,availableFiles,exchange,busy,seats,permitted,
   rulings,replay,practice,ending,handover,linkKey} from './engines/shift.js';
-import {icon,prop,sprite,logo,camera} from './visuals.js';
+import {icon,prop,sprite,logo} from './visuals.js';
+import {camera,connectCamera,setFrame} from './camera.js';
 import {play,power,room,clearCues} from './sound.js';
 import {readSlot,storeSet,parseJSON} from '../js/services/storage.js';
 
@@ -226,35 +227,56 @@ function consequence(r) {
   if(!r.exits)return line('돌아가는 발소리가 작아진다.','Footsteps recede.');
   return line('출구가 닫혔다.','The doors close.');
 }
+function exitLog(){
+  return Array.from({length:ui.hits},(_,i)=>`<span>${current(s).time}:${36+2*i} &nbsp; ${t('통과','PASS')} ${num(i+1)}</span>`).join('')||'···';
+}
+function exitActions(){
+  return `${!s.history.length?fax():''}
+    <div class="row">${btn('again',t('다시 보기','Replay'),'ghost')}${btn('next',(s.trial?t('연습 결과','Review'):s.history.length+1===roster.length?t('근무 종료','End shift'):t('다음 승객 호출','Call next'))+icon('arrow'),'gold')}</div>`;
+}
 function aftermath(){
   const c=current(s),r=s.result;
-  const done=ui.done;
   return `${hall()}${head(c)}<section class="after"><div class="footage">
     <div class="between"><small>${t('출구 감시','Exit monitor')}　/　06</small><small>${stampLabel(r.mode)}　${tr(c.name)}</small></div>
     ${camera(c,r.visible&&ui.frame<3,ui.frame,ui.frame===2 || (ui.frame===3&&r.exits>0),ui.hits)}
-    <div class="log">${Array.from({length:ui.hits},(_,i)=>`<span>${c.time}:${36+2*i} &nbsp; ${t('통과','PASS')} ${num(i+1)}</span>`).join('')||'···'}</div>
-    <div class="echo" aria-live="polite">${done?tr(consequence(r)):''}</div>
-    ${done && !s.history.length?fax():''}
-    ${done?`<div class="row">${btn('again',t('다시 보기','Replay'),'ghost')}${btn('next',(s.trial?t('연습 결과','Review'):s.history.length+1===roster.length?t('근무 종료','End shift'):t('다음 승객 호출','Call next'))+icon('arrow'),'gold')}</div>`:''}
+    <div class="log">${exitLog()}</div>
+    <div class="echo" aria-live="polite">${ui.done?tr(consequence(r)):''}</div>
+    ${ui.done?exitActions():''}
     </div></section>`;
 }
 function sequence(instant=false){
   cancel();
+  ui.frame=instant?4:0;ui.done=instant;ui.hits=instant?s.result.exits:0;
+  ui.waiting=!instant;
+  screen='after';render();
+}
+function startFootage(){
+  if(!ui.waiting)return;
+  ui.waiting=false;
   const r=s.result;
-  // Resume directly on the receipt. Replaying every timed cue at once would
-  // double the gate sound and obscure how many people went through.
-  ui.frame=instant?4:0;ui.done=instant;ui.hits=instant?r.exits:0;screen='after';render();
-  if(instant)return;
-  const cue=(delay,fn)=>later(reduced?delay*.32:delay,()=>{fn();render();});
-  if(r.visible){
-    cue(530,()=>{ui.frame=1;play('walk');});
-    cue(985,()=>{ui.frame=2;play('walk');});
+  // Only change the moving subject, the door and the counter. In particular,
+  // never restart the camera request, rebuild the hall or reset scroll per cue.
+  function cue(delay,frame,soundName,hits=0){
+    later(reduced?delay*.32:delay,()=>{
+      ui.frame=frame;
+      if(hits){
+        ui.hits=hits;
+        stage.querySelector('.log').innerHTML=exitLog();
+      }
+      setFrame(stage.querySelector('.monitor'),current(s),r.visible,frame,ui.hits);
+      if(soundName)play(soundName);
+    });
   }
-  cue(1410,()=>{ui.frame=3;if(r.exits){ui.hits=1;play('gate');}});
-  cue(1780,()=>{ui.frame=4;});
-  if(r.exits===2)cue(2660,()=>{ui.hits=2;play('gate');});
-  cue(r.exits===2 ? 3330:2310,()=>{
+  if(r.visible){cue(530,1,'walk');cue(985,2,'walk');}
+  cue(1410,3,r.exits?'gate':null,r.exits?1:0);
+  cue(1780,4);
+  if(r.exits===2)cue(2660,4,'gate',2);
+  const duration=r.exits===2?3330:2310;
+  later(reduced?duration*.32:duration,()=>{
     ui.done=true;
+    const echo=stage.querySelector('.echo');
+    echo.textContent=tr(consequence(r));
+    echo.insertAdjacentHTML('afterend',exitActions());
     if(r.target==='27B'||r.escaped)play('radio');
     else if(!s.history.length||r.move)play('scan');
   });
@@ -298,7 +320,33 @@ function report(){
 }
 
 const buttonByKey=key=>Array.from(stage.querySelectorAll('button')).find(b=>b.dataset.do===key&&b.offsetWidth);
-function render(focus) {
+// Keep the large composited layers alive across questions, comparisons and
+// decision changes. A fresh passenger, scan or language change gets a new desk.
+function updateDesk(){
+  const portrait=stage.querySelector('.subject .portrait');
+  portrait.classList.toggle('pose',ui.pose);
+  const words=stage.querySelector('.words'), reply=tr(speaking());
+  if(words.textContent!==reply)words.textContent=reply;
+  const terminal=stage.querySelector('.console');
+  terminal.classList.toggle('red',ui.tab==='stamp');
+  terminal.querySelector('.scanfx')?.remove();
+  const view=document.createElement('template');
+  view.innerHTML=device(current(s));
+  const pane=terminal.querySelector('.pane');
+  const next=view.content.querySelector('.pane');
+  pane.replaceChildren(...next.childNodes);
+  const tabs=view.content.querySelectorAll('nav button');
+  terminal.querySelectorAll('nav button').forEach((button,i)=>{
+    button.setAttribute('aria-pressed',tabs[i].getAttribute('aria-pressed'));
+    if(button.lastElementChild?.tagName==='SUP')button.lastElementChild.remove();
+    const badge=tabs[i].querySelector('sup');
+    if(badge)button.append(badge);
+  });
+  if((stage.dataset.panel==='stamp')!==(ui.tab==='stamp')){
+    terminal.querySelector('.bar').replaceWith(view.content.querySelector('.bar'));
+  }
+}
+function render(focus,force=false) {
   document.documentElement.lang=t('ko','en');
   document.body.classList.toggle('reduce',reduced);
   stage.className=screen;
@@ -306,7 +354,11 @@ function render(focus) {
   const previous=stage.querySelector('.pane')?.scrollTop;
   const active=stage.dataset.panel;
   if(active && previous!=null && ui && active===ui.tab)ui.scroll[active]=previous;
-  stage.innerHTML=({start:title,desk,after:aftermath,epilogue,report})[screen]();
+  if(!force&&screen==='desk'&&active&&s.scanned&&previous!=null
+      &&protectedSlot===!!stage.querySelector('.no-save'))updateDesk();
+  else stage.innerHTML=({start:title,desk,after:aftermath,epilogue,report})[screen]();
+  const monitor=stage.querySelector('.monitor');
+  if(monitor)connectCamera(monitor,lang===1,{retry:true,onReady:screen==='after'?startFootage:null});
   stage.dataset.panel=screen==='desk'?ui.tab:'';
   if(screen==='desk'){
     const pane=stage.querySelector('.pane');
@@ -324,6 +376,7 @@ function render(focus) {
 function tab(name){
   const old=stage.querySelector('.pane');
   if(old)ui.scroll[ui.tab]=old.scrollTop;
+  if(ui.tab!==name)signal.textContent='';
   ui.tab=name;
   if(name==='camera')move('look',{id:availableFiles(s).at(-1).id});
   if(name==='file'&&ui.item==='live'&&seats(s).length>1){
@@ -338,12 +391,27 @@ function show(id){
   stage.querySelector('.pane').scrollTop=0;
   play('paper');
 }
+// Only warm artwork for the current/next chapter. Never hold up the controls.
+const warming=new Map();
+function warm(name){
+  if(warming.has(name))return;
+  const image=new Image();
+  image.fetchPriority='low';
+  image.decoding='async';
+  image.src='art/'+name+'.webp';
+  warming.set(name,image);
+}
 function switchOn(state) {
   cancel();clearUI();s=state;room(s.phase!=='end');
   if(s.phase==='after'){sequence(true);return;}
   screen=s.phase==='end'?'report':'desk';
-  if(screen==='desk'){ui.arrive=!s.scanned;play('call');}
-  render('scan');
+  if(screen==='desk'){
+    ui.arrive=!s.scanned;play('call');
+    const following=roster[s.history.length+1];
+    if(following&&following.face>=3&&current(s).face<3)warm('west');
+    if(!following)warm('dawn');
+  }
+  render('scan',true);
 }
 function drop(){room(false);cancel();sheet.close();screen='start';render('begin');}
 function command(action) {
@@ -361,7 +429,7 @@ function command(action) {
       if(cmd==='motion')reduced=!reduced;
       if(cmd==='lang')lang=1-lang;
       storeSet(config,JSON.stringify({lang,reduced,sound}));
-      render();
+      render(undefined,true);
       if(sheet.open) {options();sheet.querySelector('[data-do="'+cmd+'"]').focus();}
       return;
     case 'home':drop();return;
@@ -389,10 +457,11 @@ function command(action) {
       render();
       stage.querySelector('.pane').scrollTop=0;
       const words=stage.querySelector('.words');
+      words.getAnimations?.().forEach(a=>a.cancel());
       if(!reduced) words.animate([{opacity:.04},{opacity:1}],{duration:210,delay:ui.pose?320:100,fill:'backwards'});
       return;
     }
-    case 'feed':ui.cam=id;ui.frame=1;render();return;
+    case 'feed':ui.cam=id;ui.frame=1;render();stage.querySelector('.pane').scrollTop=0;return;
     case 'pin':
       if(ui.pins.includes(id)){ui.pins=ui.pins.filter(x=>x!==id);render();return;}
       if(ui.pins.length===2)ui.pins=[];
@@ -410,7 +479,7 @@ function command(action) {
     case 'choose':ui.mode=id;ui.target='';ui.proof='';ui.ink=false;break;
     case 'seat':ui.target=id;ui.ink=false;break;
     case 'proof':ui.proof=id;ui.ink=false;break;
-    case 'undo':ui.mode='';ui.ink=false;render();return;
+    case 'undo':ui.mode='';ui.ink=false;render();stage.querySelector('.pane').scrollTop=0;return;
     case 'ink':ui.ink=true;ui.inkAt=performance.now();play('ink');break;
     case 'stamp':
       if(!ui.ink||performance.now()-ui.inkAt<240||!move('stamp',{mode:ui.mode,target:ui.target,proof:ui.proof}))return;
@@ -433,13 +502,29 @@ function command(action) {
   render(cmd==='ink'?'stamp':undefined);
   if(cmd==='ink'){
     const confirm=buttonByKey('stamp');
-    if(confirm){confirm.disabled=true;later(255,()=>{confirm.disabled=false;confirm.focus({preventScroll:true});});}
+    if(confirm){
+      confirm.disabled=true;
+      later(255,()=>{
+        confirm.disabled=false;
+        if(confirm.isConnected&&!sheet.open&&document.activeElement===document.body)confirm.focus({preventScroll:true});
+      });
+    }
   }
-  if(ui.tab==='stamp'){
-    const pane=stage.querySelector('.pane');
-    pane.scrollTop=pane.scrollHeight;
-  }
+  if(ui.tab==='stamp')revealDecision();
 }
+function revealDecision(){
+  const pane=stage.querySelector('.pane');
+  // On a short screen, jumping to the end hides unselected seats or proof.
+  const split=ui.mode==='split';
+  const step=split&&!ui.target?pane.querySelector('.subhead'):
+    split&&!ui.proof?pane.querySelector('.strip + .subhead'):null;
+  pane.scrollTop=step?Math.max(0,step.offsetTop-8):pane.scrollHeight;
+}
+// Rotation or the return of Safari's bars can shorten the pane after inking.
+// Only follow the active ruling, leaving notes and document scroll untouched.
+window.addEventListener('resize',()=>{
+  if(screen==='desk'&&ui.tab==='stamp'&&ui.mode)revealDecision();
+});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-do]');
   // Tap count can span two different buttons on mobile. The ink delay and
@@ -452,3 +537,5 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&!sheet.open&&screen==='desk'&&!stampLock)options();
 });
 render();
+warm('east');
+warm('tools');

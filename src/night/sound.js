@@ -1,6 +1,6 @@
 // Live synthesis uses the audio clock. No microphones, streamed files or OS voices.
 let ctx, bus, air, enabled=true;
-let ambience, inRoom=false;
+let ambience, noiseBuffer, inRoom=false;
 const cues=new Set();
 function track(source) {
   cues.add(source);
@@ -34,12 +34,22 @@ function note(hz, end, duration, amp, delay=0, kind='sine'){
 }
 function noise(hz,delay,duration,amp,loop=false){
   const t=ctx.currentTime+delay,n=ctx.createBufferSource(),gain=ctx.createGain(),f=ctx.createBiquadFilter();
-  const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),v=b.getChannelData(0);
-  for(let i=0;i<v.length;i++) v[i]=Math.random()*2-1;
-  n.buffer=b;n.loop=loop;f.type='bandpass';f.frequency.value=hz;f.Q.value=.8;
+  // Reuse one three-second noise bed instead of allocating and filling a
+  // buffer for each printer tick or footstep on the main thread.
+  if(!noiseBuffer){
+    noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+    const values=noiseBuffer.getChannelData(0);
+    for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;
+  }
+  n.buffer=noiseBuffer;n.loop=loop;f.type='bandpass';f.frequency.value=hz;f.Q.value=.8;
   gain.gain.setValueAtTime(amp,t);
   if(!loop)gain.gain.exponentialRampToValueAtTime(.00001,t+duration);
-  n.connect(f).connect(gain).connect(bus);if(!loop)track(n);n.start(t);
+  n.connect(f).connect(gain).connect(bus);
+  if(loop)n.start(t,Math.random()*noiseBuffer.duration);
+  else{
+    track(n);
+    n.start(t,Math.random()*(noiseBuffer.duration-duration),duration);
+  }
 }
 export function power(on) {
   enabled=on;

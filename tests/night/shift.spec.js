@@ -201,10 +201,58 @@ test('short Safari viewport keeps the stamp legible and exit controls on screen 
     await expect(stamp).toBeEnabled();
     await expect(stamp).toBeInViewport({ratio:0.98});
     expect(await stamp.evaluate(el=>getComputedStyle(el).backgroundImage)).toBe(gold);
+    await p.setViewportSize({width:430,height:750});
+    await expect(stamp).toBeInViewport({ratio:0.98});
     await p.setViewportSize({width:750,height:342});
+    await expect(stamp).toBeInViewport({ratio:0.98});
+    await expect(button(p,'undo')).toBeInViewport({ratio:0.98});
     await tap('stamp');await next(p);
     await expect(button(p,'next')).toBeInViewport({ratio:0.98});
     await shot(p,'rotated');
     await tap('next');await expect(button(p,'scan')).toBeVisible();
   }finally{await p.close()}
+});
+
+test('cold camera starts loading on entry and waits for both images before the first signal',async({page:p})=>{
+  const requested=new Set();
+  let release;
+  const delay=new Promise(resolve=>{release=resolve});
+  await p.route('**/art/{gate,walk}.webp',async route=>{
+    requested.add(route.request().url().split('/').pop());
+    await delay;
+    await route.continue();
+  });
+  try{
+    await p.goto('./',{waitUntil:'domcontentloaded'});
+    await expect.poll(()=>requested.size).toBe(2);
+    await hit(p,'audio','begin','scan');
+    const scene=await p.locator('.hall').elementHandle();
+    await hit(p,'ask:where','tab:stamp','choose:admit','ink','stamp');
+    expect(await scene.evaluate(el=>el.isConnected)).toBe(true);
+    const monitor=p.locator('.monitor');
+    await expect(monitor).toHaveAttribute('data-state','pending');
+    expect(await p.locator('.log span').count()).toBe(0);
+    release();
+    await expect(monitor).toHaveAttribute('data-state','ready');
+    const background=await monitor.locator('.gate-image').elementHandle();
+    await next(p);
+    expect(await background.evaluate(el=>el.isConnected&&el.naturalWidth>0)).toBe(true);
+    expect(await monitor.locator('.walk-image').evaluate(el=>el.naturalWidth>0)).toBe(true);
+    await expect(p.locator('.log span')).toHaveCount(1);
+  }finally{release()}
+});
+
+test('a damaged feed still gives the log, and replay reconnects without a second ruling',async({page:p})=>{
+  await p.route('**/art/gate.webp*',route=>route.fulfill({contentType:'image/webp',body:'bad'}));
+  await p.goto('./');
+  await hit(p,'options','audio','motion','close','begin','scan','ask:where');
+  await stamp(p,'admit');
+  await expect(p.locator('.feed-status')).toContainText('센서');
+  const state=await p.evaluate(k=>localStorage.getItem(k),slot);
+  await p.unroute('**/art/gate.webp*');
+  await hit(p,'again');await next(p);
+  await expect(p.locator('.monitor')).toHaveAttribute('data-state','ready');
+  expect(await p.evaluate(k=>localStorage.getItem(k),slot)).toBe(state);
+  await hit(p,'next');
+  await expect(button(p,'scan')).toBeVisible();
 });
