@@ -85,6 +85,8 @@ test('switching channels quickly keeps one picture, one set of controls and no e
 });
 test('the hall behind the desk is built once per passenger, not once per tap',async({page:p})=>{
   await start(p,2,1,{reduced:true});
+  // Count from the moment the passenger is standing there, however slowly the night arrived.
+  await expect(button(p,'scan')).toBeVisible();
   await p.evaluate(()=>{window.built=0;new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)
     if(n.nodeType===1&&(n.matches('.hall')||n.querySelector('.hall')))window.built++;}).observe(document.querySelector('#stage'),{childList:true,subtree:true});});
   await rule(p,2,1);await done(p);
