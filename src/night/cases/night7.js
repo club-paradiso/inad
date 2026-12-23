@@ -20,7 +20,7 @@ const eggs={
   ],
   files:[
     {id:'clockcam',title:line('중앙 시계 카메라','Main clock camera'),body:[when('@copyIn','시계 밑에 오명수가 앉아 있다. 달걀을 까서 휴지 위에 놓는다. 고개를 들어 카메라를 본다.\n시각 | 01:18\n인원 | 1명','Oh Myeongsu is sitting under the clock, peeling an egg onto a tissue. He looks up at the camera.\nTime | 01:18\nCount | 1'),
-      when('','시계 밑 의자에 외투가 하나 걸려 있다. 달걀 껍데기가 휴지에 싸여 있다.\n시각 | 01:18\n인원 | 0명','A coat hangs on the chair under the clock. Eggshells are wrapped in a tissue.\nTime | 01:18\nCount | 0')],feed:true,scene:'hall',src:'cctv2'},
+      when('','시계 밑 의자에 외투가 하나 걸려 있다. 달걀 껍데기가 휴지에 싸여 있다.\n시각 | 01:18\n인원 | 0명','A coat hangs on the chair under the clock. Eggshells are wrapped in a tissue.\nTime | 01:18\nCount | 0')],feed:true,scene:[{if:'@copyIn',text:'clock-man'},{if:'',text:'clock'}],src:'cctv2'},
     doc('voice','인터폰 음성 분석','Intercom analysis',[when('@copyIn','화자 | 독립 화자 없음\n일치 | 11.10 01:17 녹음\n호흡 | 녹음과 같은 자리에서 끊김','Speakers | no independent voice\nMatches | tape of Nov 10, 01:17\nBreaths | break at the same places'),
       when('','화자 | 1명, 독립\n일치 | 없음\n호흡 | 자연스러움. 달걀 먹는 중','Speakers | 1, independent\nMatches | none\nBreaths | natural. Eating an egg')],undefined),
     doc('visit','재방문 신청서','Return visit form','성명 | 오명수\n용무 | 월요일에 놓고 간 보관증 반납\n시각 | 01:15\n글씨 | 시계 밑 / 달걀 두 개','Name | Oh Myeongsu\nPurpose | returning Monday’s claim slip\nTime | 01:15\nWritten | under the clock / two eggs')

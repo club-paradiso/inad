@@ -72,6 +72,7 @@ export function checkNight(night,world){
     const pairs=[...c.links,...(c.linksPlus||[])].map(l=>linkKey(l.a,l.b));
     if(new Set(pairs).size!==pairs.length)say(w,'duplicate comparison');
     if(c.handover)conds.push([w+'.handover',c.handover]);
+    if(c.view?.shadows?.some(i=>!Number.isInteger(i)||i<0||i>=Math.min(c.view.seen??rows.length,3)))say(w,'a shadow without anyone standing there');
     for(const h of c.hazards||[]){conds.push([w+'.hazard',h.if]);conds.push([w+'.hazard',h.clear]);}
     for(const m of c.sets||[])conds.push([w+'.sets',m.if]);
     for(const v of c.variants||[]){conds.push([w+'.variant',v.if]);if(v.name)text(w+'.variant',v.name);}

@@ -4,7 +4,7 @@ import {btn,strip,note,paper,fax,noteFor,hall,head,total,moment} from './parts.j
 import {icon,prop,sprite} from './visuals.js';
 import {camera} from './camera.js';
 import {line} from '../lines.js';
-import {current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
+import {words,current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
   deeds,deedOpen,linesLeft,vansLeft,ringing,citable,needsProof} from '../engines/shift.js';
 
 export const stampLabel=v=>tr(rulings[v]);
@@ -57,13 +57,13 @@ function security(c){
   const list=availableFiles(s), cam=list.at(-1), feeds=list.filter(f=>f.feed);
   const prior=/^\d+$/.test(ui.cam)?s.history[Number(ui.cam)]:null, feed=feeds.find(f=>'f-'+f.id===ui.cam);
   const cc=prior?caseAt(s,Number(ui.cam)):c;
-  const scene=feed?current(s).files.find(f=>f.id===feed.id).scene:'', view=!prior&&s.level!==null&&c.view||{};
+  const scene=feed?words(current(s).files.find(f=>f.id===feed.id).scene,s):'', view=!prior&&s.level!==null&&c.view||{};
   // Whoever the lens shows, in the lens's own count. Nobody is marked as out of place.
   const now=rows(s).filter(r=>!r.any&&!r.unseen).map(r=>r.face??c.face);
-  const people=view.seen===undefined?now:Array.from({length:Math.min(view.seen,3)},(_,i)=>now[i]??'other');
+  const people=view.seen===undefined?now:Array.from({length:Math.min(view.seen,3)},(_,i)=>now[i]??c.face);
   return `${strip([['feed:now',t('현재 창구','Now'),'now'],...feeds.map(f=>['feed:f-'+f.id,tr(f.title),'f-'+f.id]),
       ...s.history.map((r,i)=>['feed:'+i,caseAt(s,i).time,String(i)])],ui.cam)}
-     ${feed?`<div class="monitor still ${scene}"><b>● REC</b><time>${cc.time}</time></div>`:
+     ${feed?`<div class="monitor still" style="background-image:url(art/scene/${scene}.webp),url(art/hall.webp)"><b>● REC</b><time>${cc.time}</time></div>`:
       camera(cc,prior?(s.level===null?(prior.visible?[cc.face]:[]):prior.seen):people,ui.frame,ui.frame===2,0,view.thing?[view.thing]:[],true)}
      ${prior?`<div class="log">${logs(s,[prior])}</div>`:note(noteFor(feed?feed.id:cam.id),true,deedButtons(feed?feed.id:cam.id))}
      <div class="subhead">${t('출구 센서 기록','Exit sensors')}</div><div class="log">${logs(s,s.history)}</div>`;

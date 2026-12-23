@@ -106,7 +106,7 @@ const choir={
   ],
   acts:[deed('apart','셋을 떼어 놓고 같은 질문하기','Separate them and ask the same thing','분리 문답 기록','Separate interviews','40A | “물이 찼어요”\n40B | “물이 찼어요”\n40C | “물이 찼어요”\n시각 | 02:16:08, 세 칸 모두 같음\n방음 | 서로 들을 수 없음','40A | “The water came in”\n40B | “The water came in”\n40C | “The water came in”\nTime | 02:16:08 in all three rooms\nSoundproofing | they cannot hear each other',{needs:'names|sing',on:'breath',src:'interview'})],
   cam:line('세 사람이 서 있다. 바닥 그림자는 가운데 하나뿐이다.\n인원 | 3명\n감지선 | 1건','Three people stand in line. Only the middle one has a shadow.\nCount | 3\nSensor | 1'),
-  view:{seen:3,hits:1},
+  view:{seen:3,hits:1,shadows:[1]},
   links:[
     match('breath','school','아프면 / 같이 / 아파요.','When we’re ill / we’re all / ill.'),
     match('breath','apart','하나니까요. / 하나 / 니까요.','Because we’re one. / Because / one.'),
@@ -137,6 +137,7 @@ const sisters={
     doc('sales','출발지 판매 원장','Departure ledger','좌석 | 12A · 12B\n상태 | 두 장 모두 현장 구매\n탑승 | 게이트 기록 2건','Seat | 12A · 12B\nState | both bought at the counter\nBoarded | 2 gate records')
   ],
   cam:line('두 사람이 같은 순간에 같은 손짓을 한다. 그림자는 둘이다.\n인원 | 2명\n감지선 | 2건','Two people make the same gesture at the same moment. There are two shadows.\nCount | 2\nSensor | 2'),
+  view:{shadows:[0,1]},
   links:[
     match('breath','cam','둘이지 그럼, 하나로 보여요? 살이 좀 쪘나.','Of course there’s two. We look like one? Have I put on weight?'),
     match('relay','direct','(표복희가 쓴다) “그때 제가 이겼어요.”','(Bokhui writes) “I won that argument.”'),

@@ -1,5 +1,5 @@
 // The controller: turns taps into events for the shift engine, saves, and puts a screen up.
-import {initial,act,current,availableFiles,exchange,seats,ending,practice,rosterOf,nightOf,ringing,openCall,deeds,met,replay,handover,busy,vansLeft,words} from './engines/shift.js';
+import {initial,act,current,availableFiles,exchange,seats,ending,practice,rosterOf,nightOf,ringing,openCall,deeds,met,replay,handover,busy,vansLeft,words,rows} from './engines/shift.js';
 import {fresh,resume,hold,closeNight,openNight,nextDay,rewind,recall,adopt,readable,finale,coda,LAST_NIGHT} from './engines/campaign.js';
 import {app,t,tr,num,week,dayName,levels,saveOptions} from './ui/app.js';
 import {btn,hall,head,note,fields,arrow,paper,noteFor,control} from './ui/parts.js';
@@ -25,7 +25,7 @@ async function weekParts(){
   if(!app.kit){
     const make=await part('week');
     if(make&&!app.kit)app.kit=make({app,t,tr,num,dayName,levels,titles,btn,hall,head,note,noteFor,fields,icon,arrow,ask,deedButtons,actionOf,
-      current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast});
+      current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows});
   }
   return app.kit;
 }
@@ -208,7 +208,7 @@ function switchOn(state) {
     const following=rosterOf(s)[s.history.length+1]?.face;
     if(following>=3&&!(current(s).face>=3))warm('west');
     else if(following<3)warm('east');
-    else if(cast.drawn.has(following))warm('cast/'+following);
+    cast.ahead(s,following);
     if(following===undefined&&(s.day===1&&!week()||s.day===LAST_NIGHT))warm('dawn');
     if(week()&&!s.trial&&s.history.length>2&&s.day<LAST_NIGHT)bring(s.day+1);
     // What slipped through last time is still in the building.

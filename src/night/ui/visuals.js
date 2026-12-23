@@ -21,10 +21,10 @@ const paths={
 export const icon=id=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
 export const prop=(item)=>`<span class="prop ${item}" aria-hidden="true"></span>`;
 // People met after the first night come with the week's own file (ui/week.js), which adds `cast`.
-export const cast={figure:()=>'',thing:()=>'',drawn:new Set()};
+export const cast={look:()=>'',thing:()=>'',ahead(){}};
 export const sprite=(face,pose=false)=>typeof face==='number'?
   `<i class="portrait ${face<3?'east':'west'} ${pose?'pose':''}" style="--col:${face%3*50}%" aria-hidden="true"></i>`:
-  `<i class="portrait cast ${pose?'pose':''}" aria-hidden="true">${cast.figure(face)}${cast.drawn.has(face)?`<img class="drawn" alt="" src="art/cast/${face}.webp">`:''}</i>`;
+  `<i class="portrait cast ${pose?'pose':''}" aria-hidden="true">${cast.look(face)}</i>`;
 export const logo=`<svg class="word" role="img" aria-label="INAD" viewBox="0 0 394 116" fill="currentColor">
 <path d="M0 0H32V116H0ZM44 0H75L108 60V0H138V116H109L74 54V116H44ZM183 0H224L262 116H227L204 31L180 116H145ZM270 0H343L373 29V88L344 116H270ZM303 28V88H329L340 76V40L329 28Z" fill-rule="evenodd"/>
 <path fill="#f8b362" d="M204 68L217 109L204 102L191 109Z"/>

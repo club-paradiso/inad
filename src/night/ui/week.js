@@ -3,13 +3,14 @@
 // entry bundle's own modules, so both files share one state.
 export default kit=>{
 const {app,t,tr,num,dayName,levels,titles,btn,hall,head,note,noteFor,fields,icon,arrow,ask,deedButtons,actionOf,
-  current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast}=kit;
+  current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows}=kit;
 
 const weekday=day=>t('월화수목금토일'[day-1]+'요일',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day-1]);
 
 // Before the shift: a duty sheet. After it: what the night left behind.
 function opening(){
   const s=app.s, n=nightOf(s);
+  cast.ahead(s);
   return `${hall()}${head()}<section class="between-nights"><div class="sheet">
     <small>${n.date} &nbsp; ${weekday(n.day)}　·　${n.flight}</small>
     <h1><span>${dayName(n.day)}</span>${tr(n.title)}</h1>
@@ -31,7 +32,7 @@ function closing(){
 // The seventh morning. The last thing the player does is one plain action, then the week answers.
 function last(){
   const s=app.book, end=finale(s);
-  return `${hall()}<section class="epilogue week ${end.id==="booth"?"booth-end":end.id}"><div class="final-art"></div><div class="close-text"><small>05:48 &nbsp; / &nbsp; HJX</small><h1>${tr(end.title)}</h1><p>${tr(end.body)}</p>
+  return `${hall()}<section class="epilogue week ${app.ui?.acted?"acted":""}"><div class="final-art" style="background-image:url(art/end/${end.art}.webp)"></div><div class="close-text"><small>05:48 &nbsp; / &nbsp; HJX</small><h1>${tr(end.title)}</h1><p>${tr(end.body)}</p>
   ${app.ui?.acted?`<p class="after-act">${tr(end.reply)}</p><ul class="coda">${coda(s).map(l=>`<li>${tr(l)}</li>`).join('')}</ul>
     <div class="row">${btn('journal',t('마지막 일지','Last journal'),'ghost')}${btn('records',t('근무 기록','Records')+arrow(),'gold')}</div>`:btn('final',tr(end.act)+arrow(),'gold')}</div></section>`;
 }
@@ -115,8 +116,8 @@ function table(a,b){
 const roomLine=s=>handover(s)?t(`야간 인계차를 부를 수 있다. 남은 차 ${vansLeft(s)}대.`,`An escort car can come. ${vansLeft(s)} left.`):
   current(s).handover&&vansLeft(s)<1?t('격리실이 찼고 남은 인계차도 없다.','The room is full and no escort car is left.'):
   t('격리실이 찼다. 보호나 인계가 필요한 사람은 기록과 사정을 확인하면 인계차로 보낼 수 있다.','The room is full. People who need protection can go by escort car once you confirm their records and situation.');
-// People met after the first night. Drawn art is used when the file is there; until it arrives,
-// or if it never does, a figure behind wet glass stands in. `look` is that figure, nothing more.
+// People met after the first night. Until their picture arrives, or if it never does, a figure
+// behind wet glass stands in. `looks` describes that figure, nothing more.
 const looks={
   jaeho:'short',mingyeong:'bob',yeongbae:'cap wide',daeun:'tail',gicheol:'short coat',malsun:'perm',
   lan:'long',yujeong:'bun',doyun:'short uniform',minu:'short',boksun:'perm',bokhui:'perm wide',seoyeong:'long',boseok:'cap',
@@ -157,8 +158,38 @@ const items={
   board:'M20 30H100V84H20ZM60 84V140M36 50H84M36 64H70',
   reflection:'M60 20A15 17 0 1 0 60.1 20ZM32 68Q60 50 88 68L82 140H38Z'
 };
-const thing=id=>`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="${items[id]}"/></svg>`;
+const item=id=>`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="${items[id]}"/></svg>`;
+// One small file per person and per object, asked for when they are next in line. The figure on
+// screen is swapped where it stands, so a slow picture never rebuilds the booth.
+const pictures=new Map();
+// An image element reuses the copy already in the page; a CSS background may fetch it again.
+const drawn=file=>`<img class="drawn" alt="" decoding="sync" src="${pictures.get(file).path}">`;
+function fetchArt(file){
+  const before=pictures.get(file);
+  if(before&&before!=='lost')return before;
+  const image=new Image();
+  pictures.set(file,image);
+  image.onload=async()=>{
+    try{await image.decode?.();}catch{/* WebKit may already have decoded it. */}
+    image.ready=true;
+    for(const el of document.querySelectorAll(`[data-art="${file}"]`))el.outerHTML=drawn(file);
+  };
+  image.onerror=()=>pictures.set(file,'lost');
+  image.src=image.path=`art/cast/${file}.webp`+(before?'?retry='+Date.now():'');
+  return image;
+}
+const art=(file,stand)=>fetchArt(file).ready?drawn(file):`<span data-art="${file}">${stand}</span>`;
+const known=(face,walk)=>Object.hasOwn(looks,face)&&!(walk&&face==='handset');
+cast.look=(face,walk='')=>known(face,walk)?art(face+walk,figure(face,!!walk)):figure(face,!!walk);
+cast.thing=id=>art('thing-'+id,item(id));
+cast.ahead=(s,next)=>{
+  const c=current(s), faces=rows(s).map(r=>r.face??c.face), move=[c.view,...c.hazards||[]].map(h=>h?.thing).filter(Boolean);
+  for(const face of new Set([c.face,...faces]))if(known(face))fetchArt(face);
+  for(const face of new Set(faces))if(known(face,'-walk'))fetchArt(face+'-walk');
+  for(const id of move)fetchArt('thing-'+id);
+  if(known(next))fetchArt(next);
+};
 
-cast.figure=figure;cast.thing=thing;
+
 return {opening,closing,last,records,askRedo,askRestore,askAdopt,damaged,hint,phone,table,roomLine};
 };

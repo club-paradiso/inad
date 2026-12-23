@@ -55,19 +55,20 @@ nav.five button{font-size:.9rem}
 .figure{position:absolute;inset:0;width:100%;height:100%}
 .ink{fill:#0b1518;stroke:#26393d;stroke-width:3}
 .rim{fill:none;stroke:#7fb4ac;stroke-width:3;stroke-linecap:round;opacity:.75}
-.drawn{position:absolute;left:0;top:0;width:100%;height:200%}
+[data-art]{display:contents}
+.drawn{position:absolute;left:0;top:0;width:100%;height:200%;pointer-events:none}
 .cast.pose .drawn{top:-100%}
+.walker .drawn,.thing .drawn{width:100%;height:100%;object-fit:contain}
 .cast.pose .figure{transform:translateY(1.5%) scale(1.03)}
 .photo .ink{fill:#3c4642;stroke:#59655f}
 .photo .rim{stroke:#dfe2d6}
 .walker{margin-left:calc(var(--n,0)*13%)}
 .walker .figure{height:auto;top:4%}
-.thing{position:absolute;width:15%;left:44%;bottom:7%;color:#16262a}
+[data-shade]:before{content:'';position:absolute;left:17%;bottom:-1%;width:66%;height:11%;background:radial-gradient(#000 25%,transparent 70%)}
+.thing{position:absolute;width:15%;aspect-ratio:4/5;left:44%;bottom:7%;color:#16262a}
 .thing svg{width:100%;fill:#0d181b;stroke:#6d8f8b;stroke-width:4;stroke-linejoin:round}
 .thing.step1{width:11%;left:59%;bottom:24%}.thing.step2{width:7%;left:71%;bottom:40%}
-.still{background:#122526 url(./art/hall.webp) 50% 60%/cover;filter:grayscale(.8) brightness(.8)}
-.still.mirror{transform:scaleX(-1)}.still.mirror>*{transform:scaleX(-1)}
-.still.booth{background-position:20% 90%;background-size:190%}
+.still{background:#122526 50% 50%/cover;filter:grayscale(.35)}
 .choices b{flex:none}
 /* The seventh morning. */
 .after-act{border-left:3px solid var(--gold);padding-left:14px}
@@ -75,9 +76,7 @@ nav.five button{font-size:.9rem}
 .coda li{padding:7px 0;border-top:1px solid #ffffff22}
 .epilogue.week>section{overflow:auto}
 .epilogue.week .close-text{max-width:720px}
-.shift .final-art{background-position:50% 0}
-.booth-end .final-art,.second .final-art,.inside .final-art{background-position:50% 100%}
-.baggage .final-art{background-position:50% 50%}
+.epilogue.week .final-art{background-size:cover;background-position:70% 50%!important}
 /* Records. */
 .found{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px}
 .found li,.blank{color:#4c5a53;margin:0;min-height:32px}
@@ -131,9 +130,14 @@ legend{padding:0;font-weight:700}
 @media(max-height:520px) and (orientation:landscape){
   .menu{gap:7px}.launch.minor .ghost{min-height:44px}
   .sheet{padding:12px 18px}.sheet h1{font-size:22px;margin:4px 0}.sheet p{margin:.3em 0;font-size:14.5px;line-height:1.5}.sheet .row,.sheet .choice{margin-top:8px}
+  [data-panel=camera] .hint{display:none}
 }
 .bar .receipt{white-space:nowrap;min-width:max-content}
 @media(max-width:1500px){nav.five:lang(en) .icon{display:none}}
 nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
-.epilogue.week .final-art:after{background:linear-gradient(90deg,#02090ef2,#02090ecc 45%,#02090e33)}
-@media(max-aspect-ratio:1/1){.epilogue.week .final-art:after{background:linear-gradient(#020a0fb3,#030c10e6 30%,#020708f5)}}
+.epilogue.week .final-art:after{background:linear-gradient(90deg,#02090ef2,#02090eb8 42%,#02090e00 78%)}
+.epilogue.acted .final-art{filter:brightness(.42)}
+@media(max-aspect-ratio:1/1){
+  .epilogue.week .final-art{inset:0;height:auto;transform:none;background-size:auto 56%;background-position:92% 0!important}
+  .epilogue.week .final-art:after{background:linear-gradient(#020a0f40,#030c1026 26%,#02090ef0 50%,#02090e 56%)}
+}

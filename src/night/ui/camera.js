@@ -39,7 +39,7 @@ const stampTime=(c,frame,hits)=>dateOf(app.s).slice(2).replaceAll('.','·')+'   
 export function camera(c,faces,frame=0,opened=false,hits=0,loose=[],still=false){
   return `<div class="monitor ${opened?'open':''}" data-state="pending">
     <div class="door"></div>
-    ${faces.slice(0,3).map((f,i)=>`<i aria-hidden="true" class="walker step${frame}" data-face="${f}" style="--n:${i}" ${frame<3?'':'hidden'}>${typeof f==='string'?cast.figure(f,true):''}</i>`).join('')}
+    ${faces.slice(0,3).map((f,i)=>`<i aria-hidden="true" class="walker step${frame}" data-face="${f}" ${c.view?.shadows?.includes(i)?'data-shade':''} style="--n:${i}" ${frame<3?'':'hidden'}>${typeof f==='string'?cast.look(f,'-walk'):''}</i>`).join('')}
     ${loose.map((id,i)=>`<i aria-hidden="true" class="thing thing-${id}" data-thing="${id}" style="--n:${i}" ${still?'':'hidden'}>${cast.thing(id)}</i>`).join('')}
     <b>● REC &nbsp; CH 06</b><time>${stampTime(c,frame,hits)}</time>
     <span class="feed-status" role="status"></span>

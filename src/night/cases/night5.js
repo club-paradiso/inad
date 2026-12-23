@@ -128,7 +128,7 @@ const child={
   files:[
     doc('minor','보호자 없는 어린이 서류','Unaccompanied minor form','성명 | 신하늘, 6세\n보호자 | 신옥분 (할머니)\n만나는 곳 | 도착장 2번 기둥\n확인 | 전화 필요','Name | Shin Haneul, 6\nGuardian | Shin Okbun (grandmother)\nMeeting at | arrivals, pillar 2\nConfirm | phone call needed'),
     doc('pa5','안내방송 송출 기록','PA broadcast log','시각 | 02:07\n보낸 곳 | 제2방송실\n문구 | “하늘아, 이리 와. 여기 안 심심해.”\n전원 | 차단','Time | 02:07\nSent from | PA room 2\nText | “Haneul, come here. It’s not boring here.”\nPower | cut off'),
-    doc('pillar','도착장 2번 기둥 카메라','Pillar 2 camera','시각 | 02:09\n인원 | 0명\n바닥 | 작은 신발 자국, 기둥 뒤에서 방송실까지','Time | 02:09\nCount | 0\nFloor | small shoe prints, from the pillar to the PA room',{feed:true,scene:'hall',src:'cctv2'})
+    doc('pillar','도착장 2번 기둥 카메라','Pillar 2 camera','시각 | 02:09\n인원 | 0명\n바닥 | 작은 신발 자국, 기둥 뒤에서 방송실까지','Time | 02:09\nCount | 0\nFloor | small shoe prints, from the pillar to the PA room',{feed:true,scene:'pillar',src:'cctv2'})
   ],
   acts:[
     deed('guardian','할머니에게 전화하기','Phone the grandmother','보호자 확인 통화','Guardian confirmed','성명 | 신옥분 (할머니)\n위치 | 버스가 늦어 02:20 도착\n비밀 말 | 감자떡\n만나는 곳 | 2번 기둥 말고 06번 앞으로 바꿈','Name | Shin Okbun (grandmother)\nLocation | bus delayed, here at 02:20\nSecret word | potato cake\nMeeting at | booth 06, not pillar 2',{needs:'minor',on:'phone',src:'home',cost:1}),
