@@ -74,3 +74,10 @@ export function playWeek(ruler,level=1,onNight=()=>{}){
   while(nextDay(save)<=7){[save,s]=playNight(save,ruler);onNight(s,save);}
   return {save,s,end:finale(s)};
 }
+
+// The last inspection decides the ending; everything before it is played as well as it can be.
+export const endgame=mode=>x=>{
+  if(current(x).id!=='self')return best(x);
+  const all=outcomes(x);
+  return (mode==='copy'?all.find(o=>o.s.result.breach):all.find(o=>o.mode===mode&&!o.s.result.breach)).s;
+};

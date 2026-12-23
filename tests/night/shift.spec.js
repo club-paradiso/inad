@@ -195,7 +195,7 @@ test('short Safari viewport keeps the stamp legible and exit controls on screen 
   try{
     await p.goto('./');
     const tap=async(...keys)=>{for(const k of keys)await button(p,k).tap()};
-    const gold=await button(p,'begin').evaluate(el=>getComputedStyle(el).backgroundImage);
+    const gold=await button(p,'campaign').evaluate(el=>getComputedStyle(el).backgroundImage);
     await tap('audio','begin','scan','ask:where','tab:stamp','choose:admit','ink');
     const stamp=button(p,'stamp');
     await expect(stamp).toBeEnabled();

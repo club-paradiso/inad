@@ -251,6 +251,8 @@ export default {
         {id:'van',van:1,title:line('차를 보낼게요. 혼자 들지 마세요.','Take a car. Don’t lift it alone.'),reply:line('(한 시간 뒤) 가져왔어요. 저울에 올리니까 0이네요. 이럴 줄 알았어.','(an hour later) Got it. Zero on the scale. Figures.'),sets:[{flag:'bagIn',to:false},{flag:'bagSealed'},{add:['breachs',-1]},{add:['sunim',1]}]},
         {id:'no',title:line('오늘은 차를 아껴야 해요.','I need the cars tonight.'),reply:line('…네. 애들한테 자리 옮기라고 할게요.','…Okay. I’ll tell the children to move.'),sets:[{add:['sunim',-1]}]}]}
   ],
+  // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
+  moments:[{at:2,cue:'lamp',level:2},{at:5,cue:'lamp',level:1}],
   roster:[interp,courier,double05,choir,sisters,mother,repair],
   close:[
     when('^courier=admit','해진의료원에서 팩스가 왔다. “아이, 눈 떴습니다.” 보낸 시각 05:31.','A fax from Haejin Medical. “The child’s eyes are open.” Sent 05:31.'),

@@ -1,16 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nights} from './helpers/nights.js';
-import {playWeek,playNight,best,outcomes,investigate,compareAll,stamp,options,rng} from './helpers/players.js';
+import {playWeek,playNight,best,outcomes,investigate,compareAll,stamp,options,rng,endgame} from './helpers/players.js';
 import {act,current,rows,words,replay,initial,nightOf,exchange,evidence,practice,rulings,flagValue,questions} from '../../src/night/engines/shift.js';
 import {fresh,finale,openNight,closeNight,hold,resume,rewind,recall,readable,adopt,coda,carryInto,nextDay} from '../../src/night/engines/campaign.js';
 import {tokens} from '../../src/night/engines/conditions.js';
 
-const endgame=mode=>x=>{
-  if(current(x).id!=='self')return best(x);
-  const all=outcomes(x);
-  return (mode==='copy'?all.find(o=>o.s.result.breach):all.find(o=>o.mode===mode&&!o.s.result.breach)).s;
-};
 const wrong=x=>{const o=outcomes(x).filter(y=>y.s.result.harm&&!y.s.result.breach);return (o[0]||outcomes(x)[0]).s;};
 const breach=x=>{const o=outcomes(x).filter(y=>y.s.result.breach);return (o[0]||outcomes(x)[0]).s;};
 

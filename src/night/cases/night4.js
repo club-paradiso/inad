@@ -245,6 +245,8 @@ export default {
         {id:'van',van:1,title:line('차 보낼게요.','Take a car.'),reply:line('묶었어요. 이번엔 손잡이가 두 개더라고요. 하나는 안에서 잡고 있고.','Got it. It had two handles this time. One of them was being held from the inside.'),sets:[{flag:'bagIn',to:false},{flag:'bagSealed'},{add:['breachs',-1]},{add:['sunim',1]}]},
         {id:'no',title:line('오늘도 차가 모자라요.','I’m short on cars again.'),reply:line('…알겠어요. 휴게실 문에 못질이라도 할게요.','…Fine. I’ll nail the door shut.'),sets:[{add:['sunim',-1]}]}]}
   ],
+  // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
+  moments:[{at:3,cue:'lamp',level:1},{at:6,cue:'knock',level:2}],
   roster:[exam,late,clock,mirror,survivor,manifest,locker],
   close:[
     when(['@box06'],'모자 안쪽에 이름이 두 개 적혀 있다. 배순호. 그 옆에 작게, 누나 것 아님.','Two lines are written inside the cap. Bae Sunho. And smaller, beside it: not my sister’s.'),

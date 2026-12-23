@@ -268,6 +268,8 @@ export default {
         {id:'go',title:line('가까이 가서 봐 주실래요?','Could you go take a look?'),reply:line('…가 보겠습니다. (한참 뒤) 이름이 바뀌었습니다. 제 이름입니다. 돌아가겠습니다. 확인.','…I’ll go. (a long pause) The name changed. It’s mine. I’m coming back. Confirm.'),sets:[{add:['doyun',-1]},{flag:'doyunNamed'}]}],
       missed:[{add:['doyun',-1]}]}
   ],
+  // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
+  moments:[{at:5,if:'@bagLeft',cue:'knock',level:1},{at:3,cue:'lamp',level:2}],
   roster:[umbrella,grip,proxy,dog,greeter,cleaner],
   close:[
     when('^grip+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),

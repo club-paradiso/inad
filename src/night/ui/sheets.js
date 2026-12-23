@@ -1,0 +1,48 @@
+// Dialog contents: briefing, settings, warnings. The controller opens and closes them.
+import {app,t,tr,num,week,levels,fears} from './app.js';
+import {btn} from './parts.js';
+import {icon} from './visuals.js';
+import {line} from '../lines.js';
+import {nightOf} from '../engines/shift.js';
+
+const rules=[
+  line('여권을 스캔하고 한 가지 이상 질문하세요. 입국 도장은 현재 승인 명단 전원에게 문을 엽니다. 찍기 직전 인원과 좌석을 확인하세요.',
+    'Scan and ask at least one question. Your stamp opens the gate for everyone on the current list. Check the seats and count before stamping.'),
+  line('최초 접수표는 바뀌지 않습니다. 자료와 진술에서 핀을 눌러 두 출처를 대조하세요. 대조 탭에서 다시 볼 수 있습니다.',
+    'The paper slip never changes. Pin two different sources from files or testimony. Revisit them in Compare.'),
+  line('빈 좌석에 붙는 것은 불허하면 다른 줄로 옮겨갑니다. 접수 후 이름이 늘었다면 출발지 원장과 대조하세요. 분리한 행만 국경 밖에 남고 나머지는 모두 통과합니다.',
+    'A stowaway denied entry can move to another line. Check additions against departure sales. Separating a row keeps it out and admits ALL other rows.'),
+  line('격리실은 한 자리입니다. 인계 전까지 승객과 동반인 모두 대기합니다. 사망 기록이 보이면 당사자에게 알리지 말고 인계하세요. 만실이면 기록을 확인한 뒤 옛 표에 대해 물어 야간 인계선을 여세요.',
+    'There is one holding room. Referral detains the whole party. Refer deceased travelers discreetly. If full, check the death record and ask about the old ticket for the night escort.'),
+  line('사람을 대신해 타는 것은 앞서 들은 말을 따라 합니다. 시간과 목소리를 확인하고 사칭자는 불허하세요. 단순한 착오에는 다시 설명할 기회를 주세요.',
+    'An impostor in a stolen seat repeats what it hears. Verify times and voices. Deny impostors. Give genuine travelers a chance to explain discrepancies.')
+];
+export function guide(){
+  const later=week()&&app.s.day>1, night=week()?nightOf(app.s):null;
+  // From the second night the briefing starts with tonight's notes. The standing rules stay below.
+  const list=[...(night?.memo||[]),...(later?[rules[0],rules[1]]:rules)];
+  return [t('야간 인계 메모','Night briefing'),`<div class="manual"><small>HJX &nbsp; / &nbsp; 06 &nbsp; · &nbsp; ${night?night.date:'2008.11.10'}</small>${list.map((r,i)=>`<p><b>${num(i+1)}</b>${tr(r)}</p>`).join('')}</div>`,'paper-dialog'];
+}
+export const saveWarning=()=>t('기존 저장을 읽을 수 없거나 다른 창에서 진행 중입니다. 저장을 보호하려고 이 탭에서만 진행합니다. 새로 고침하면 이번 진행은 사라집니다.','Save unavailable, incompatible or changed in another tab. This run stays in memory only. Reloading will discard it.');
+const onoff=v=>`<b>${v?'ON':'OFF'}</b>`;
+const picker=(cmd,items,now,label)=>`<fieldset><legend>${label}</legend><div class="pick3">${items.map((x,i)=>btn(cmd+':'+i,tr(x.name),'',`aria-pressed="${i===now}"`)).join('')}</div><p>${tr(items[now].note)}</p></fieldset>`;
+export function options(){
+  const inShort=app.s&&!week()&&app.screen!=='start';
+  const level=app.level(), running=week()&&!app.s.trial&&app.screen==='desk'&&app.s.level!==level;
+  return [t('설정','Settings'),`<div class="options">
+    ${inShort?'':picker('level',levels,level,t('난이도','Difficulty'))+(running?`<p class="soon">${t('다음 승객부터 바뀐다. 이미 끝낸 심사는 그대로 둔다.','Changes from the next passenger. Finished inspections stay as they are.')}</p>`:'')}
+    ${picker('fear',fears,app.fear,t('공포 연출','Atmosphere'))}
+    ${btn('lang',`Language / 언어 <b>${t('한국어','English')} ⇄</b>`)}
+    ${btn('audio',t('소리','Sound')+onoff(app.sound))}
+    ${btn('volume',t('음량','Volume')+`<b>${'▮'.repeat(app.volume)}${'▯'.repeat(4-app.volume)}</b>`,'',`aria-label="${t('음량','Volume')} ${app.volume}/4"`)}
+    ${btn('captions',t('소리 자막','Sound captions')+onoff(app.captions))}
+    ${btn('motion',t('동작 줄이기','Reduce motion')+onoff(app.reduced))}
+    ${btn('contrast',t('고대비','High contrast')+onoff(app.contrast))}
+    ${btn('large',t('큰 글자','Large text')+onoff(app.large))}
+    ${app.screen!=='start'?btn('home',t('제목 화면','Title screen')+icon('arrow')):''}
+    <p>${app.blocked()?saveWarning():t('이 브라우저에 자동 저장됩니다. 심사 중에 다시 열면 확인한 자료와 결정이 남습니다. 연습은 저장하지 않습니다.','Auto-saves records and decisions in this browser. Practice does not affect your shift.')}</p>
+    <small>INAD &nbsp; / &nbsp; NIGHT SHIFT</small></div>`];
+}
+export const ask=(title,body,yes,label)=>[title,`${body.map(x=>`<p>${x}</p>`).join('')}
+  <div class="row">${btn('close',t('취소','Cancel'),'ghost')}${btn(yes,label,'gold')}</div>`];
+export const askReset=()=>ask(t('새 근무','New shift'),[t('현재 근무와 일지를 덮어쓰고 처음부터 시작할까요?','Replace this shift and its journal and start over?')],'fresh',t('처음부터','Restart'));

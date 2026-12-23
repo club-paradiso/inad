@@ -281,6 +281,8 @@ export default {
         {id:'rest',title:line('내일은 쉬셔도 돼요.','You can take tomorrow off.'),reply:line('안 쉬어요. 내일이 그날이잖아요. 짐 찾으러 올 사람들이 있을 거예요.','I won’t. Tomorrow’s the day. There’ll be people coming for their bags.'),sets:[{add:['sunim',1]}]},
         {id:'ready',title:line('내일, 짐을 다 꺼내 놓아 주세요.','Tomorrow, please set everything out.'),reply:line('…네. 이름표 보이게요. 열아홉 개, 전부.','…Yes. Name tags showing. All nineteen.'),sets:[{add:['sunim',1]},{flag:'bagsReady'}]}]}
   ],
+  // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
+  moments:[{at:3,cue:'lamp',level:1},{at:5,cue:'knock',level:2}],
   roster:[badge,auditor,couple,seomungi,seal,journalist,quitting],
   close:[
     when('^seal+breach','서랍 속 도장이 말라 있다. 오늘 일곱 번 찍었는데, 인주를 묻힌 자국이 없다.','The stamp in your drawer is dry. You used it seven times tonight, but there’s no trace of ink.'),

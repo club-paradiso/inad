@@ -34,15 +34,16 @@ export function resume(save){
   if(!run||!known(run.day))return null;
   return replay(run.events,{day:run.day,level:run.level,carry:carryInto(save,run.day)});
 }
+// `save.level` is the level the player wants next; the running night keeps its own.
 export function hold(save,s){
   if(s.trial)return save;
-  return {...save,level:s.level,run:{day:s.day,level:s.start.level,events:s.events}};
+  return {...save,run:{day:s.day,level:s.start.level,events:s.events}};
 }
 export function closeNight(save,s){
   if(s.trial||s.phase!=='end'||save.nights.some(n=>n.day===s.day))return save;
   const night={day:s.day,level:s.start.level,events:s.events,out:leave(s)};
   const end=finale(s);
-  return {...save,level:s.level,nights:[...save.nights,night],run:null,
+  return {...save,nights:[...save.nights,night],run:null,
     endings:end&&!save.endings.includes(end.id)?[...save.endings,end.id]:save.endings};
 }
 // Start one night over. Every later night depended on it, so those go too.

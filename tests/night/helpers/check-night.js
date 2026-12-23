@@ -38,6 +38,10 @@ export function checkNight(night,world){
   for(const key of ['title','open','openMore'])text(key,night[key]);
   if(!night.final){text('close',night.close);text('closeMore',night.closeMore);}
   night.memo.forEach((m,i)=>text('memo '+i,m));
+  for(const m of night.moments||[]){
+    cond('moment '+m.at,m.if,[],[]);
+    if(!(m.at>0&&m.at<night.roster.length)||!['knock','lamp'].includes(m.cue)||![1,2].includes(m.level))say('moment',JSON.stringify(m));
+  }
   let clock='00:00';
   night.roster.forEach((c,at)=>{
     const w=c.id;

@@ -271,6 +271,8 @@ export default {
         {id:'busy',title:line('지금은 근무 중이라 끊을게.','I’m working. I have to go.'),reply:line('…네. 아저씨도 밥 먹어요.','…Okay. You should eat something too.'),sets:[]}],
       missed:[{add:['doyun',-1]}]}
   ],
+  // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
+  moments:[{at:2,cue:'knock',level:1},{at:5,cue:'lamp',level:2}],
   roster:[heart,witness,sealed,child,molt,convoy,greeter2],
   close:[
     when('@baby','해진의료원에서 팩스가 왔다. “04:40 · 3.1kg · 산모 건강함.” 아래에 볼펜으로, 이름은 아직.','A fax from Haejin Medical. “04:40. 3.1 kg. Mother well.” Below it in pen: no name yet.'),
