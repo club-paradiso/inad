@@ -118,3 +118,77 @@ nav button:last-child{flex:1.2}
   .footage .row>button{font-size:14px;padding:5px;gap:4px}
   .footage .monitor time{font-size:10px;white-space:nowrap}
 }
+/* Keep the controls reachable with browser bars visible and during rotation. */
+html{-webkit-text-size-adjust:100%}
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
+button:active:not(:disabled){filter:brightness(1.1)}
+.pane,.reader,.after>section,.end,dialog{overscroll-behavior-y:contain}
+@media (pointer:coarse),(max-width:760px){
+  .subject .portrait,.prop,.glass .book{filter:none}
+  .rain{animation:none}
+  .beacon{left:0;filter:none;animation:mobile-sweep 28s linear infinite,light 1.7s ease-in-out infinite}
+  .after .hall,.report .hall{filter:none;opacity:.3}
+  .glass i{top:9%;height:82%;background:linear-gradient(var(--lit) 2px,transparent 2px);box-shadow:none;animation:mobile-scan 1.45s ease-in-out alternate infinite}
+  .strip{gap:5px;margin-bottom:9px}
+  .strip button{padding:5px 9px}
+  .pin{font-size:14px;flex-shrink:0}
+  .decision .subhead{margin:12px 0 7px}
+  .decision p{font-size:14px;line-height:1.45}
+  .decision .sign{margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+  .decision .sign b{grid-column:1/-1}
+  .decision .sign button{padding:6px 8px;gap:3px;font-size:14px;min-height:52px}
+  .decision .sign .prop{width:43px}
+  .decision .sign .ghost{border:1px solid var(--wire)}
+  .decision .sign .commit{background-clip:padding-box}
+  .sealed .sign:after{top:65%}
+  #signal:not(:empty){bottom:calc(var(--safe) + 60px);font-size:14px;padding:7px 12px}
+}
+@keyframes mobile-scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes mobile-sweep{0%{transform:translateX(85%)}42%{transform:translateX(665%)}45%,100%{transform:translateX(920%)}}
+@media (max-width:760px) and (orientation:portrait){
+  .pane{padding:9px 12px}
+  .rulings{gap:6px}
+  .sign .commit .prop{width:36px}
+  .decision .rows{margin-top:5px}
+  .decision .between{gap:4px}
+  .after .footage{padding:12px}
+  .footage .memo{line-height:1.4}
+  .footage .memo hr{margin:4px 0}
+  .footage .echo{min-height:1.4em}
+  .footage .row{margin-top:9px}
+  .journal{padding:16px}
+  .journal .entry .between{flex-wrap:wrap;gap:2px 12px}
+}
+@media (max-height:600px) and (orientation:portrait){
+  .person{flex-basis:30dvh}
+  .titleblock{width:min(71vw,48dvh)}
+  .intro{gap:2.5dvh}
+  .subtitle{font-size:min(4.5vw,3dvh)}
+  .episode{margin-top:9px}
+  .words{max-height:14dvh}
+  .footage .monitor{max-height:29dvh;margin:6px auto}
+  .footage .memo{font-size:12px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .decision .sign{margin-top:7px}
+  .rulings{gap:5px}
+  .footage .monitor{max-height:44dvh}
+  .epilogue>section{padding:4dvh var(--gutter)}
+  .epilogue h1,.epilogue p{margin:.18em 0}
+  .epilogue button{margin-top:7px}
+}
+@media (max-width:680px) and (orientation:landscape){
+  nav .icon,.scanner .icon,.footage button .icon{display:none}
+  .scanner .gold{font-size:13px;padding:8px 9px}
+  .footage{gap:4px 9px}
+  .footage .row>button{font-size:13px}
+  .pane{padding:7px}
+  .decision .sign .prop{display:none}
+}
+@media (pointer:coarse),(max-width:760px){
+  main:not(.start) .beacon{display:none}
+  .desk .rain,.after .rain,.report .rain{display:none}
+  .gate-image,.walker img{max-width:none}
+  .monitor .walker{filter:none}
+}

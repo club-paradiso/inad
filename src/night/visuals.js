@@ -24,10 +24,3 @@ export const logo=`<svg class="word" role="img" aria-label="INAD" viewBox="0 0 3
 <path fill="#f8b362" d="M204 68L217 109L204 102L191 109Z"/>
 <path d="M384 0h10v8h-10zM384 17h10v8h-10zM384 34h10v8h-10zM384 51h10v8h-10zM384 68h10v8h-10zM384 85h10v8h-10zM384 102h10v8h-10z" opacity=".65"/>
 </svg>`;
-export function camera(c,person,frame=0,opened=false,hits=0){
-  return `<div class="monitor ${opened?'open':''}" aria-hidden="true">
-    <div class="door"></div>
-    ${person?`<i class="walker step${frame}" style="background-position:${c.face%3*50}% ${c.face<3?0:100}%"></i>`:''}
-    <b>● REC &nbsp; CH 06</b><time>08·11·10 &nbsp; ${c.time}:${hits===2?38:hits===1?36:32+frame}</time>
-  </div>`;
-}
