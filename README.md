@@ -1,3 +1,54 @@
+# INAD — NIGHT SHIFT
+
+**야간근무 · 제1화 명단에 없는 사람**
+
+탑승객은 189명이었다. 도착한 것은 190이었다.
+
+2008년 11월 10일, 해진국제공항 06번 창구를 맡는다. 입국 도장을 찍는 순간 승인 명단 전원에게 문이 열린다. 여권을 스캔하고, 여행객에게 묻고, 두 출처를 고정해 대조한 뒤 심사를 결정한다. 근무 지침은 책 아이콘에서 언제든 다시 볼 수 있다.
+
+![06번 창구에서 시작하는 야간근무](docs/night/screens/1440-title.webp)
+
+## 시작
+
+Node.js 20 이상과 npm으로 저장소 루트에서 실행한다. 첫 화면은 [http://127.0.0.1:4175/](http://127.0.0.1:4175/)에 있다.
+
+```sh
+npm ci
+npm run dev
+```
+
+- 한국어가 기본이다. 우측 상단 설정에서 언어, 소리, 동작 줄이기를 바꿀 수 있다. 키보드에서는 Tab으로 이동하고 Enter 또는 Space로 고른다. Esc로 설정을 열고 대화창을 닫는다.
+- 새로운 진행은 이 브라우저와 주소에만 저장한다. 새로고침하면 확인한 진술과 기록, 확정한 결정까지 복원한다. 도장 확정 전의 임시 선택은 다시 한다. 사건 연습은 본편의 일지를 덮어쓰지 않는다.
+- 실제 기관·인물과 무관한 창작 게임이다. 외부 API, 카메라, 마이크, 회원 가입이 필요 없다.
+
+## 개발과 검증
+
+기본 경로 `/`는 `src/night/` 한 작품만 연다. `npm run build`가 `dist/`와 루트의 `index.html` 미러를 생성한다. 소스는 `src/night/index.html`, `game.js`, `cases.js`, `engines/shift.js`, `sound.js`에 있다. 릴리스 파일은 `node scripts/static-server.js dist 4173`로 별도 확인할 수 있다.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run qa
+INAD_BROWSER=firefox INAD_PORT=4383 npm run test:e2e
+INAD_BROWSER=webkit INAD_PORT=4381 npm run test:e2e
+```
+
+- [첫 근무 관찰 가이드](docs/night/PLAYTEST.md)와 [10인 관찰표](docs/night/OBSERVATIONS.csv)
+- [확인한 환경, 오류 수정, 플레이 화면](docs/night/QA.md)에는 일부 장면이 공개된다.
+- [개발자용 사건표와 결말 조건](docs/night/DESIGN.md)은 스포일러를 포함한다.
+
+## 원작 보존
+
+작업 브랜치는 `codex/inad-night-shift-reboot`다. 원작을 비교할 때는 현재 작업 파일을 바꾸지 않고 별도 디렉터리로 체크아웃한다.
+
+```sh
+git worktree add --detach ../inad-v13 42b2f196e9ad7eeba871799bf1c76fdfd6e78914
+```
+
+변경 브랜치에서 기존 검사만 재현하려면 별도 작업 사본에서 `npm run build:v13`, `npm run test:v13:integrity`, `npm run test:v13:e2e`를 차례대로 실행한다. 빌드 결과가 같은 위치를 쓰므로 이후 `npm run build`로 야간근무를 다시 생성한다. 구형 저장 키, `legacy/v6.1/`, 구형 엔진과 법률 기준의 버전 번호는 보존한다.
+
+<details>
+<summary>아카이브 · 아래 설명, 주소와 명령은 리부트 전 v13 문서에 해당한다.</summary>
+
 # INAD — 입국심사관 시뮬레이션 (v13.0)
 
 Fictional immigration-inspection simulation (Korean UI with a selectable English UI, vanilla HTML/CSS/JS, modular static web application). One DOM adapts from 320px phones to 1440px+ workstations (승객 · 인터뷰 · 자료 · 판단 task navigation on phones, workspace + inspector on tablets, three-zone desk on desktop).
@@ -40,3 +91,5 @@ The credential is read only by the Vercel server function and is never bundled i
 - ICN T2: 인천국제공항공사 여객편 운항현황(다국어), data.go.kr `15095093`
 - Live flight data only changes bounded queue/arrival and field-event pressure. It never changes entry requirements, traveler risk, or legal outcomes.
 - Airport load targets, difficulty ratings, simulated booths and gameplay multipliers are fictional balancing values, not published staffing/capacity metrics.
+
+</details>
