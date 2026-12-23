@@ -132,7 +132,7 @@ legend{padding:0;font-weight:700}
   .menu{gap:7px}.launch.minor .ghost{min-height:44px}
   .sheet{padding:12px 18px}.sheet h1{font-size:22px;margin:4px 0}.sheet p{margin:.3em 0;font-size:14.5px;line-height:1.5}.sheet .row,.sheet .choice{margin-top:8px}
 }
-.bar .receipt{white-space:nowrap}
+.bar .receipt{white-space:nowrap;min-width:max-content}
 @media(max-width:1500px){nav.five:lang(en) .icon{display:none}}
 nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
 .epilogue.week .final-art:after{background:linear-gradient(90deg,#02090ef2,#02090ecc 45%,#02090e33)}
