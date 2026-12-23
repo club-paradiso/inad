@@ -1,13 +1,11 @@
 // Original fiction. Each observation has a source. Hidden records are never offered as pins.
-export const line = (ko, en) => [ko,en];
-export const q = (id, ko, en, reply, translation, needs='', pose=false) =>
-  ({ id, title:line(ko,en), body:line(reply,translation), needs, pose });
-export const doc = (id, ko, en, body, translation) =>
-  ({id,title:line(ko,en),body:line(body,translation)});
-export const match = (a,b,ko,en) => ({a,b,body:line(ko,en)});
+import {line,q,doc,match,when} from './lines.js';
+export {line,q,doc,match};
 
 export const companion = {
   id:'red', face:2, kind:'host', time:'01:42', seat:'27A', booking:'F2K19',
+  rows:[{seat:'27A',role:'human'},{seat:'27B',role:'cling',any:true,name:line('성명 미입력','No name')}],
+  sets:[{if:'=deny',flag:'moved27'},{if:['=split','!>27B'],flag:'sora'},{if:'=admit',flag:'inside27'},{if:'=hold',flag:'held27'}],
   name:line('한소라','Han Sora'), passport:'H 671043', born:'1980.11.09',
   first:line('혼자 왔어요. 그런데 아까부터 다들 제 일행이 어디 있냐고 물어보시네요.',
     'I came alone. Why does everyone keep asking where my friend is?'),
@@ -48,6 +46,7 @@ export const companion = {
 
 const father = {
   id:'father',face:0,kind:'human',time:'01:17',seat:'11C',booking:'M5J20',
+  sets:[{if:'=admit',flag:'myeongsu'}],
   name:line('오명수','Oh Myeongsu'),passport:'H 258711',born:'1954.03.22',
   first:line('이거 여기 올려놓으면 돼요? 딸애는 저쪽 줄에 섰는데.','Do I put this down here? My daughter’s in the other line.'),
   questions:[
@@ -80,6 +79,7 @@ const father = {
 
 const clerk = {
   id:'clerk',face:1,kind:'human',time:'01:29',seat:'04D',booking:'E81LA',
+  sets:[{if:'=admit',flag:'taeseok'}],
   name:line('문태석','Moon Taeseok'),passport:'H 145216',born:'1979.07.16',
   first:line('예약자는 제가 아닌데, 방은 제 거 맞아요. 여기 확인서요.','I didn’t book the room, but it’s for me. Here’s the voucher.'),
   questions:[
@@ -114,10 +114,10 @@ const clerk = {
 };
 
 const returnee = {
-  id:'returnee',face:3,kind:'return',time:'02:08',seat:'08B',booking:'S0605',
+  id:'returnee',face:3,kind:'return',role:'spirit',time:'02:08',seat:'08B',booking:'S0605',
   name:line('윤금옥','Yun Geumok'),passport:'H 030445',born:'1930.05.04',
   first:line('바람이 세서 배 대신 비행기를 탔지. 얘, 지금도 터미널 앞에 버스 서니?','Too windy for the ferry. Dear, does the bus still stop out front?'),
-  handover:['civil','old'],
+  handover:['civil','old'],sets:[{if:'=hold',flag:'momHome'}],
   questions:[
     q('bus','어디까지 가세요?','Which stop do you need?',
       '소금밭 지난 첫 정류장. 아들이 우산 들고 마중 나온댔어.',
@@ -151,7 +151,9 @@ const returnee = {
 
 const record=(s,id)=>s.history.find(r=>r.id===id);
 const family = {
-  id:'family',face:4,kind:'family',time:'02:31',seat:'18F',booking:'M5J20',
+  id:'family',face:4,kind:'family',time:'02:31',seat:'18F',booking:'M5J20',slipTo:'escape',
+  rows:[{seat:'18F',role:'human'},{seat:'27B',role:'cling',any:true,if:'@moved27',name:line('성명 미입력','No name')}],
+  sets:[{if:'>18F',flag:'yujin'},{if:['@moved27','=split','!>27B'],flag:'late27'}],
   name:line('오유진','Oh Yujin'),passport:'H 791031',born:'1984.06.18',
   first:s=>record(s,'father').visible?
     line('아빠 먼저 갔죠? 노란 점퍼 입고, 이만한 통 하나 들고.','Was Dad here? Yellow windbreaker, carrying a tube about this long?'):
@@ -185,13 +187,15 @@ const family = {
     match('bag','tags','저보다 액자 값 걱정을 더 하신다니까요.','He worries more about the price of that frame than I do.'),
     match('sales','live2','아빠하고 저. 우리 둘이 다예요.','Dad and me. Just us.'),
     match('paper','live2','처음에는 한 명으로 찍혔는데 저 숫자, 왜 바뀌었죠?','It said one at first. Why did that number change?')],
+  linksPlus:[match('familyFile','tags','11C, 네. 원통 이름표에도 제가 그렇게 적었어요.','11C, yes. I wrote it on the tube myself.')],
   truth:r=>r.extra?line('가족은 맞지만 앞서 불허한 27B가 옮겨 왔다. 27B만 분리해야 한다. 전원 불허하면 다른 창구로 도망친다.',
     'She is his daughter. The denied 27B moved here. Separate it alone. Another blanket denial sends it through the neighboring booth.'):
     line('약속과 예약이 일치하는 실제 가족이다. 오유진 한 명을 허가하면 된다.',
       'The plan and booking match. Yujin can go through alone.')
 };
 const mimic = {
-  id:'copy',face:5,kind:'copy',time:'03:17',seat:'16A',booking:'A193C',
+  id:'copy',face:5,kind:'copy',role:'threat',time:'03:17',seat:'16A',booking:'A193C',
+  sets:[{if:'+breach',flag:'copyIn'}],
   name:line('이진우','Lee Jinwoo'),passport:'H 104877',born:'1970.02.16',
   first:s=>record(s,'red').target==='27A'?
     line('아무도 안 지나갔는데, 문이 열렸죠? 저도 봤어요.','The gate opened for nobody, didn’t it? I saw that, too.'):
@@ -236,7 +240,36 @@ const mimic = {
   links:[match('timeline','when','한 시 십칠 분. 한 시 십칠 분. 한 시 십칠 분.','One seventeen. One seventeen. One seventeen.'),
     match('tape','reason','출장입니다. 출장입니다. 아버지 생신이요.','Business. Business. My dad’s birthday.'),
     match('archive','when','제가 먼저 가면 삶은 달걀 두 개 사놓기로 했어요.','If I get there first, I’m to buy two boiled eggs.')],
+  linksPlus:[match('timeline','archive','한 번 더 들려주시면, 제가 더 잘할 수 있는데요.','Play it once more. I can do it better.'),
+    match('timeline','sales','늦게 들어온 게 죄는 아니잖아요. 자리는 맞게 앉았고요.','Coming in late isn’t a crime. I sat in the right seat.')],
   truth:line('16A는 탑승자를 대신했다. 본인이 주장한 첫 심사 시각과 입장 기록이 다르고 다른 사람들의 호흡까지 베꼈다. 불허하거나 격리할 수 있었다.',
     '16A replaced a passenger. The timeline contradicts the first interview claim. The tape repeats other voices. Deny entry or contain him.')
 };
 export const roster=[father,clerk,companion,returnee,family,mimic];
+
+// The first night. The short episode uses only the roster; the campaign adds the rest.
+export const firstNight={
+  day:1,date:'2008.11.10',flight:'KP 417',roster,
+  title:line('빈 좌석','Empty seats'),
+  open:line('해진공항 국제선. 자정이 넘으면 06번 창구만 열어 둔다. 오늘부터 당신 자리다. 의자 등받이에 누가 만든 허리 받침이 묶여 있다.',
+    'Haejin Airport, international arrivals. After midnight only booth 06 stays open. As of tonight it’s yours. Someone has tied a homemade cushion to the back of the chair.'),
+  openMore:line('안내방송이 승객 이름을 부른다. 실제보다 한 명 많이.','The PA is calling passengers. It keeps calling one too many.'),
+  memo:[
+    line('명단에 있는 사람 수와 창구 앞에 선 사람 수를 비교할 것.','Compare the number on the list with the number standing in front of you.'),
+    line('허가 도장은 명단에 있는 모두에게 문을 열어 준다.','An admission stamp opens the gate for everyone on the list.'),
+    line('격리실은 한 자리뿐이다.','The holding room has one place.')],
+  calls:[{id:'doyun1',at:3,title:line('내선 05 · 강도윤','Ext. 05 · Kang Doyun'),
+    body:line('05번 강도윤입니다. 옆 창구요. 오늘은 방송이 한 명씩 더 부릅니다. 명단부터 열어 보시는 게 좋습니다. 확인.','Kang Doyun, booth 05. Next to you. The PA calls one extra tonight. Best to open the list first. Confirm.'),
+    choices:[
+      {id:'why',title:line('왜 한 명씩 더 부르죠?','Why does it call one extra?'),reply:line('십일월 십일만 그럽니다. 오 년째 봤습니다. …아, 아닙니다. 못 들은 걸로 해 주십시오. 확인.','Only on November tenth. I’ve seen it five years running. …No, forget I said that. Confirm.'),sets:[{flag:'askedTen'}]},
+      {id:'coffee',title:line('커피 남는 거 있어요?','Got any spare coffee?'),reply:line('두 봉 남았습니다. 저는 한 잔에 두 봉 넣습니다. …그럼 한 봉씩 하시죠. 확인.','Two sticks left. I use two per cup. …One each, then. Confirm.'),sets:[{add:['doyun',1]}]},
+      {id:'busy',title:line('나중에 얘기합시다.','Let’s talk later.'),reply:line('네. 저도 바쁩니다. …사실 안 바쁩니다. 확인.','Right. I’m busy too. …I’m not, actually. Confirm.'),sets:[]}]}],
+  close:[
+    when('@inside27','02:08에 빈 차 뒷좌석 안전벨트가 채워졌다고 택시 회사에서 전화가 왔다.','A taxi company calls. At 2:08 the back seat belt fastened in an empty cab.'),
+    when('@late27','복도 끝에서 “제 여권은요?” 하고 묻는 소리가 났다. 가 보니 의자만 돌아앉아 있었다.','From the end of the hall: “What about my passport?” When you got there, one chair was facing the wrong way.'),
+    when('@held27','격리실 문을 여니 의자가 비어 있다. 앉은 자국은 두 개다.','The holding room chair is empty in the morning. The seat has been warmed twice.'),
+    when('','교대 시간. 방송이 마지막 이름을 부른다. 아무도 일어나지 않는다. 한 자리만 의자가 접혀 올라간다.','End of shift. The PA calls one last name. No one gets up. One folding seat swings shut by itself.')],
+  closeMore:[
+    when('@momHome','배순임이라는 수하물 직원이 노란 우산을 선반에 올린다. “찾으러 올 거예요. 짐은 거짓말 안 해요.”','A baggage clerk named Bae Sunim puts a yellow umbrella on the shelf. “Someone will come for it. Bags don’t lie.”'),
+    when('','의자 앞에 노란 우산이 하나 젖은 채 놓여 있다. 배순임이라는 수하물 직원이 말없이 집어 선반에 올린다.','A yellow umbrella lies wet in front of the chairs. A baggage clerk named Bae Sunim picks it up without a word and puts it on the shelf.')]
+};
