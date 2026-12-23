@@ -134,5 +134,6 @@ legend{padding:0;font-weight:700}
 }
 .bar .receipt{white-space:nowrap}
 @media(max-width:1500px){nav.five:lang(en) .icon{display:none}}
+nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
 .epilogue.week .final-art:after{background:linear-gradient(90deg,#02090ef2,#02090ecc 45%,#02090e33)}
 @media(max-aspect-ratio:1/1){.epilogue.week .final-art:after{background:linear-gradient(#020a0fb3,#030c10e6 30%,#020708f5)}}

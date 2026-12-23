@@ -13,22 +13,42 @@ test('generated release shell and archival v6.1 bytes',()=>{
   assert.match(html,/<title>INAD — Night Shift<\/title>/);
   assert.equal(digest(read('legacy/v6.1/INAD_Article12_v6_1_KR.html')),'53bee5c1a4fe72a78f5e42eca1f3de0e11623e5d2ded752e995116c742a3a812');
 });
+const later=['week','1','2','3','4','5','6','7','archive'];
+const forbidden=/INAD_SAVE_BUNDLE|startOverlay|inad-meta-v54|\/api\/|https?:\/\/(?!www\.w3\.org)/;
 test('module and stylesheet have content hashes and never boot the original desk',()=>{
-  const files=readdirSync('dist/assets');assert.equal(files.length,2);
+  const files=readdirSync('dist/assets').filter(f=>!f.startsWith('night-'));assert.equal(files.length,2);
   for(const ext of ['css','js']){
     const file=files.find(f=>f.endsWith('.'+ext)),bytes=read('dist/assets/'+file);
     assert.equal(file,(ext==='js'?'app.':'style.')+digest(bytes).slice(0,12)+'.'+ext);
     assert.ok(html.includes('"assets/'+file+'"'));
-    assert.doesNotMatch(bytes.toString(),/INAD_SAVE_BUNDLE|startOverlay|inad-meta-v54|\/api\/|https?:\/\/(?!www\.w3\.org)/);
+    assert.doesNotMatch(bytes.toString(),forbidden);
     assert.ok(gzipSync(bytes).byteLength<(ext==='js'?35000:12000));
   }
   assert.match(html,/script type="module" src=/);
   assert.match(html,/rel="stylesheet" href=/);
   assert.doesNotMatch(html,/<script[^>]*>([^<]+)|https?:\/\//);
 });
+test('the week arrives in hashed parts, one night at a time, and the first download gives nothing away',()=>{
+  const files=readdirSync('dist/assets').filter(f=>f.startsWith('night-'));
+  assert.equal(files.length,later.length);
+  const app=read('dist/assets/'+readdirSync('dist/assets').find(f=>f.startsWith('app.'))).toString();
+  let total=0;
+  for(const name of later){
+    const file=files.find(f=>f.startsWith('night-'+name+'.')), bytes=read('dist/assets/'+file);
+    assert.equal(file,'night-'+name+'.'+digest(bytes).slice(0,12)+'.js');
+    assert.ok(app.includes('./'+file),'the entry knows where '+name+' is');
+    assert.ok(!html.includes(file),'nothing of the week is loaded up front');
+    assert.doesNotMatch(bytes.toString(),forbidden);
+    const size=gzipSync(bytes).byteLength;total+=size;
+    assert.ok(size<({week:9000,archive:4000}[name]||26000),name+' is '+size);
+  }
+  assert.ok(total<150000,'the whole week is '+total);
+  for(const secret of ['두 번째 퇴근','교대 완료','수하물 기생체','인영 복제체'])assert.ok(!app.includes(secret),secret);
+});
 test('only local episode assets, complete and within budget',()=>{
-  const art=readdirSync('dist/art');
-  assert.deepEqual(art,readdirSync('src/night/art'));
+  const pictures=root=>readdirSync(root,{withFileTypes:true}).filter(f=>f.isFile()).map(f=>f.name);
+  const art=pictures('dist/art');
+  assert.deepEqual(art,pictures('src/night/art'));
   assert.ok(art.includes('hall.webp')&&art.includes('gate.webp'));
   let total=0;
   for(const name of art){
@@ -47,5 +67,7 @@ test('headers and server-side keys remain outside client code',()=>{
   assert.match(rules,/script-src 'self'; connect-src 'self'/);
   assert.match(rules,/frame-ancestors 'none'/);
   assert.match(rules,/max-age=31536000, immutable/);
-  assert.doesNotMatch(read('dist/assets/'+readdirSync('dist/assets').find(x=>x.endsWith('.js'))).toString(),/INAD_LLM|DATA_GO_KR|innerHTML\s*=\s*location/);
+  assert.match(rules,/\/assets\/night-\*/);
+  assert.match(read('vercel.json').toString(),/night-\.\*/);
+  assert.doesNotMatch(read('dist/assets/'+readdirSync('dist/assets').find(x=>x.startsWith('app.')&&x.endsWith('.js'))).toString(),/INAD_LLM|DATA_GO_KR|innerHTML\s*=\s*location/);
 });

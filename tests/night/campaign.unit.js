@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {nights} from './helpers/nights.js';
+import archive from '../../src/night/cases/archive.js';
 import {playWeek,playNight,best,outcomes,investigate,compareAll,stamp,options,rng,endgame} from './helpers/players.js';
 import {act,current,rows,words,replay,initial,nightOf,exchange,evidence,practice,rulings,flagValue,questions} from '../../src/night/engines/shift.js';
 import {fresh,finale,openNight,closeNight,hold,resume,rewind,recall,readable,adopt,coda,carryInto,nextDay} from '../../src/night/engines/campaign.js';
@@ -204,4 +206,17 @@ test('the last inspection quotes only what was really asked, and the copy gives 
     }
     assert.equal(slips,1);
   }
+});
+
+test('the record room names the same endings as night seven, and only real cases',()=>{
+  const ends=nights[6].endings;
+  assert.deepEqual(archive.endings.map(e=>e.id).sort(),ends.map(e=>e.id).sort());
+  for(const e of archive.endings)assert.deepEqual(e.title,ends.find(x=>x.id===e.id).title);
+  const ids=new Set(nights.flatMap(n=>n.roster.map(c=>c.id)));
+  assert.equal(archive.beings.length,12);
+  for(const b of archive.beings){assert.ok(b.cases.length);for(const id of b.cases)assert.ok(ids.has(id),b.name[0]+' '+id);}
+});
+
+test('the written case table is the one the game would produce',()=>{
+  execFileSync(process.execPath,['scripts/night-cases.js','--check'],{stdio:'pipe'});
 });

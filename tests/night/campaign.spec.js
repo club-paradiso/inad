@@ -1,39 +1,7 @@
 import {test,expect} from '@playwright/test';
-import {plan,perform,button,hit} from './helpers/drive.js';
-const slot='inad-night-campaign-v1', options='inad-night-options-v1';
+import {plan,perform,button,hit,sound,comfort,listen,slot} from './helpers/drive.js';
 const read=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),slot);
 const shot=async(p,id)=>{if(process.env.NIGHT_SHOTS)await p.screenshot({path:process.env.NIGHT_SHOTS+'/week-'+p.viewportSize().width+'-'+id+'.png'});};
-function listen(p){
-  const errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
-  p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  p.on('response',r=>{if(r.status()>=400||!r.url().startsWith('http://127.0.0.1:'))errors.push(r.url());});
-  return errors;
-}
-// Nothing may spill sideways, shrink under a fingertip, or sit under something else.
-async function sound(p,where){
-  const bad=await p.evaluate(()=>{
-    const out=[];
-    if(document.documentElement.scrollWidth>innerWidth)out.push('page is wider than the screen');
-    for(const el of document.querySelectorAll('main,.console,.pane,.booth,.end,.footage,.reader,.sheet,nav,.bar'))
-      if(el.scrollWidth>el.clientWidth+2)out.push(el.className+' overflows');
-    for(const b of document.querySelectorAll('button')){
-      if(!b.offsetWidth)continue;
-      const r=b.getBoundingClientRect();
-      if(r.width<43.5||r.height<43.5)out.push('small '+b.dataset.do);
-      if(b.closest('nav,.bar,header')&&!document.querySelector('dialog[open]')){
-        const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-        if(!b.contains(top))out.push(b.dataset.do+' is covered by '+top?.className);
-        if(b.scrollWidth>b.clientWidth+1)out.push('label cut: '+b.dataset.do);
-      }
-    }
-    return out;
-  });
-  expect(bad,where).toEqual([]);
-}
-// Only the comfort settings are chosen up front. The save itself is always earned by playing.
-const comfort=(p,set)=>p.addInitScript(([k,v])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(v));},[options,set]);
-
 test('all seven nights, 48 inspections, by clicking alone',async({page:p})=>{
   test.setTimeout(540000);
   const errors=listen(p), week=plan(0,undefined,[2]);
@@ -94,8 +62,8 @@ test('records, practice, redo and restore never lose the main record',async({pag
   expect(await read(p)).toEqual(done);
   await hit(p,'home','records');await expect(p.locator('.found li')).toHaveCount(6);
   await expect(p.locator('.found')).not.toContainText('교대 완료');           // unseen endings stay unnamed
-  await expect(p.locator('.records')).not.toContainText('수하물 기생체');      // so do things not met yet
-  await expect(p.locator('.records')).toContainText('빈자리 동반자');
+  await expect(p.locator('.journal')).not.toContainText('수하물 기생체');      // so do things not met yet
+  await expect(p.locator('.journal')).toContainText('빈자리 동반자');
   await sound(p,'records');
   await hit(p,'redo:1');await expect(p.locator('dialog')).toContainText('보관');
   await hit(p,'redoNow:1','enter');expect((await read(p)).nights).toEqual([]);
@@ -180,7 +148,7 @@ test('unreadable, newer and foreign saves are left alone',async({page:p})=>{
 test('a second tab cannot be overwritten by the first',async({context})=>{
   const a=await context.newPage();await comfort(a,{lang:0,reduced:true,sound:false});
   await a.goto('./');await hit(a,'campaign','enter','scan','ask:where');
-  const b=await context.newPage();await b.goto('./');await hit(b,'campaign','ask:errand');
+  const b=await context.newPage();await b.goto('./');await hit(b,'campaign','ask:why');
   const saved=await b.evaluate(k=>localStorage.getItem(k),slot);
   await hit(a,'tab:file','file:sales');await expect(button(a,'saveInfo')).toBeVisible();
   expect(await a.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);

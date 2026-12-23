@@ -1,9 +1,10 @@
 // Plays the week in a real page. The plan is worked out by the automatic officers in Node; the page
 // only ever receives clicks on the buttons a player sees.
+import {expect} from '@playwright/test';
 import {nights} from './nights.js';
-import {playWeek,endgame} from './players.js';
+import {playNight,endgame} from './players.js';
 import {replay} from '../../../src/night/engines/shift.js';
-import {carryInto} from '../../../src/night/engines/campaign.js';
+import {fresh,nextDay,closeNight,finale,carryInto} from '../../../src/night/engines/campaign.js';
 
 export const button=(p,k)=>p.locator('[data-do="'+k+'"]:visible').last();
 export const hit=async(p,...keys)=>{for(const k of keys)await button(p,k).click({timeout:8000});};
@@ -27,15 +28,19 @@ export function shorten(save,n,all=false){
   }
   return events;
 }
+// Each night is planned on top of the shortened record of the ones before it: the last inspection
+// depends on everything that was seen, not only on what was stamped.
 export function plan(level=0,ruler=endgame('split'),full=[]){
-  const {save,end}=playWeek(ruler,level);
-  return {save,end,nights:save.nights.map(n=>({day:n.day,events:shorten(save,n,full.includes(n.day))}))};
+  let save=fresh(level), s;const nights=[];
+  while(nextDay(save)<=7){
+    const [,played]=playNight(save,ruler), day=played.day, past=save;
+    const events=shorten(past,{day,level,events:played.events},full.includes(day));
+    s=replay(events,{day,level,carry:carryInto(past,day)});
+    nights.push({day,events});save=closeNight(past,s);
+  }
+  return {save,end:finale(s),nights};
 }
 const open=async(p,tab)=>{if(await button(p,'tab:'+tab).getAttribute('aria-pressed')!=='true')await hit(p,'tab:'+tab);};
-async function pinRecord(p,id,c){
-  // Every record can be pinned from the comparison list once it has been opened.
-  await hit(p,'pin:'+id);
-}
 export async function perform(p,day,e){
   const c=nights[day-1].roster[e.index];
   switch(e.type){
@@ -57,7 +62,7 @@ export async function perform(p,day,e){
     case 'pair':{
       await open(p,'pair');
       if(await button(p,'unpin').count())await hit(p,'unpin');
-      await pinRecord(p,e.id,c);return pinRecord(p,e.b,c);
+      return hit(p,'pin:'+e.id,'pin:'+e.b);          // anything already opened is on the list
     }
     case 'stamp':
       await hit(p,'tab:stamp','choose:'+e.mode);
@@ -67,3 +72,35 @@ export async function perform(p,day,e){
     case 'next':await button(p,'next').waitFor({timeout:12000});return hit(p,'next');
   }
 }
+
+export const slot='inad-night-campaign-v1', options='inad-night-options-v1';
+export function listen(p){
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  p.on('response',r=>{if(r.status()>=400||!r.url().startsWith('http://127.0.0.1:'))errors.push(r.url());});
+  return errors;
+}
+// Nothing may spill sideways, shrink under a fingertip, or sit under something else.
+export async function sound(p,where){
+  const bad=await p.evaluate(()=>{
+    const out=[];
+    if(document.documentElement.scrollWidth>innerWidth)out.push('page is wider than the screen');
+    for(const el of document.querySelectorAll('main,.console,.pane,.booth,.end,.footage,.reader,.sheet,nav,.bar'))
+      if(el.scrollWidth>el.clientWidth+2)out.push(el.className+' overflows');
+    for(const b of document.querySelectorAll('button')){
+      if(!b.offsetWidth)continue;
+      const r=b.getBoundingClientRect();
+      if(r.width<43.5||r.height<43.5)out.push('small '+b.dataset.do);
+      if(b.closest('nav,.bar,header')&&!document.querySelector('dialog[open]')){
+        const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        if(!b.contains(top))out.push(b.dataset.do+' is covered by '+top?.className);
+        if(b.scrollWidth>b.clientWidth+1)out.push('label cut: '+b.dataset.do);
+      }
+    }
+    return out;
+  });
+  expect(bad,where).toEqual([]);
+}
+// Only the comfort settings are chosen up front. The save itself is always earned by playing.
+export const comfort=(p,set)=>p.addInitScript(([k,v])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(v));},[options,set]);
