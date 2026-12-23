@@ -243,13 +243,13 @@ test('cold camera starts loading on entry and waits for both images before the f
 });
 
 test('a damaged feed still gives the log, and replay reconnects without a second ruling',async({page:p})=>{
-  await p.route('**/art/gate.webp',route=>route.fulfill({contentType:'image/webp',body:'bad'}));
+  await p.route('**/art/gate.webp*',route=>route.fulfill({contentType:'image/webp',body:'bad'}));
   await p.goto('./');
   await hit(p,'options','audio','motion','close','begin','scan','ask:where');
   await stamp(p,'admit');
   await expect(p.locator('.feed-status')).toContainText('센서');
   const state=await p.evaluate(k=>localStorage.getItem(k),slot);
-  await p.unroute('**/art/gate.webp');
+  await p.unroute('**/art/gate.webp*');
   await hit(p,'again');await next(p);
   await expect(p.locator('.monitor')).toHaveAttribute('data-state','ready');
   expect(await p.evaluate(k=>localStorage.getItem(k),slot)).toBe(state);

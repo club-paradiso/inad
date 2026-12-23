@@ -1,6 +1,7 @@
 // The booth and the exit monitor are mutually exclusive. Move the decoded
 // images themselves between them so WebKit never needs a second CSS load.
-function loadImage(file, className) {
+function loadImage(file, className, previous) {
+  if(previous?.naturalWidth)return {image:previous,loaded:Promise.resolve(true)};
   const image=new Image();
   image.alt='';
   image.draggable=false;
@@ -13,11 +14,14 @@ function loadImage(file, className) {
     };
     image.onerror=()=>resolve(false);
   });
-  image.src='art/'+file+'.webp';
+  // Firefox can keep a corrupt 200 response in its image cache. Give only
+  // the failed image a fresh URL when the user reconnects.
+  image.src='art/'+file+'.webp'+(previous?'?retry='+Date.now():'');
   return {image,loaded};
 }
-function prepare(){
-  const gate=loadImage('gate','gate-image'), walk=loadImage('walk','walk-image');
+function prepare(previous){
+  const gate=loadImage('gate','gate-image',previous?.gate);
+  const walk=loadImage('walk','walk-image',previous?.walk);
   const assets={gate:gate.image,walk:walk.image,state:'pending'};
   assets.ready=Promise.all([gate.loaded,walk.loaded]).then(results=>{
     assets.state=results.every(Boolean)?'ready':'failed';
@@ -39,7 +43,7 @@ export function camera(c,person,frame=0,opened=false,hits=0){
 // A missing image must not strand a committed inspection. Keep the textual
 // log playable, and allow Replay to reconnect without reapplying the stamp.
 export function connectCamera(el,english,{retry=false,onReady}={}){
-  if(retry&&feed.state==='failed')feed=prepare();
+  if(retry&&feed.state==='failed')feed=prepare(feed);
   const assets=feed;
   const label=el.querySelector('.feed-status');
   let settled=false;
