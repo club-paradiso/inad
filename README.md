@@ -13,6 +13,8 @@
 
 ![06번 창구에서 시작하는 야간근무](docs/night/screens/1440-title.webp)
 
+![2일차, 짐을 찾지 못한 승객](docs/night/screens/week-1440-bag.webp)
+
 ## 시작
 
 Node.js 20 이상과 npm으로 저장소 루트에서 실행한다. 첫 화면은 [http://127.0.0.1:4175/](http://127.0.0.1:4175/)에 있다.
