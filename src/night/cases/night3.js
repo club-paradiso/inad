@@ -118,6 +118,7 @@ const choir={
   ],
   after:[when('=deny','세 사람이 돌아선다. 발소리는 한 사람 것이다.','The three of them turn around. There is only one set of footsteps.'),
     when('=hold','격리실 한 칸에 셋이 들어간다. 자리는 남는다.','All three go into the one room. There’s space left over.'),
+    when('=split','센서는 두 번 울린다. 문을 넘은 둘이 입을 다문다. 창구에 남은 한 명이 세 목소리로 다음 소절을 부른다.','The sensor chimes twice. The two who passed fall silent. The one left behind sings the next line in three voices.'),
     when('','출구가 열린다. 한 사람 발소리가 세 번 울린다. 안내방송이 노래의 다음 소절을 부르기 시작한다.','The gate opens. One set of footsteps, three chimes. The PA begins the next line of the song.')],
   sets:[{if:'+breach',flag:'choirIn'}],
   truth:line('심박 하나, 들숨 하나, 표는 전부 환불됐고 인솔자는 병가로 집에 있었다. 세 사람 모습의 한 무리였다. 가족처럼 나누면 남은 쪽이 들어온다. 전원 불허하거나 함께 격리해야 했다.','One heartbeat, one breath. The tickets were refunded and the teacher was home sick. It was one thing in three bodies. Splitting it only lets the rest in. Refuse or hold all of them.')
@@ -184,7 +185,8 @@ const mother={
     when('=admit','센서는 울렸는데 출구에는 아무도 없다. 복도 끝 문이 닫히고, 방송이 말한다. “엄마 왔다.”','The sensor chimed, but no one is at the exit. The door down the hall closes. The PA says, “Mommy’s here.”'),
     when('','스피커가 밤새 같은 이름을 부른다. 목소리가 점점 작아진다.','All night the speaker calls the same name, a little softer each time.')],
   sets:[{if:'lostkid',flag:'kidSeen'},{if:['=admit','!homecall','!closehall'],flag:'kidTook'}],
-  truth:[when('homecall|closehall','아이는 집에서 자고 있었다. 방송은 전원이 끊긴 방에서 나왔고, 2003년에 아무도 찾아가지 않은 아이가 있었다. 부르는 소리부터 끊고 통과시킨 것이 맞았다.','Her son was home in bed. The voice came from a room with no power, where a child had waited since 2003. Breaking the call first, then admitting her, was right.'),
+  truth:[when(['homecall|closehall','!=admit'],'방송실로 유인되는 일은 막았지만 민서영은 통과하지 못했다. 아이는 집에 있었다. 조치 뒤에는 어머니를 허가할 수 있었다.','You kept her away from the PA room, but Min did not pass. Her child was home. She could have been admitted after the intervention.'),
+    when('homecall|closehall','아이는 집에서 자고 있었다. 방송은 전원이 끊긴 방에서 나왔고, 2003년에 아무도 찾아가지 않은 아이가 있었다. 부르는 소리부터 끊고 통과시킨 것이 맞았다.','Her son was home in bed. The voice came from a room with no power, where a child had waited since 2003. Breaking the call first, then admitting her, was right.'),
     when('','민서영은 사람이었지만 그대로 내보내면 방송실로 간다. 집에 전화를 연결해 주거나 통로를 닫은 뒤 허가해야 했다.','She was human, but sent through as she was, she would follow the voice. Call her home or close the corridor first, then admit her.')]
 };
 

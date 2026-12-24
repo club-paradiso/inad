@@ -2,6 +2,7 @@
 // Everything a case can react to is a token, so a checker can prove that each reference exists.
 //   seat            evidence with this id has been seen (answer, record, deed or call)
 //   paper+live2     this comparison has been made
+//   @@flag          flag at the start of the night, before any local actions
 //   @flag  @doyun>1 a campaign or shift flag; numbers can be compared
 //   =admit          the ruling of the case being closed
 //   >27B            this row went through the gate
@@ -27,6 +28,7 @@ function past(token,s){
 }
 function atom(token,s,r){
   if(token[0]==='!')return !atom(token.slice(1),s,r);
+  if(token.startsWith('@@'))return !!s.carry?.flags?.[token.slice(2)];
   if(token[0]==='@'){
     const [name,limit]=token.slice(1).split('>');
     const value=flagValue(s,name);

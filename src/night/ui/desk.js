@@ -5,7 +5,7 @@ import {icon,prop,sprite} from './visuals.js';
 import {camera} from './camera.js';
 import {line} from '../lines.js';
 import {words,current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
-  deeds,deedOpen,challenge,met,linesLeft,vansLeft,ringing,citable,needsProof} from '../engines/shift.js';
+  deeds,deedOpen,challenge,met,linkKey,linesLeft,vansLeft,ringing,citable,needsProof} from '../engines/shift.js';
 
 export const stampLabel=v=>tr(rulings[v]);
 export function speaking(){
@@ -46,8 +46,7 @@ function follow(id){
   const title=k=>tr(current(s).files.find(q=>q.id===k)?.title);
   const c=current(s), captions=c.noticeFiles?.includes(id)?c.notices.filter(n=>met(n.if,s)):[];
   return captions.map(n=>`<p class="review-note">${tr(n.text)}</p>`).join('')+
-    (f.jump?btn('tab:talk',tr(f.jump),'list'):'')+
-    (f.analysis?`<details><summary>${t('분석 결과 펼치기','Show analysis')}</summary><p>${tr(f.analysis)}</p></details>`:'')+
+    (f.jumpTo?btn('question:'+f.jumpTo,tr(f.jump),'list'):'')+
     next.map(d=>btn('file:'+d.on,title(d.on)+' · '+tr(d.label)+icon('arrow'),'deed')).join('');
 }
 export const actionOf=id=>(current(app.s).acts||[]).find(a=>a.id===id);
@@ -99,7 +98,7 @@ function compare(){
       ${found&&week()&&citable(s,key)?btn('cite:'+key,t('이 비교를 근거로 결정하기','Use this comparison to decide')+icon('stamp'),'cite'):
         found&&week()&&s.level===2&&current(s).expertPair?`<p>${t('보조 자료입니다. 두 진술이 모두 담긴 녹취와 본인 일지를 대조하세요.','Supporting record. Compare both voices on tape with your own journal.')}</p>`:
         found&&week()&&s.level===2?`<p>${t('출처가 하나뿐이라 근거로 쓸 수 없다. 진술 말고 다른 두 곳의 기록이 필요하다.','Not enough to cite. You need records from two different places, not testimony.')}</p>`:''}
-      ${deeds(s).filter(d=>d.needs===key).map(d=>btn('file:'+d.on,tr(d.label)+icon('arrow'),'deed')).join('')}
+      ${deeds(s).filter(d=>typeof d.needs==='string'&&d.needs.includes('+')&&linkKey(...d.needs.split('+'))===key).map(d=>btn('file:'+d.on,tr(d.label)+icon('arrow'),'deed')).join('')}
       ${btn('unpin',t('비우고 다시 대조','Clear and compare again'),'ghost')}`:
     `<p>${t('이미 확인한 출처를 선택하세요. 새 자료는 자료·보안 탭에서 열 수 있습니다.','Pick from inspected records. Open new sources in Files or CCTV.')}</p>
     ${open.map(n=>note(n)).join('')}`}

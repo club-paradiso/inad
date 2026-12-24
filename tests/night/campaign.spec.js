@@ -174,3 +174,40 @@ test('expert last shift needs the conflicting journal row, with a retry before c
   expect((await read(p)).run.events.at(-1)).toEqual(stamp);
   expect(errors).toEqual([]);
 });
+
+test('guided comparison and old ticket link show the evidence without asking for the player',async({page:p})=>{
+  await p.setViewportSize({width:320,height:568});
+  await comfort(p,{lang:0,large:true,reduced:true,sound:false});
+  await p.goto('./');
+  await hit(p,'campaign','enter','scan','tab:file','file:sales','tab:pair','pin:paper','pin:sales');
+  const fields=p.locator('.versus .vs');
+  await expect(fields.filter({hasText:'예약 번호'}).locator('p')).toHaveText(['M5J20','M5J20']);
+  await expect(fields.filter({hasText:'개인 좌석'}).locator('p')).toHaveText(['11C 오명수','11C 오명수']);
+  const week=plan(0),day=week.nights[0];
+  const save={...week.save,endings:[],nights:[],
+    run:{day:1,level:0,events:day.events.slice(0,day.events.findIndex(e=>e.index===3))}};
+  await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[slot,save]);
+  await p.reload();
+  await hit(p,'campaign','scan','tab:file','file:civil');
+  const before=await read(p);
+  await hit(p,'question:old');
+  await expect(button(p,'ask:old')).toBeInViewport();
+  await expect(button(p,'ask:old')).toBeFocused();
+  expect(await read(p)).toEqual(before);
+});
+
+test('audit comparison in either order leads to the four rows without auto-correcting',async({page:p})=>{
+  await p.setViewportSize({width:390,height:844});
+  await comfort(p,{lang:1,reduced:true,sound:false});
+  const week=plan(1),events=week.nights[5].events;
+  const save={...week.save,endings:[],nights:week.save.nights.slice(0,5),
+    run:{day:6,level:1,events:events.slice(0,events.findIndex(e=>e.index===1))}};
+  await p.goto('./');
+  for(const [a,b] of [['ledger6','journal6'],['journal6','ledger6']]){
+    await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[slot,save]);
+    await p.reload();
+    await hit(p,'campaign','scan','tab:file','file:'+a,'file:'+b,'tab:pair','pin:'+a,'pin:'+b,'file:ledger6');
+    await expect(p.locator('.review button')).toHaveCount(4);
+    expect((await read(p)).run.events.at(-1).type).toBe('pair');
+  }
+});

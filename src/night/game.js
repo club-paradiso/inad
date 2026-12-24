@@ -370,6 +370,13 @@ function command(action) {
         if(ringing(app.s).length)later(900,()=>sound('ring'));
       }return;
     case 'tab':tab(id);return;
+    case 'question':{
+      tab('talk');
+      const ask=buttonByKey('ask:'+id);
+      ask?.scrollIntoView({block:'nearest'});
+      ask?.focus({preventScroll:true});
+      return;
+    }
     case 'file':show(id);return;
     case 'ask':{
       move('talk',{id});
