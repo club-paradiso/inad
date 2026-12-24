@@ -18,10 +18,14 @@ async function begin(p,size=[390,844],set=quick){
   return errors;
 }
 // A week that has reached passenger `id` of night `day`, played by the automatic officers.
+const played=new Map();
 function standing(day,id,ruler=best,level=0){
-  let save=fresh(level);while(nextDay(save)<day)[save]=playNight(save,ruler);
-  let s=openNight(save);while(current(s).id!==id)s=act(ruler(s),'next');
-  return {...save,run:{day,level,events:s.events}};
+  if(!played.has(ruler)){                              // one week for each officer, worked out once
+    let save=fresh(level);while(nextDay(save)<=7)[save]=playNight(save,ruler);
+    played.set(ruler,save);
+  }
+  const save=played.get(ruler), at=nights[day-1].roster.findIndex(c=>c.id===id);
+  return {...save,nights:save.nights.slice(0,day-1),endings:[],run:{day,level,events:save.nights[day-1].events.filter(e=>e.index<at)}};
 }
 async function arrive(p,save,size=[390,844],set=quick){
   const errors=listen(p);
@@ -117,14 +121,18 @@ for(const [w,h] of [[375,667],[390,664],[390,844],[393,852],[430,932],[844,390],
 // With guidance on, which takes the most room, and with whatever each passenger has to show.
 for(const [w,h,lang] of [[390,664,0],[375,548,1]])for(const day of [1,2,3,4,5,6,7])
   test(`night ${day}: list, readings and first words are never cut at ${w}×${h}`,async({browser})=>{
+    // One page for the night; each passenger is put in front of it by its own save.
+    const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,baseURL:test.info().project.use.baseURL}), p=await c.newPage();
+    await p.goto('./');
     for(const {id} of nights[day-1].roster){
-      const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,baseURL:test.info().project.use.baseURL}), p=await c.newPage();
-      await arrive(p,standing(day,id),[w,h],{...quick,lang});await hit(p,'scan');await both(p);
+      const save=standing(day,id);
+      await p.evaluate(([k,v,o,q])=>{localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(o,JSON.stringify(q));},[slot,save,'inad-night-options-v1',{...quick,lang}]);
+      await p.reload();await hit(p,'campaign',...(save.run.events.length?[]:['enter']),'scan');await both(p);
       for(const part of ['.readings','.roll'])await expect(p.locator(part),`${id} ${part}`).toBeInViewport({ratio:.85});
       expect(await p.locator('.roll').evaluate(el=>Math.round(el.getBoundingClientRect().bottom-el.closest('.pane').getBoundingClientRect().bottom)),id+' list').toBeLessThanOrEqual(6);
       expect(await p.locator('.words').evaluate(el=>el.scrollHeight-el.clientHeight),id+' words').toBeLessThanOrEqual(2);
-      await c.close();
     }
+    await c.close();
   });
 
 test('a print is taken again and a photograph too, each beside the first one',async({page:p})=>{

@@ -133,7 +133,7 @@ test('collateral ending, repeated taps and remote escort',async({page:p})=>{
     }
     if(id==='where'){
       await hit(p,'tab:stamp','choose:hold');
-      await button(p,'ink').dblclick();
+      await press(p,'ink','dblclick');
       await expect(button(p,'stamp')).toBeVisible();
       await hit(p,'stamp');await next(p);
     }else await stamp(p,mode);
