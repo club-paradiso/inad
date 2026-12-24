@@ -1,11 +1,15 @@
-import {line,doc} from '../lines.js';
+import {line,doc,sit} from '../lines.js';
 import {met,words,linkKey,flagValue} from './conditions.js';
 import {fate,tagsFor} from './entity-rules.js';
 export {linkKey,met,words,flagValue};
 
-// Nights register themselves when their data arrives.
+// Nights register themselves when their data arrives. What the desk sees of each case is joined here, so
+// the everyday questions travel once with the app and not again with every night.
 const nights=new Map();
-export const register=night=>{nights.set(night.day,night);return night;};
+export const register=({desk,...night})=>{
+  if(desk)night.roster=sit(night.roster,desk);
+  nights.set(night.day,night);return night;
+};
 export const known=day=>nights.has(day);
 export const nightOf=s=>nights.get(s.day);
 export const rosterOf=s=>s.level===null&&nightOf(s).shortRoster||nightOf(s).roster;
@@ -19,7 +23,7 @@ export const rulings = {
 export const initial = ({day=1,level=null,carry=null}={}) => ({day,level,carry,start:{day,level,carry},
   flags:{},calls:[],vans:0,lines:0,
   events:[], history:[],result:null, trial:false, phase:'desk',
-  scanned:false, reads:[], inked:false, answers:[], files:[], links:[], speaking:'first'});
+  scanned:false, reads:[], inked:false, answers:[], testimony:[], reactions:{}, files:[], links:[], speaking:'first'});
 
 // A case may be a different person, or hide a different truth, depending on earlier nights.
 export function caseAt(s,index) {
@@ -100,7 +104,7 @@ export function evidence(s) {
     c.time+'   '+c.name[1]+'   '+c.seat+'\nSelf 1  /  Party +'+party+'   ·   '+c.booking);
   const pass={id:'pass',title:line('여권 판독','Passport reading'),
     body:line(...[0,1].map(i=>passport(s).map(([k,v])=>k[i]+' | '+v[i]).join('\n')))};
-  return [first,pass,slip,...s.reads,...s.answers.map(id=>materialize(c.questions.find(q=>q.id===id),s)),...s.files];
+  return [first,pass,slip,...s.reads,...s.testimony,...s.files];
 }
 export function questions(s) {
   if (!s.scanned) return [];
@@ -146,7 +150,7 @@ const pairs = s => {
 };
 export function exchange(s,a,b) {
   const key=linkKey(a,b);
-  return words(pairs(s).find(p=>linkKey(p.a,p.b)===key)?.body,s);
+  return s.reactions[key]??words(pairs(s).find(p=>linkKey(p.a,p.b)===key)?.body,s);
 }
 export function sourceOf(s,id) {
   const c=current(s);
@@ -210,6 +214,8 @@ function resolve(s,action) {
     // What later nights may quote: only titles of questions that were really asked, and one that was not.
     const left=c.questions.filter(q=>!s.answers.includes(q.id));
     r.name=list[0].name;
+    // An unavailable receipt was never a clue the officer could have missed.
+    r.unread=c.files.filter(f=>met(f.needs,s)&&!s.files.some(x=>x.id===f.id)).map(f=>f.title);
     r.skip=words((left.find(q=>!q.basic)||left[0])?.title,s)||null;
   }
   r.flags=marks(c.sets,s,r);
@@ -287,9 +293,14 @@ export function step(s,a,restoring=false) {
   // Opening the ink pad is only worth writing down when it changes who is on the list.
   if (type==='ink' && registered(s) && inkTurns(s)) return go({inked:true});
   // Talking takes longer than the devices do. Records made before the devices existed rely on this too.
-  if (type==='talk' && !s.answers.includes(id) && questions(s).some(q=>q.id===id))
-    return go({answers:[...s.answers,id],speaking:id,
+  if (type==='talk' && !s.answers.includes(id)) {
+    const q=questions(s).find(x=>x.id===id);
+    if(!q)return s;
+    // Capture both languages when spoken, before a later call or deed changes the facts.
+    const answers=[...s.answers,id];
+    return go({answers,testimony:[...s.testimony,materialize(q,{...s,answers})],speaking:id,
       reads:[...s.reads,...['finger','shot'].filter(k=>!has(k)).map(k=>reading(s,k))]});
+  }
   if (type==='look' && !s.files.some(x=>x.id===id) && availableFiles(s).some(x=>x.id===id))
     return go({files:[...s.files,inspect(s,id)]});
   if (type==='do') {
@@ -301,7 +312,11 @@ export function step(s,a,restoring=false) {
   }
   if (type==='pair' && id!==a.b && [id,a.b].every(k=>evidence(s).some(x=>x.id===k))) {
     const key=linkKey(id,a.b);
-    if (!s.links.includes(key)) return go({links:[...s.links,key],speaking:exchange(s,id,a.b)?key:s.speaking});
+    if (!s.links.includes(key)) {
+      const reply=exchange(s,id,a.b);
+      return go({links:[...s.links,key],reactions:reply?{...s.reactions,[key]:reply}:s.reactions,
+        speaking:reply?key:s.speaking});
+    }
   }
   // Nobody joins the list unseen: if the ink would bring someone, it has to be opened first.
   if (type==='stamp' && permitted(s,a.mode) && !inkTurns(s)) {

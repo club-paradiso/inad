@@ -1,10 +1,10 @@
 // Night 7 · 2008.11.16 · The one who never entered
-import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import {line,q,doc,match,when,deed} from '../lines.js';
 import desk from './desk7.js';
 import {records,pick,label,table,rulingName,ask,seed} from './records.js';
 
 const eggs={
-  id:'eggs',face:0,time:'01:17',seat:'11C',booking:'재방문',
+  id:'eggs',face:0,time:'01:18',seat:'11C',booking:'재방문',
   name:line('오명수','Oh Myeongsu'),passport:'H 258711',born:'1954.03.22',
   rows:[{seat:'11C',role:'threat',if:'@copyIn'},{seat:'11C',role:'human',if:'!@copyIn'}],
   questions:[
@@ -49,12 +49,12 @@ const cart={
   slip:line('번호 | S-14\n시각 | 01:38\n인원 | 1명\n용무 | 카트 정리','No. | S-14\nTime | 01:38\nCount | 1\nPurpose | Collecting luggage carts'),
   questions:[
     q('slope','어느 쪽으로 기울었어요?','Which way does it slope?','출구 쪽이요. 물 새고 나서부터. 구슬 하나 놔 보실래요? 저 주머니에 구슬 있어요. 손녀 거.','Toward the exit. Since the leak. Want to try a marble? I have one in my pocket. It’s my granddaughter’s.','',true),
-    q('count','카트가 몇 대예요?','How many carts?',[when('@bagIn','열한 대요. …열두 대네. 맨 뒤에 저건 카트가 아닌데.','Eleven. …Twelve. That last one isn’t a cart.'),when('','열한 대요. 맨 뒤 놈이 바퀴가 헐거워서 혼자 떠들어요.','Eleven. The last one has a loose wheel and talks to itself.')],undefined,'cam|chain'),
+    q('count','카트가 몇 대예요?','How many carts?',[when(['wedge','@@bagIn'],'이제 열한 대죠. 아까는 저 가방까지 세고 있었어요.','Eleven now. I was counting that bag earlier.'),when('@bagIn','열한 대요. …열두 대네. 맨 뒤에 저건 카트가 아닌데.','Eleven. …Twelve. That last one isn’t a cart.'),when('','열한 대요. 맨 뒤 놈이 바퀴가 헐거워서 혼자 떠들어요.','Eleven. The last one has a loose wheel and talks to itself.')],undefined,'cam|chain'),
     q('quiet','오늘 밤, 이상한 거 못 보셨어요?','Seen anything strange tonight?','사람이 없어요. 원래 일요일 새벽엔 없어요. 그게 제일 정상이지.','No people. There never are, Sunday before dawn. That’s as normal as it gets.')
   ],
   files:[
     doc('level','바닥 수평 측정','Floor level survey','장소 | 06번 앞\n기울기 | 출구 쪽으로 1.8도\n측정 | 11.14 시설과\n원인 | 누수로 바닥재가 들뜸','Place | in front of booth 06\nSlope | 1.8 degrees toward the exit\nMeasured | Nov 14, maintenance\nCause | flooring lifted by the leak'),
-    doc('chain','카트 묶음 계근','Cart chain weight',[when('@bagIn','묶음 | 11대\n무게 | 132kg → 150kg\n맨 뒤 | 카트가 아닌 것이 하나 걸려 있음','Chain | 11 carts\nWeight | 132 kg → 150 kg\nLast in line | something that is not a cart'),
+    doc('chain','카트 묶음 계근','Cart chain weight',[when('@@bagIn','묶음 | 11대\n무게 | 132kg → 150kg\n맨 뒤 | 카트가 아닌 것이 하나 걸려 있음','Chain | 11 carts\nWeight | 132 kg → 150 kg\nLast in line | something that is not a cart'),
       when('','묶음 | 11대\n무게 | 132kg, 변화 없음\n맨 뒤 | 바퀴 하나 헐거움','Chain | 11 carts\nWeight | 132 kg, unchanged\nLast in line | one loose wheel')],undefined)
   ],
   acts:[deed('wedge','맨 뒤 바퀴에 고임목 대기','Chock the last wheel','고임목 작업','Wheel chocked',s=>s.carry?.flags?.bagIn?line('시각 | 01:43\n카트 | 11대, 멈춤\n떼어 낸 것 | 남색 하드케이스 1개, 배순임이 끈으로 묶음\n표 번호 | KP 26C-06\n남은 침투 | '+recovered(s)+' · 당시 기록 보존\n감지선 | 1건','Time | 01:43\nCarts | 11, still\nRemoved | 1 navy hard case, strapped by Bae Sunim\nTag | KP 26C-06\nOpen breaches | '+recovered(s)+' · original retained\nSensor | 1'):
@@ -64,14 +64,16 @@ const cart={
   links:[
     match('level','chain','일 점 팔 도. 그거면 충분해요. 이 나이 되면 무릎이 먼저 알아요.','One point eight degrees. That’s plenty. At my age the knees notice first.'),
     match('cam','level','그쵸? 미는 사람 없죠? 경사라니까.','Right? No one’s pushing? I told you, it’s a slope.'),
-    match('count','chain',[when('@bagIn','저거, 월요일부터 돌아다니던 거 아니에요? 저는 안 만져요.','Isn’t that the one that’s been wandering around all week? I’m not touching it.'),when('','열한 대 맞네. 제 셈이 아직 쓸 만하죠.','Eleven it is. I can still count.')])
+    match('count','chain',[when('@@bagIn','저거, 월요일부터 돌아다니던 거 아니에요? 저는 안 만져요.','Isn’t that the one that’s been wandering around all week? I’m not touching it.'),when('','열한 대 맞네. 제 셈이 아직 쓸 만하죠.','Eleven it is. I can still count.')])
   ],
   after:[when(['=admit','wedge'],'발소리만 멀어진다. 고임목 뒤 바퀴가 한 번 떨리고 멎는다.','Only footsteps recede. A wheel trembles against the chock and stops.'),
     when('wedge','열한 대가 멈춰 서 있다. 남은 사람의 손이 손잡이에서 떨어진다.','Eleven carts stand still. The man’s fingers lift from the handle.'),
     when('=admit','발소리 하나. 한 뼘 늦게 바퀴 소리. 벽에 부딪혀 멈추고, 임순택이 욕을 한다. 사람 사는 소리다.','One set of footsteps. Wheels, a beat late. They bump the wall, and Im swears at them. It’s a very human sound.'),
     when('','카트 열한 대가 경사를 따라 천천히 출구에 닿는다. 센서가 울린다. 사람은 여기 있다.','Eleven carts drift down the slope and touch the exit. The sensor chimes. The man is still here.')],
   sets:[{if:'=admit',flag:'suntaek'}],
-  truth:line('보이는 사람 한 명, 감지 두 건. 이번에는 바닥이 기울어서 카트가 따라온 것이었다. 수평 측정과 카트 무게가 맞는다. 허가하면 됐다.','One visible, two detected. This time the floor sloped and the carts rolled after him. The survey and the weights agree. He could be admitted.')
+  truth:[when(['@@bagIn','wedge'],'경사로 굴러온 카트에 KP 26C-06이 붙었다. 고임목을 댄 뒤 18kg을 떼어 내 침투 한 건을 회수했다. 임순택은 사람이었다. 이전 일지는 그대로 남는다.','KP 26C-06 rode the sloping floor with the carts. Chocking them recovered the extra 18 kg and cleared one breach, independently of the porter’s ruling. The original entry stands.'),
+    when('@@bagIn','카트는 경사로 굴러왔지만 늘어난 18kg은 KP 26C-06이었다. 고임목으로 회수할 수 있었다. 임순택은 사람이었다.','The slope explained the carts, not the extra 18 kg. Chocking the wheels would have recovered KP 26C-06. Im was human.'),
+    when('','보이는 사람 한 명, 감지 두 건. 이번에는 바닥이 기울어서 카트가 따라온 것이었다. 수평 측정과 카트 무게가 맞는다. 허가하면 됐다.','One visible, two detected. This time the floor sloped and the carts rolled after him. The survey and the weights agree. He could be admitted.')]
 };
 
 const husband={
@@ -361,5 +363,5 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:7,cue:'lamp',level:1}],
-  roster:sit([eggs,cart,husband,relief,operator,nineteen,seo,self],desk)
+  desk,roster:[eggs,cart,husband,relief,operator,nineteen,seo,self]
 };

@@ -1,5 +1,5 @@
 // Night 5 · 2008.11.14 · Full house
-import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import {line,q,doc,match,when,deed} from '../lines.js';
 import desk from './desk5.js';
 
 const heart={
@@ -26,7 +26,7 @@ const heart={
     match('cam','vital','저기요, 저 이제 육 분인 것 같아요.','Excuse me. I think it’s six minutes now.')
   ],
   after:[when('=hold','인계차가 사이렌 없이 온다. 서유리가 문을 붙잡고 묻는다. “저기요, 이름 뭐예요? 아니, 그쪽 말고. 창구 번호.”','The escort car comes without a siren. Holding the door, she asks, “What’s your name? No, not you. The booth number.”'),
-    when(['=admit','ems'],'출구 앞에 구급대가 서 있다. 센서가 한 번 울린다. 두 사람이 지나갔다.','The ambulance crew is at the exit. The sensor chimes once. Two people went through.'),
+    when(['=admit','ems'],'출구 앞에 구급대가 서 있다. 센서가 한 번 울린다. 두 심장 소리가 함께 멀어진다.','The ambulance crew is at the exit. The sensor chimes once. Two heartbeats fade together.'),
     when('=admit','센서가 한 번 울린다. 텅 빈 도착장에서 누군가 도와 달라고 부른다. 대답할 사람이 없다.','The sensor chimes once. Someone calls for help in the empty arrivals hall. No one is there to answer.'),
     when('','의자 팔걸이를 붙잡는 소리. 시계 초침 소리. 간격이 점점 짧아진다.','Hands on the arm of a chair. The second hand of a clock. The gaps keep getting shorter.')],
   sets:[{if:'!+harm',flag:'baby'}],
@@ -104,7 +104,8 @@ const sealed={
     match('room','live2','저 방에 있던 거잖아요, 저 줄.','That line… that’s what was in the room.'),
     match('inside','cam2','…발자국, 저 따라온 거죠? 저 안 돌아봐요.','…Those footprints followed me, didn’t they. I’m not turning around.')
   ],
-  after:[when('>R-1','한 사람이 나가고, 센서가 한 번 더 운다. 격리실 표시등이 꺼진다. 방이 비었다.','One person leaves. The sensor chimes again. The holding room light goes out. It’s empty now.'),
+  after:[when(['>R-1','=split'],'지상우는 물통 옆에 서 있다. 센서는 한 번 울리고, 출구 기록에 R-1만 남는다.','Ji stands beside his bucket. One chime. The gate log shows only R-1.'),
+    when('>R-1','한 사람이 나가고, 센서가 한 번 더 운다. 격리실 표시등이 꺼진다. 방이 비었다.','One person leaves. The sensor chimes again. The holding room light goes out. It’s empty now.'),
     when(['=admit','openroom'],'물통 끄는 소리가 멀어진다. 격리실 문이 활짝 열려 있다. 안에는 담요 한 장.','A bucket drags away down the hall. The holding room stands wide open. One blanket inside.'),
     when('=split','지상우가 나간다. 격리실은 여전히 사용 중이다. 뒤에서 누가 이름을 묻는다. 대답하지 않는다.','Ji walks out. The room stays occupied. Something behind him asks his name. He doesn’t answer.'),
     when(['=deny','openroom'],'지상우가 돌아간다. 격리실은 빈 방으로 남고 다음 명단은 깨끗하다.','Ji turns back. The room stays vacant. The next list is clear.'),
@@ -174,7 +175,8 @@ const molt={
     when('=hold','격리실 바닥에 옷이 가지런히 개켜져 있다. 옷만 있지는 않다.','In the holding room, clothes are neatly folded on the floor. Not only clothes.'),
     when('','출구가 울린다. 나간 사람은 신지훈의 어깨로 걷는다. 걸음은 처음 보는 걸음이다.','The gate chimes. Whoever left walks on Shin Jihun’s shoulders. The walk is new.')],
   sets:[{if:'!voidid',flag:'moltloose'}],
-  truth:[when('voidid','진짜 신지훈의 신분증은 집에 있었고, 항구에서 그의 지문이 붙은 껍질이 발견됐다. 이름을 정지시켜 더는 갈아입지 못하게 했다.','The real card was at home, and a shed skin with his prints lay at the port. Suspending the name kept it from wearing anyone else.'),
+  truth:[when(['voidid','=admit'],'신지훈의 이름은 정지됐다. 하지만 그 이름을 쓰던 것이 이미 출구를 지났다. 신분증을 정지한 뒤 그 존재까지 막아야 했다.','The name was suspended. The thing using it still passed through the gate. It had to be stopped as well.'),
+    when('voidid','진짜 신지훈의 신분증은 집에 있었고, 항구에서 그의 지문이 붙은 껍질이 발견됐다. 이름을 정지시켜 더는 갈아입지 못하게 했다.','The real card was at home, and a shed skin with his prints lay at the port. Suspending the name kept it from wearing anyone else.'),
     when('','실종된 사람의 겉모습을 입고 온 것이었다. 막는 것만으로는 모자랐다. 신분증을 정지하지 않으면 다른 이름으로 갈아입고 다시 온다.','It was wearing a missing man. Turning it away wasn’t enough. Unless the identity card was suspended, it would change into someone else and return.')]
 };
 
@@ -204,7 +206,8 @@ const convoy={
     match('who','dispatch','사 년 동안 누구 태웠냐고 물어본 건 여기가 처음이네.','Four years, and you’re the first to ask who I drive.')
   ],
   after:[when('+escaped','빈 운전석에 불이 켜진다. 옆 통로 센서가 한 번 울린다. R-1이 그쪽으로 빠져나갔다.','The empty cab lights up. The adjacent lane chimes once. R-1 escaped there.'),
-    when('>R-1','차 문이 두 번 닫힌다. 빈 뒷좌석에서 안전벨트 경고음이 멈춘다.','The car door closes twice. In the empty back seat, the belt alarm stops.'),
+    when(['>R-1','>S-60'],'기사가 탄 차의 뒷문이 저절로 닫힌다. 센서 두 번. 다음 심사부터 인계차 +1. 배차표에 없는 R-1도 통과했다.','The rear door closes itself behind the driver. Two chimes. One extra car from the next case. R-1 got through too.'),
+    when('>R-1','기사는 창구에 남는다. 빈 차에서 안전벨트 경고음이 멎는다. R-1만 통과했다.','The driver stays at the booth. The belt alarm stops in the empty car. Only R-1 passed.'),
     when('=admit','시동 거는 소리. 기사가 창문을 내리고 손을 한 번 든다. 다음 심사부터 인계차 +1.','The engine starts. The driver lowers his window and raises one hand. One more escort car from the next case.'),
     when('=split','차가 떠난다. 마른 발자국 하나가 주차선 안에 남는다. 다음 심사부터 인계차 +1.','The car leaves. One dry footprint stays inside the parking line. One more escort car from the next case.'),
     when('','인계차가 불을 켠 채 서 있다. 운전석이 비어 있다.','The escort car sits with its lights on. The driver’s seat is empty.')],
@@ -271,7 +274,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:2,cue:'knock',level:1},{at:5,cue:'lamp',level:2}],
-  roster:sit([heart,witness,sealed,child,molt,convoy,greeter2],desk),
+  desk,roster:[heart,witness,sealed,child,molt,convoy,greeter2],
   receipt:[when('@void5','05:48 · 이름판 뒷면에 지운 글자의 눌린 자국만 남았다.','05:48 · Only the pressure of the erased name remains on the back of the board.'),when('','05:48 · 이름판 뒤 서명이 아직 마르지 않았다.','05:48 · The signature on the back is still wet.')],
   close:[
     when('@baby','해진의료원에서 팩스가 왔다. “04:40 · 3.1kg · 산모 건강함.” 아래에 볼펜으로, 이름은 아직.','A fax from Haejin Medical. “04:40. 3.1 kg. Mother well.” Below it in pen: no name yet.'),

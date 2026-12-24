@@ -394,6 +394,8 @@ function command(action) {
         if(ringing(app.s).length)later(900,()=>sound('ring'));
       }return;
     case 'tab':tab(id);return;
+    // Opens the questions over the record that raised one. Nothing is asked until the player asks it.
+    case 'question':ui.asking=ui.more=true;render('ask:'+id);buttonByKey('ask:'+id)?.scrollIntoView({block:'nearest'});return;
     case 'file':show(id);return;
     case 'talk':ui.asking=!ui.asking;render('talk');return;
     case 'more':ui.more=true;render('talk');return;

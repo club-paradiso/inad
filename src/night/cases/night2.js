@@ -1,5 +1,5 @@
 // Night 2 · 2008.11.11 · Lost property 06
-import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import {line,q,doc,match,when,deed} from '../lines.js';
 import desk from './desk2.js';
 
 const umbrella={
@@ -80,12 +80,14 @@ const grip={
   ],
   after:[when(['=admit','sealbag'],'수하물실 무전 — “06번, 저희가 가져간 가방 말입니다.”\n(정적)\n“손잡이 반대편은 누가 들고 있습니까?”','Baggage room, on the radio: “06, about that bag we took.”\n(silence)\n“Who’s carrying the other end of the handle?”'),
     when('=admit','발소리가 먼저 지나간다. 세 걸음 뒤에 바퀴 소리가 문을 지난다. 끄는 사람은 없다.','Footsteps go through first. Three steps later, wheels. No one is pulling them.'),
+    when(['=hold','sealbag'],'격리실 안에서 차민경이 두 손을 펴 보인다. 바퀴가 벽을 치는 소리는 수하물실 무전에서 난다.','Mingyeong shows both palms in the holding room. The knock of wheels against a wall comes over the baggage radio.'),
     when('=hold','격리실 문이 닫힌다. 안에서 바퀴가 벽을 한 번 친다.','The holding room locks. Inside, a wheel knocks once against the wall.'),
     when(['=deny','sealbag'],'발소리가 멀어진다. 수하물실에서 저울 숫자를 다시 불러 달라고 한다.','The footsteps fade. The baggage room asks you to read the weight back to them.'),
     when('=deny','발소리는 멀어지는데 바퀴 소리는 창구 앞에 남는다.','The footsteps fade. The wheels stay in front of your booth.'),
     when('','아무도 나가지 않았다. 바퀴가 제자리에서 한 바퀴 돈다.','Nobody left. The wheels turn once on the spot.')],
   sets:[{if:['=admit','!sealbag'],flag:'bagIn'},{if:['!=admit','!sealbag','!=hold'],flag:'bagLeft'},{if:'sealbag',flag:'bagSealed'},{if:['=admit','sealbag'],add:['sunim',1]}],
-  truth:[when('sealbag','승객은 사람이고 가방은 사람의 수하물이 아니었다. 전원이 끊긴 벨트에서 스스로 나와 표 번호를 빌려 따라왔다. 가방을 따로 넘기고 승객을 통과시키는 것이 맞는 순서였다.','The traveler was human. The bag was not luggage. It left a dead belt by itself and borrowed her tag number. Hand the bag over first, then admit the traveler.'),
+  truth:[when(['sealbag','!=admit'],'가방은 수하물실로 넘겼다. 두 손이 비어 있던 차민경도 문을 통과하지 못했다. 봉인 뒤에는 승객만 허가해도 됐다.','The bag went to the baggage room. The traveler with empty hands did not pass. Once it was sealed, she could go through alone.'),
+    when('sealbag','승객은 사람이고 가방은 사람의 수하물이 아니었다. 전원이 끊긴 벨트에서 스스로 나와 표 번호를 빌려 따라왔다. 가방을 따로 넘기고 승객을 통과시키는 것이 맞는 순서였다.','The traveler was human. The bag was not luggage. It left a dead belt by itself and borrowed her tag number. Hand the bag over first, then admit the traveler.'),
     when('','명단에는 한 명이었지만 문을 지날 것은 둘이었다. 멈춘 벨트, 스스로 변한 무게, 놓은 손. 계근대 기록에서 가방을 봉인해 따로 넘긴 뒤 승객만 통과시킬 수 있었다.','The list said one, but two things were waiting to pass. A dead belt, a weight that changed itself, two empty hands. The bag could have been strapped and handed over from the weighbridge log, then the traveler admitted alone.')]
 };
 
@@ -184,7 +186,8 @@ const greeter={
     when('=admit','02:41. 서명부의 시각과 출구의 시각이 같아진다. 이름판이 내려가고, 팔짱 낀 사람들처럼 발소리가 붙어서 멀어진다.','02:41. The ledger and the exit now show the same time. The sign lowers. Two sets of steps leave close together, as if arm in arm.'),
     when('','밖의 이름판이 천천히 돌아 이쪽을 본다. 이제 이름이 적혀 있지 않다.','Outside, the sign slowly turns to face you. There’s no name on it now.')],
   sets:[{if:['=admit','!void'],flag:'greeterTook'},{if:'void',flag:'greeterKnown'}],
-  truth:[when('void','마중 나온 것은 아직 오지 않은 시각에 서명했다. 서명을 무효로 돌리자 짐도 이름도 돌려놓았다. 그 뒤에 통과시킨 것이 맞았다.','The one who came to meet him had signed at a time that hadn’t happened yet. Voiding the signature gave back the bag and the name.'),
+  truth:[when(['void','!=admit'],'미래 시각의 마중 서명은 지웠지만 남기철은 통과하지 못했다. 그를 기다리던 이름판이 비었을 때 들여보낼 수 있었다.','The future pickup was voided, but Nam did not pass. Once the board went blank he could have gone through safely.'),
+    when('void','마중 나온 것은 아직 오지 않은 시각에 서명했다. 서명을 무효로 돌리자 짐도 이름도 돌려놓았다. 그 뒤에 통과시킨 것이 맞았다.','The one who came to meet him had signed at a time that hadn’t happened yet. Voiding the signature gave back the bag and the name.'),
     when('','남기철에게는 가족이 없었고, 서명 시각은 십이 분 뒤였다. 마중 서명을 무효로 돌린 뒤 통과시켜야 했다.','Nam had no family, and the signature was twelve minutes in the future. The pickup had to be voided before he went through.')]
 };
 
@@ -231,7 +234,9 @@ const cleaner={
     when('=admit','직원 통로 불이 켜진다. 걸레 끄는 소리가 한참 동안 이어진다.','The staff corridor lights come on. A mop drags along for a good while.'),
     when('','아무도 닦지 않은 27열 아래가 카메라에 잡힌다.','On camera, the floor under row 27. No one has mopped it.')],
   sets:[{if:'=admit',flag:'malsun'},{if:['=admit','@bagLeft','!cartout'],flag:'bagIn'},{if:['@bagLeft','cartout'],flag:'bagSealed'},{if:['@bagLeft','cartout'],add:['sunim',1]},{if:['@bagLeft','cartout'],flag:'bagLeft',to:false}],
-  truth:[when('@bagLeft','고말순은 이만 원을 쓴 사람이지 침입자가 아니었다. 다만 앞서 창구에 남겨 둔 가방이 카트에 붙었다. 카트를 세워 두고 사람만 통과시켜야 했다.','Go had spent twenty thousand won. She was no intruder. But the bag left at your booth earlier had attached itself to the cart. The cart had to stay while she went through.'),
+  truth:[when(['@bagLeft','cartout','=admit'],'변상 문제는 따로 남았다. 카트를 세워 두자 따라붙은 가방은 창구에 남고 고말순만 통과했다.','Repayment was a separate matter. With the cart held back, the bag stayed at the booth and only Go passed.'),
+    when(['@bagLeft','cartout'],'카트와 가방은 창구에 묶어 뒀다. 고말순은 통과하지 못했다. 변상과 별개로 직원의 출입을 허가할 수 있었다.','The cart and bag stayed at the booth. Go did not pass. Repayment did not prevent admitting her.'),
+    when('@bagLeft','고말순은 이만 원을 쓴 사람이지 침입자가 아니었다. 다만 앞서 창구에 남겨 둔 가방이 카트에 붙었다. 카트를 세워 두고 사람만 통과시켜야 했다.','Go had spent twenty thousand won. She was no intruder. But the bag left at your booth earlier had attached itself to the cart. The cart had to stay while she went through.'),
     when('','고말순은 손자에게 과자를 사 주려고 이만 원을 썼다. 돈을 가져간 일과 통과할 수 있는 사람인지는 다른 문제다. 직원 한 명을 허가하면 됐다.','Go spent the money on sweets for her grandson. Taking it was wrong, but it had nothing to do with whether she could pass. She was one employee and could be admitted.')]
 };
 
@@ -265,7 +270,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:5,if:'@bagLeft',cue:'knock',level:1},{at:3,cue:'lamp',level:2}],
-  roster:sit([umbrella,grip,proxy,dog,greeter,cleaner],desk),
+  desk,roster:[umbrella,grip,proxy,dog,greeter,cleaner],
   close:[
     when('^grip+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),
     when('^cleaner+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),

@@ -1,5 +1,5 @@
 // Night 6 · 2008.11.15 · The relief
-import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import {line,q,doc,match,when,deed} from '../lines.js';
 import desk from './desk6.js';
 import {records,pick,label,table,rulingName,ask,seed} from './records.js';
 
@@ -84,7 +84,8 @@ const auditor={
     when('=admit','노경란이 틀린 줄에 확인 도장을 찍고 간다. 감사본 한 줄이 달라졌다. 원본 일지는 그대로다. 당신이 찍은 적 없는 도장으로.','No countersigns the false line and leaves. A stamp you never made changes the audit copy alone. Your original stands.'),
     when('','노경란이 대장을 덮는다. “그럼 이대로 올리겠습니다.”','No closes the ledger. “Then I’ll file it as it stands.”')],
   sets:[{if:'!correct',flag:'forgedLine'},{if:['=admit','correct'],flag:'auditorFriend'}],
-  truth:[when('correct','노경란은 진짜 감사관이었다. 대장의 한 줄을 다른 것이 당신 글씨로 고쳐 놓았고, 당신이 일지와 맞춰 바로잡았다.','No was a real auditor. Something had altered one line in your handwriting, and you corrected it against your journal.'),
+  truth:[when(['correct','!=admit'],'감사본은 정정됐고 원본은 그대로다. 진짜 감사관 노경란은 통과하지 못했다.','The audit copy was corrected and the original preserved. No Gyeongran was a real auditor and did not pass.'),
+    when('correct','노경란은 진짜 감사관이었다. 대장의 한 줄을 다른 것이 당신 글씨로 고쳐 놓았고, 당신이 일지와 맞춰 바로잡았다.','No was a real auditor. Something had altered one line in your handwriting, and you corrected it against your journal.'),
     when('','노경란은 진짜 감사관이었다. 대장 네 줄 가운데 하나가 당신이 실제로 찍은 것과 달랐다. 일지와 나란히 놓고 바로잡은 뒤 허가하는 것이 가장 좋았다.','No was a real auditor. One of the four lines didn’t match what you had really stamped. Best was to compare it with your journal, correct it, then admit her.')]
 };
 
@@ -243,6 +244,9 @@ const quitting={
     doc('signout','2003년 퇴근부 원본','Original 2003 sign-out sheet','성명 | 서문기, 06번\n시각 | 2003.11.11 06:00\n도장 | 강도윤이 대신 찍음\n상태 | 오 년 동안 05번 서랍에 있었음','Name | Seomun Gi, booth 06\nTime | 2003.11.11 06:00\nStamp | made by Kang Doyun on his behalf\nState | in booth 05’s drawer for five years'),
     doc('resign','사직서','Resignation letter','성명 | 강도윤\n날짜 | 2008.11.15\n사유 | “확인하지 않고 확인이라고 했습니다.”\n결재 | 비어 있음','Name | Kang Doyun\nDate | 2008.11.15\nReason | “I said ‘confirm’ without confirming.”\nApproval | blank')
   ],
+  notices:[
+    when(['!keepsheet','@signoutCopy'],'서류함 · 퇴근부 사본 1부. 원본은 05번에 있습니다.','Drawer · one copy. The original is at booth 05.'),
+    when(['!keepsheet','!@signoutCopy','signout'],'서류함 · 비어 있음. 원본 열람만 완료.','Drawer · empty. Original viewed but not filed.')],
   acts:[deed('keepsheet','퇴근부 원본을 보관하기','Keep the original sign-out sheet','퇴근부 원본 인수증','Original in custody','문서 | 2003년 퇴근부 원본\n맡긴 사람 | 강도윤\n보관 | 06번 창구 서랍\n비고 | 도장 자리에 엄지로 문지른 자국이 여러 겹','Document | 2003 sign-out sheet, original\nLeft by | Kang Doyun\nKept in | booth 06 drawer\nNote | the stamp has been rubbed with a thumb, many times over',{needs:'signout',on:'signout',src:'desk',sets:[{flag:'signout'}]}),
     deed('giveback','사직서를 돌려주기','Hand the resignation back','돌려준 사직서','Returned letter','문서 | 사직서, 결재 없음\n받은 사람 | 강도윤\n비고 | 받아 들고 한참 봉투만 봄','Document | resignation, not approved\nReturned to | Kang Doyun\nNote | he stood looking at the envelope for some time',{needs:'resign',on:'resign',src:'desk'})],
   cam:line('강도윤이 커피믹스 봉지를 접지 않고 버린다.\n인원 | 1명\n감지선 | 1건','Doyun throws away a coffee stick without folding it.\nCount | 1\nSensor | 1'),
@@ -287,7 +291,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:3,cue:'lamp',level:1},{at:5,cue:'knock',level:2}],
-  roster:sit([badge,auditor,couple,seomungi,seal,journalist,quitting],desk),
+  desk,roster:[badge,auditor,couple,seomungi,seal,journalist,quitting],
   receipt:[when('@signout','서류함 · 퇴근부 원본 인수 완료','Drawer · original sign-out sheet filed'),
     when('@signoutCopy','서류함 · 4일차 보관함에서 받은 퇴근부 사본 1부','Drawer · sign-out copy from night 4'),
     when('','서류함 · 퇴근부 미확보. 원본 인수는 6일차, 사본은 4일차 기록에서 확인할 수 있다.','Drawer · no sign-out paper. Check night 6 for the original or night 4 for a copy.')],

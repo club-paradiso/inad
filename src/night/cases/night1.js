@@ -5,12 +5,17 @@ import {firstNight} from '../cases.js';
 const [father,clerk,red,returnee,family,copy]=firstNight.roster;
 const amend=(c,changes)=>({...c,files:c.files.map(f=>({...f,...changes[f.id]}))});
 const roster=[
-  {...father,example:line('최초 접수표와 판매 원장에서 예약 번호와 개인 좌석을 대조하세요.','Compare the booking and individual seat on the intake slip and departure ledger.')},
+  {...amend(father,{sales:{body:line(
+    '예약 번호 | M5J20\n개인 좌석 | 11C 오명수\n같은 예약 | 18F 오유진 · 각자 발권\n발권 | 23:10',
+    'Booking | M5J20\nIndividual seat | 11C Oh Myeongsu\nSame booking | 18F Oh Yujin · separate ticket\nIssued | 23:10')}}),
+    slip:line('예약 번호 | M5J20\n개인 좌석 | 11C 오명수\n동반 | 0명\n접수 | 01:17',
+      'Booking | M5J20\nIndividual seat | 11C Oh Myeongsu\nParty | 0\nIntake | 01:17'),
+    example:line('최초 접수표와 판매 원장에서 예약 번호와 개인 좌석을 대조하세요.','Compare the booking and individual seat on the intake slip and departure ledger.')},
   amend(clerk,{guest:{body:line('호텔 회신 | 01:24 · 503호\n예약 담당 | 해림냉동 정은경\n실제 투숙 | 문태석','Hotel reply | 01:24 · Room 503\nBooked by | Jeong Eungyeong, Haerim Cold Storage\nStaying | Moon Taeseok')}}),
   red,
-  amend(returnee,{civil:{jump:line('옛 표에 대해 물어볼 수 있습니다.','You can ask about the old ticket.')}}),
+  amend(returnee,{civil:{jumpTo:'old',jump:line('옛 표에 대해 물어볼 수 있습니다.','You can ask about the old ticket.')}}),
   {...family,trace:line('인쇄 흔적 · 01:42 불허 접수 06-03','Print trace · 01:42 denied slip 06-03')},
-  amend(copy,{tape:{body:line('03:17 · 반복 구간 01:29 / 01:42\n출처 | 04D · 27A 창구 녹음','03:17 · repeated segments 01:29 / 01:42\nSource | booth audio, 04D · 27A'),analysis:copy.files.find(f=>f.id==='tape').body}})
+  amend(copy,{tape:{body:line('03:17 · 반복 구간 01:29 / 01:42\n출처 | 창구 녹음 · 04D 문태석 / 27A 한소라','03:17 · repeated segments 01:29 / 01:42\nSource | Booth audio · 04D Moon Taeseok / 27A Han Sora'),analysis:copy.files.find(f=>f.id==='tape').body}})
 ];
 export default {
   ...firstNight,shortRoster:firstNight.roster,roster,

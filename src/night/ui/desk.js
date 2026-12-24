@@ -6,7 +6,7 @@ import {camera} from './camera.js';
 import {line} from '../lines.js';
 import {inspection,print,frame,latest} from './devices.js';
 import {words,current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
-  deeds,deedOpen,challenge,met,linesLeft,vansLeft,ringing,citable,needsProof,registered,volunteered,observed} from '../engines/shift.js';
+  deeds,deedOpen,challenge,met,linkKey,linesLeft,vansLeft,ringing,citable,needsProof,registered,volunteered,observed} from '../engines/shift.js';
 
 export const stampLabel=v=>tr(rulings[v]);
 // Words appear only when somebody has said them. Otherwise the officer just watches.
@@ -48,8 +48,7 @@ function follow(id){
   const title=k=>tr(current(s).files.find(q=>q.id===k)?.title);
   const c=current(s), captions=c.noticeFiles?.includes(id)?c.notices.filter(n=>met(n.if,s)):[];
   return captions.map(n=>`<p class="review-note">${tr(n.text)}</p>`).join('')+
-    (f.jump?btn('talk',tr(f.jump)+icon('talk'),'deed'):'')+
-    (f.analysis?`<details><summary>${t('분석 결과 펼치기','Show analysis')}</summary><p>${tr(words(f.analysis,s))}</p></details>`:'')+
+    (f.jumpTo?btn('question:'+f.jumpTo,tr(f.jump)+icon('talk'),'deed'):'')+
     next.map(d=>btn('file:'+d.on,title(d.on)+' · '+tr(d.label)+icon('arrow'),'deed')).join('');
 }
 // Both readings stay on record, the newer one on top.
@@ -109,7 +108,7 @@ function compare(){
       ${found&&week()&&citable(s,key)?btn('cite:'+key,t('이 비교를 근거로 결정하기','Use this comparison to decide')+icon('stamp'),'cite'):
         found&&week()&&s.level===2&&current(s).expertPair?`<p>${t('이것만으로는 결정할 수 없다. 두 사람의 말이 모두 담긴 녹취를 내 일지와 대조하자.','This alone won’t settle it. Compare the tape, with both voices on it, against your own journal.')}</p>`:
         found&&week()&&s.level===2?`<p>${t('출처가 하나뿐이라 근거로 쓸 수 없다. 진술 말고 다른 두 곳의 기록이 필요하다.','Not enough to cite. You need records from two different places, not testimony.')}</p>`:''}
-      ${deeds(s).filter(d=>d.needs===key).map(d=>btn('file:'+d.on,tr(d.label)+icon('arrow'),'deed')).join('')}
+      ${deeds(s).filter(d=>typeof d.needs==='string'&&d.needs.includes('+')&&linkKey(...d.needs.split('+'))===key).map(d=>btn('file:'+d.on,tr(d.label)+icon('arrow'),'deed')).join('')}
       ${btn('unpin',t('비우고 다시 대조','Clear and compare again'),'ghost')}`:
     `<p>${t('확인한 기록만 나온다. 새 기록은 자료·보안에서 연다.','Only records you have opened. Find more in Files or CCTV.')}</p>
     ${open.map(n=>btn('pin:'+n.id,`<span><b>${tr(n.title)}</b><small>${tr(n.body).replaceAll(' | ',' ').replaceAll('\n',' · ')}</small></span>${icon('pin')}`,'list pick','aria-pressed="false"')).join('')}`}

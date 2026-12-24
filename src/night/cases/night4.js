@@ -1,5 +1,5 @@
 // Night 4 · 2008.11.13 · The leaking terminal
-import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import {line,q,doc,match,when,deed} from '../lines.js';
 import desk from './desk4.js';
 
 const exam={
@@ -57,7 +57,8 @@ const late={
     when('=deny','승객이 계류장 쪽으로 돌아간다. 전광판에 한 줄이 켜진다. HS 080 · 곧 도착합니다.','He walks back toward the apron. A line lights up on the board: HS 080, arriving shortly.'),
     when('','버스 정류장 쪽으로 뛰는 발소리. 정류장에 닿기 전에 처음부터 다시 시작한다.','Footsteps run for the bus stop. Before they reach it, they start again from the beginning.')],
   sets:[{if:['=hold','basedate'],flag:'jihoHome'}],
-  truth:[when('basedate','맹지호는 다섯 해 늦게 도착했고 본인만 몰랐다. 기준일을 같이 고친 뒤 인계하면 제 시간으로 돌아갈 수 있다.','He arrived five years late and was the only one who didn’t know. Correcting the date with him, then referring him, let him rejoin the present.'),
+  truth:[when(['basedate','!=hold'],'자필로 기준일을 바로잡았다. 인계 기록은 비어 있다. 날짜 정정만으로는 맹지호가 같은 밤을 벗어날 수 없다.','The date was corrected in his own hand. The referral line is empty. A date alone cannot get Maeng out of this night.'),
+    when('basedate','맹지호는 다섯 해 늦게 도착했고 본인만 몰랐다. 기준일을 같이 고친 뒤 인계하면 제 시간으로 돌아갈 수 있다.','He arrived five years late and was the only one who didn’t know. Correcting the date with him, then referring him, let him rejoin the present.'),
     when('','앞의 학생은 자정 때문에 날짜가 둘이었지만 맹지호는 날짜가 다섯 해 어긋나 있었다. 접수표 기준일을 본인과 함께 고친 뒤 인계해야 했다. 그대로 보내면 같은 밤을 되풀이한다.','The student before him had two dates because of midnight. Maeng’s date was five years off. The base date had to be corrected with him before a referral. Otherwise he repeats the same night.')]
 };
 
@@ -247,7 +248,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:3,cue:'lamp',level:1},{at:6,cue:'knock',level:2}],
-  roster:sit([exam,late,clock,mirror,survivor,manifest,locker],desk),
+  desk,roster:[exam,late,clock,mirror,survivor,manifest,locker],
   close:[
     when(['@box06'],'모자 안쪽에 이름이 두 개 적혀 있다. 배순호. 그 옆에 작게, 누나 것 아님.','Two lines are written inside the cap. Bae Sunho. And smaller, beside it: not my sister’s.'),
     when('^locker=admit','아침, 폐기 트럭이 빈 채로 돌아간다. 기사가 서류를 두 번 본다.','In the morning the scrap truck leaves empty. The driver reads the paperwork twice.'),
