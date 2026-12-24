@@ -95,6 +95,20 @@ test('a strange reading is never proof by itself: honest people have them, too',
     assert.ok(who.other.length,state+' only ever happens to people: '+who.human);
   }
 });
+test('each kind of strange reading happens to somebody ordinary, and to somebody who is not',()=>{
+  const kinds={'no print':/^finger:blank|finger:.*\/none/,'someone behind':/^shot:.*\/(back|glass)/,'a print seen before':/^finger:(prior|differ)/,
+    'nobody in the picture':/^shot:.*\/(empty|low)/,'the wrong moment':/^shot:.*\/(clock|later)/,'the face of an officer':/^shot:.*\/officer/,
+    'a hand that stays':/^finger:.*\/held/,'looking elsewhere':/^shot:.*\/(down|aside|glass|low)/};
+  for(const level of [0,1,2])for(const [kind,sign] of Object.entries(kinds)){
+    const who={plain:[],strange:[]};
+    for(const n of nights)for(const c of n.roster){
+      const s=scan(enterFast(n.day,c.id,level));
+      if(!s.reads.some(r=>sign.test(`${r.device}:${r.state}/${r.focus||''}`)))continue;
+      who[(current(s).hazards||[]).length||rows(s).some(r=>!['human','staff'].includes(r.role))?'strange':'plain'].push(c.id);
+    }
+    assert.ok(who.plain.length&&who.strange.length,`level ${level}, ${kind}: ${JSON.stringify(who)}`);
+  }
+});
 const weekOf=new Map();
 function enterFast(day,id,level=0){
   if(!weekOf.has(level))weekOf.set(level,playWeek(endgame('split'),level).save);

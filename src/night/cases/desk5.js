@@ -36,7 +36,7 @@ export default {
   convoy:{pace:'A',staff:true,
     look:line('차 열쇠를 흔들어 보인다. 뒤를 돌아 “다 왔습니다” 하고 고개를 숙인다. 뒤에는 아무도 없다.','Jingles the van keys. Turns, says “We’re here,” and bows. There’s no one behind him.'),
     basic:[line('인계차 기삽니다. 서류 찾으러요.','I drive the escort van. Here for my papers.'),line('서류만 받으면 가요.','I’ll go once I have them.'),line('현관이요. 시동 켜 놨어요.','The front door. The engine’s running.')],
-    bio:{finger:[{if:'~expert',state:'again',focus:'glove',body:line('지문 | 없음\n손 | 운전 장갑','Print | none\nHand | driving glove'),again:{body:line('지문 | 직원 기록과 일치','Print | matches staff record')}},{if:''}]}},
+    bio:{finger:{state:'again',focus:'held',body:line('접촉 | 손을 뗀 뒤에도 유지\n유리면 | 핸드크림','Contact | still held after the hand was lifted\nGlass | hand cream'),again:{body:line('지문 | 직원 기록과 일치','Print | matches staff record')}}}},
   greeter2:{pace:'B',staff:true,
     first:[when('@greeterKnown','이번엔 심사관님 마중입니다.','This time I’m here for you, officer.'),when('','06번 심사관 마중 나왔습니다.','I’m here to collect the officer from booth 06.')],
     look:line('여권을 내지 않는다. 이름판을 뒤집어 들고 있다.','Offers no passport. Holds a name board, face down.'),

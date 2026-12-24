@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {button,hit,ask,press,sound,comfort,listen,slot} from './helpers/drive.js';
+import {nights} from './helpers/nights.js';
 import {playNight,best,compareAll,investigate,stamp} from './helpers/players.js';
 import {current,act,initial} from '../../src/night/engines/shift.js';
 import {fresh,nextDay,openNight} from '../../src/night/engines/campaign.js';
@@ -111,6 +112,19 @@ for(const [w,h] of [[375,667],[390,664],[390,844],[393,852],[430,932],[844,390],
       await expect(p.locator(part).first(),part).toBeInViewport({ratio:.97});
     expect(await p.locator('.pane').evaluate(el=>el.scrollTop)).toBe(0);
     await sound(p,'desk');
+  });
+
+// With guidance on, which takes the most room, and with whatever each passenger has to show.
+for(const [w,h,lang] of [[390,664,0],[375,548,1]])for(const day of [1,2,3,4,5,6,7])
+  test(`night ${day}: list, readings and first words are never cut at ${w}×${h}`,async({browser})=>{
+    for(const {id} of nights[day-1].roster){
+      const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,baseURL:test.info().project.use.baseURL}), p=await c.newPage();
+      await arrive(p,standing(day,id),[w,h],{...quick,lang});await hit(p,'scan');await both(p);
+      for(const part of ['.readings','.roll'])await expect(p.locator(part),`${id} ${part}`).toBeInViewport({ratio:.85});
+      expect(await p.locator('.roll').evaluate(el=>Math.round(el.getBoundingClientRect().bottom-el.closest('.pane').getBoundingClientRect().bottom)),id+' list').toBeLessThanOrEqual(6);
+      expect(await p.locator('.words').evaluate(el=>el.scrollHeight-el.clientHeight),id+' words').toBeLessThanOrEqual(2);
+      await c.close();
+    }
   });
 
 test('a print is taken again and a photograph too, each beside the first one',async({page:p})=>{

@@ -89,6 +89,10 @@ test('every person, object, camera and ending of the week has its own picture, a
   }
   assert.ok(total<3200000,'art of the week is '+total);
 });
+test('prints and photographs are drawn: no real camera, sensor, microphone or sign-in is ever asked for',()=>{
+  for(const file of readdirSync('dist/assets').filter(x=>x.endsWith('.js')))
+    assert.doesNotMatch(read('dist/assets/'+file).toString(),/getUserMedia|mediaDevices|navigator\.credentials|PublicKeyCredential|SpeechRecognition|ImageCapture/,file);
+});
 test('headers and server-side keys remain outside client code',()=>{
   assert.deepEqual(read('dist/_headers'),read('deploy/cloudflare/_headers'));
   const rules=read('dist/_headers').toString();

@@ -36,7 +36,7 @@
   .rail{inset:52% 0 0;background:linear-gradient(transparent,#041014f7)}
   .speech{width:100%;padding:10px 16px 14px;background:linear-gradient(transparent,#031116ed 24%,#041115fd 100%);border:none;box-shadow:none;text-shadow:0 2px 4px #000}
   .speaker{color:var(--gold);font-size:14px}
-  .words{margin-top:5px;font-size:16px;line-height:1.45;min-height:2.9em;max-height:12dvh;overflow:auto}
+  .words{margin-top:5px;font-size:16px;line-height:1.45;min-height:2.9em;max-height:21dvh;overflow:auto}
   .console{border-radius:0;padding:9px 10px var(--safe);border:0;border-top:1px solid #576563;flex:1}
   .reader,.pane{padding:12px 14px}
   .reader{gap:4px}
@@ -108,7 +108,6 @@ nav button:last-child{flex:1.2}
   .footage .log{font-size:12px;min-height:0}
   .footage .echo{min-height:0;font-size:15px}
   .footage .memo{padding:3px 8px;font-size:12px;line-height:1.35}
-  .footage .memo hr{margin:3px 0}
   .footage .row>button{font-size:14px;padding:5px;gap:4px}
   .footage .monitor time{font-size:10px}
   .decision .sign{margin-top:7px}
@@ -153,22 +152,19 @@ button:active:not(:disabled){filter:brightness(1.1)}
   .decision .rows{margin-top:5px}
   .decision .between{gap:4px}
   .after .footage{padding:12px}
-  .footage .memo{line-height:1.4}
-  .footage .memo hr{margin:4px 0}
   .footage .echo{min-height:1.4em}
   .footage .row{margin-top:9px}
   .journal{padding:16px}
   .journal .entry .between{flex-wrap:wrap;gap:2px 12px}
 }
 @media (max-height:600px) and (orientation:portrait){
+  .pane:has(.passport){display:grid;grid-auto-rows:max-content}.roll,.readings{order:-1}.pane .hint{order:1}
   .person{flex-basis:30dvh}
   .titleblock{width:min(71vw,48dvh)}
   .intro{gap:2.5dvh}
   .subtitle{font-size:min(4.5vw,3dvh)}
   .episode{margin-top:9px}
-  .words{max-height:14dvh}
   .footage .monitor{max-height:29dvh;margin:6px auto}
-  .footage .memo{font-size:12px}
 }
 @media (max-width:680px) and (orientation:landscape){
   nav .icon,.scanner .icon,.footage button .icon{display:none}

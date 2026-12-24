@@ -37,5 +37,7 @@ export default {
     basic:[line('출장 다녀왔어요. 집에 가요.','A work trip. I’m going home.'),line('여기 살아요.','I live here.'),line('집이요. 애가 자고 있어서.','Home. My son’s asleep there.')]},
   repair:{pace:'A',staff:true,
     look:line('작업 지시서를 여권 대신 내민다. 공구 가방에서 잘린 전화선이 삐져나와 있다.','Hands over a work order instead of a passport. Cut phone wire pokes out of his tool bag.'),
+    links:[match('shot','cam','펜치 줍느라고요. 하필 그때 찍혔네.','I was picking up my pliers. Of all the moments.')],
+    bio:{shot:{state:'again',focus:'empty',body:line('인원 | 0명\n시각 | 03:21\n화면 | 창구 아래로 숙인 등','Count | 0\nTime | 03:21\nImage | a back, bent below the counter'),again:{}}},
     basic:[line('전화선 보러 왔어요. 구영선 씨가 불렀다는데.','The phone line. Called in by a Gu Yeongseon.'),line('한 시간이요. 선이 말을 들으면.','An hour, if the wires behave.'),line('교환실이요. 이제 창고지만.','The exchange. It’s a storeroom now.')]}
 };
