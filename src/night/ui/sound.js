@@ -1,5 +1,5 @@
 // Live synthesis uses the audio clock. No microphones, streamed files or OS voices.
-let ctx, bus, air, enabled=true;
+let ctx, bus, air, enabled=true, level=.65, bed=.34;
 let ambience, noiseBuffer, inRoom=false;
 const cues=new Set();
 function track(source) {
@@ -10,6 +10,12 @@ export function clearCues() {
   for(const source of cues)source.stop();
   cues.clear();
 }
+// 4 steps; the third is the mix the episode shipped with.
+export function volume(step){
+  level=[.2,.4,.65,.95][step-1];bed=[.1,.2,.34,.5][step-1];
+  if(bus)bus.gain.value=level;
+  if(ambience)ambience.volume=bed;
+}
 export function room(on){
   inRoom=on;
   if(!on || !enabled || document.hidden){
@@ -18,7 +24,7 @@ export function room(on){
   if(!ambience){
     ambience=new Audio(document.body.dataset.bed);
     ambience.loop=true;
-    ambience.volume=.34;
+    ambience.volume=bed;
   }
   if(ambience.paused)ambience.play().catch(()=>{});
 }
@@ -62,7 +68,7 @@ export function power(on) {
   if(!ctx) {
     if(!globalThis.AudioContext) return;
     try{ctx=new AudioContext();}catch{return;}
-    bus=ctx.createGain();bus.gain.value=.65;bus.connect(ctx.destination);
+    bus=ctx.createGain();bus.gain.value=level;bus.connect(ctx.destination);
     air=ctx.createGain();air.gain.value=.027;air.connect(bus);
     for(const hz of [61,122.2,183.15,123.1]){
       const osc=ctx.createOscillator();osc.frequency.value=hz;
@@ -89,6 +95,12 @@ export function play(name) {
   case 'talk':noise(1100,0,.055,.15);noise(1520,.033,.32,.082);break;
   case 'radio':noise(1200,0,.12,.42);noise(2100,.04,1.65,.22);note(97,86,.84,.115);break;
   case 'walk':noise(240,0,.26,.3);note(83,48,.17,.17);break;
+  case 'ring':
+    for(const d of [0,.34,1.5,1.84])for(const h of [440,482])note(h,h,.29,.07,d,'triangle');break;
+  case 'line':noise(1800,0,.09,.2);noise(1500,.1,1.1,.05);note(425,425,.35,.03,.12);break;
+  case 'hang':noise(700,0,.08,.3);note(210,120,.09,.12);break;
+  case 'knock':for(const d of [0,.31,.74]){noise(180,d,.11,.5);note(92,55,.13,.24,d);}break;
+  case 'lamp':note(118,58,1.1,.06,0,'sawtooth');noise(3000,.05,.16,.06);break;
   case 'paper':noise(1950,0,.21,.14);noise(3700,.055,.24,.12);break;
   case 'ink':note(180,70,.15,.21);noise(620,0,.22,.23);break;
   case 'end':[148,155,220,294].forEach((h,i)=>note(h,h,4,.11,.39*i));break;

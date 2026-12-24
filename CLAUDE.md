@@ -2,10 +2,12 @@
 
 `AGENTS.md`와 `CLAUDE.md`는 같은 내용으로 갱신한다. 이 리부트의 기본 진입점은 `src/night/index.html`이다. 아래 v13 기록 중 원작 전용 화면, 추천 흐름, 부팅, 에셋 구성과 검증 명령은 원작을 별도 점검할 때 사용한다.
 
-- `src/night/cases.js`에 두 언어의 사건 자료를 두며 `engines/shift.js`의 순수 상태 전이에서만 이력과 결과를 바꾼다. UI는 플레이어가 확인한 정보만 드러내며 근무 중 정답으로 유도하지 않는다. 대사·영상·효과음이 없어도 필수 근거를 텍스트로 확인할 수 있게 한다.
-- 새 저장 키 `inad-night-ep1-v1`과 `inad-night-options-v1`은 v13과 독립적이다. 미지원 버전과 손상된 기록은 보존한다. 구형 저장과 동결 자산을 변경하지 않는다.
+- 사건 자료는 두 언어(`[ko, en]`)로 쓴다. 1일차는 `src/night/cases.js`(단편과 공용)와 `cases/night1.js`(캠페인 전용 추가분), 2~7일차는 `cases/night2~7.js`다. 조건은 `engines/conditions.js`의 문자열로만 적고 사건 ID로 분기하지 않는다. 새 사건은 `tests/night/helpers/check-night.js`를 통과해야 한다.
+- 이력과 결과는 `engines/shift.js`(하룻밤)와 `engines/campaign.js`(밤 사이)의 순수 상태 전이에서만 바뀐다. UI(`ui/*.js`, `game.js`)는 플레이어가 확인한 정보만 드러내며 근무 중 정답으로 유도하지 않는다. 난이도(`level` 0·1·2)는 안내·근거 요건·자원만 바꾸고 사건의 진실과 확정된 처분은 바꾸지 않는다. 대사·영상·효과음이 없어도 필수 근거를 텍스트로 확인할 수 있게 한다.
+- 저장 키: `inad-night-ep1-v1`(단편)과 `inad-night-options-v1`은 v13과 독립적이며 형태를 유지한다. 7일 캠페인은 `inad-night-campaign-v1`, 다시 하기 전 사본은 `inad-night-campaign-v1-before-retry`다. 미지원 버전, 손상된 기록, 다른 탭이 바꾼 기록은 덮어쓰지 않는다(`services/saves.js`). 끝난 밤의 결과(`out`)는 확정값이고, 진행 중인 밤만 이벤트로 재생한다. 사건 자료를 바꿔 지난 이벤트가 재생되지 않으면 `campaign.js`의 `CONTENT`를 올린다.
+- 첫 다운로드(`app.*.js` gzip 35,000바이트, `style.*.css` 12,000바이트, 기본 원화 1,900,000바이트) 한도를 올리지 않는다. 밤별 사건과 캠페인 전용 화면은 `services/nights.js`가 `night-*.js` 해시 파일로 필요할 때 받는다. 캠페인 그림(`art/cast` · `art/scene` · `art/end`)은 지금 승객과 다음 승객 것만 받고, 파일 이름은 사건 자료의 `face`·`thing`·`scene`·`art` 값과 같다. 그림이 없거나 늦어도 `ui/week.js`의 실루엣으로 진행할 수 있어야 한다. 출처는 `docs/night/ART.md`에 적는다.
 - 가상 기관, 창작 인물, 로컬 자산, 한국어 기본과 영어 선택, 키보드와 모바일 대응을 유지한다. 게임은 실시간 API, 모델, 카메라와 마이크에 의존하지 않는다.
-- `npm run build`는 `scripts/night-build.js`로 CSS·ESM 해시 번들, 원화 및 배경음을 `dist/`에 생성한다. 루트 미러와 빌드 출력을 직접 고치지 않는다. `npm run qa`에 단위·무결성·Playwright 검사가 포함된다. 원작 전용 검사와 빌드는 README의 원작 보존 부분을 따른다.
+- `npm run build`는 `scripts/night-build.js`로 CSS·ESM 해시 번들, 원화 및 배경음을 `dist/`에 생성한다. 루트 미러와 빌드 출력을 직접 고치지 않는다. 사건 자료를 바꾸면 `node scripts/night-cases.js`로 사건표를 다시 만든다. `npm run qa`에 단위·무결성·Playwright 검사가 포함된다. 진행 기록과 남은 일은 `docs/INAD-NIGHT-SHIFT-EXPANSION.md`에 둔다. 원작 전용 검사와 빌드는 README의 원작 보존 부분을 따른다.
 
 ---
 

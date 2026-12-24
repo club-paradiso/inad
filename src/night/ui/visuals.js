@@ -14,11 +14,17 @@ const paths={
   pin:'M6 4H18M8 4V11L5 14H19L16 11V4M12 14V22',
   passport:'M5 3H19V21H5ZM8 17H16M8 10A4 4 0 1 0 16 10A4 4 0 1 0 8 10',
   plane:'M2 14L10 9V4Q12 0 14 4V9L22 14V16L14 14V19L16 21H8L10 19V14L2 16Z',
-  back:'M10 5L3 12L10 19M3 12H21'
+  back:'M10 5L3 12L10 19M3 12H21',
+  phone:'M5 3L9 2L11 8L8 10Q10 14 14 16L16 13L22 15L21 19Q19 22 15 21Q5 17 3 8Q2 4 5 3Z',
+  moon:'M20 15A9 9 0 1 1 10 3A7 7 0 0 0 20 15'
 };
 export const icon=id=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
 export const prop=(item)=>`<span class="prop ${item}" aria-hidden="true"></span>`;
-export const sprite=(i,pose=false)=>`<i class="portrait ${i<3?'east':'west'} ${pose?'pose':''}" style="--col:${i%3*50}%" aria-hidden="true"></i>`;
+// People met after the first night come with the week's own file (ui/week.js), which adds `cast`.
+export const cast={look:()=>'',thing:()=>'',ahead(){}};
+export const sprite=(face,pose=false)=>typeof face==='number'?
+  `<i class="portrait ${face<3?'east':'west'} ${pose?'pose':''}" style="--col:${face%3*50}%" aria-hidden="true"></i>`:
+  `<i class="portrait cast ${pose?'pose':''}" aria-hidden="true">${cast.look(face)}</i>`;
 export const logo=`<svg class="word" role="img" aria-label="INAD" viewBox="0 0 394 116" fill="currentColor">
 <path d="M0 0H32V116H0ZM44 0H75L108 60V0H138V116H109L74 54V116H44ZM183 0H224L262 116H227L204 31L180 116H145ZM270 0H343L373 29V88L344 116H270ZM303 28V88H329L340 76V40L329 28Z" fill-rule="evenodd"/>
 <path fill="#f8b362" d="M204 68L217 109L204 102L191 109Z"/>

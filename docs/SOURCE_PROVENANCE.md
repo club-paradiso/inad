@@ -52,3 +52,7 @@ Scene art and hall ambience were generated with Higgsfield and committed as stat
 
 Prompts asked for empty spaces with no readable text, logos, flags or emblems, and each image was checked by eye for that before commit. The ambience was checked by loudness envelope and spectrogram only (steady bed at about −29 dB before mastering, no isolated events); it has not been auditioned by ear. A generated stamp sound was rejected (no clean transient) and the synthesized cue is kept.
 
+
+## Night Shift campaign art (2026-12-23)
+
+Portraits, walkers, camera stills and endings of nights 2–7 (`src/night/art/{cast,scene,end}`) are generated images; sources and processing are in [night/ART.md](night/ART.md).
