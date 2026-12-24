@@ -60,28 +60,12 @@
   .reader .subhead,.reader p{display:none}.glass .book{width:30dvh}
   .intro{gap:4vh}.slogan{font-size:16px}
 }
-@media (max-height:520px) and (orientation:landscape) {
-  :root{--top:52px;--gutter:12px}
-  .booth{display:grid;grid-template-columns:45% 55%;padding:0 6px 5px}
-  .person{justify-content:flex-end}
-  .speech{padding:6px 10px}.words{font-size:14px;max-height:24dvh;overflow:auto}.ledge,.reader p,.reader .subhead,footer{display:none}
-  .subject{width:min(63dvh,90%);bottom:17%;top:auto}
-  .scanner{flex-direction:row;gap:6px}.glass .book{width:90%}.glass{width:50%}.scanner .gold{width:auto;font-size:14px}
-  .intro{top:55%;gap:10px}.slogan{font-size:14px}.episode{margin-top:6px}
-  .titleblock{width:44vh}.subtitle{font-size:2.6vh}
-  .console{padding:4px 6px}.pane{margin:6px 0;padding:9px}
-  nav button{font-size:13px}.clock{display:none}
-  .after>section{align-items:start}.footage .monitor{max-height:25vh}
-}
 @media (max-width:360px){nav .icon{display:none}.tools{gap:0}header{gap:5px}.port{font-size:12px}.clock{font-size:10.5px}.launch .ghost{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .reduce *{animation:none!important;transition:none!important}
 
-/* Keep the full decision label and both pinned records legible on narrow phones. */
-nav button{white-space:nowrap}
 nav button:last-child{flex:1.2}
-@media(max-width:460px){:lang(en) nav .icon{display:none}:lang(en) nav button:last-child{flex:1.4}}
-@media(max-width:359px){:lang(en) nav button{font-size:13px}}
+@media(max-width:460px){:lang(en) nav .icon{display:none}}
 .epilogue>section{position:relative;overflow:hidden}
 .final-art{position:absolute;inset:0;background:url(./art/dawn.webp) 50% 0/100% 300% no-repeat;animation:develop 1.8s ease-out;pointer-events:none}
 .final-art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02090eee,#02090eaa 35%,transparent 72%)}
@@ -104,19 +88,34 @@ nav button:last-child{flex:1.2}
 /* Leave room for the camera cutout and home indicator after rotating a phone.
    Keep the exit monitor, notice and controls in the same short viewport. */
 @media (max-height:520px) and (orientation:landscape){
+  :root{--top:52px;--gutter:12px}
+  .booth{display:grid;grid-template-columns:45% 55%;padding:0 6px 5px}
+  .person{justify-content:flex-end}
+  .speech{padding:6px 10px}.words{font-size:14px;max-height:24dvh;overflow:auto}.reader p,.reader .subhead,footer,.ledge{display:none}
+  .subject{width:min(63dvh,90%);bottom:17%;top:auto}
+  .scanner{flex-direction:row;gap:6px}.glass .book{width:90%}.glass{width:50%}.scanner .gold{width:auto;font-size:14px}
+  .intro{top:55%;gap:10px}.slogan{font-size:14px}.episode{margin-top:6px}
+  .titleblock{width:44vh}.subtitle{font-size:2.6vh}
+  .console{padding:4px 6px}.pane{margin:6px 0;padding:9px}
+  nav button{font-size:13px}.clock{display:none}
   :root{--gutter:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
   .booth{padding:0 max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
   .after>section{padding-inline:var(--gutter);align-items:safe center}
   .footage{width:min(100%,900px);display:grid;grid-template-columns:42% minmax(0,1fr);gap:6px 14px;padding:10px;align-items:center}
   .footage .between{grid-column:1/-1}
-  .footage .monitor{grid-area:2/1/6/2;width:100%;height:auto;max-height:none;margin:0}
+  .footage .monitor{grid-area:2/1/6/2;width:100%;height:auto;max-height:44dvh;margin:0}
   .footage .log,.footage .echo,.footage .memo,.footage .row{grid-column:2;width:100%;margin:0;gap:6px}
   .footage .log{font-size:12px;min-height:0}
   .footage .echo{min-height:0;font-size:15px}
   .footage .memo{padding:3px 8px;font-size:12px;line-height:1.35}
   .footage .memo hr{margin:3px 0}
   .footage .row>button{font-size:14px;padding:5px;gap:4px}
-  .footage .monitor time{font-size:10px;white-space:nowrap}
+  .footage .monitor time{font-size:10px}
+  .decision .sign{margin-top:7px}
+  .rulings{gap:5px}
+  .epilogue>section{padding:4dvh var(--gutter)}
+  .epilogue h1,.epilogue p{margin:.18em 0}
+  .epilogue button{margin-top:7px}
 }
 /* Keep the controls reachable with browser bars visible and during rotation. */
 html{-webkit-text-size-adjust:100%}
@@ -127,9 +126,8 @@ button:active:not(:disabled){filter:brightness(1.1)}
 @media (pointer:coarse),(max-width:760px){
   .subject .portrait,.prop,.glass .book{filter:none}
   .rain{animation:none}
-  .beacon{left:0;filter:none;animation:mobile-sweep 28s linear infinite,light 1.7s ease-in-out infinite}
+  .beacon{filter:none}
   .after .hall,.report .hall{filter:none;opacity:.3}
-  .glass i{top:9%;height:82%;background:linear-gradient(var(--lit) 2px,transparent 2px);box-shadow:none;animation:mobile-scan 1.45s ease-in-out alternate infinite}
   .strip{gap:5px;margin-bottom:9px}
   .strip button{padding:5px 9px}
   .pin{font-size:14px;flex-shrink:0}
@@ -143,9 +141,11 @@ button:active:not(:disabled){filter:brightness(1.1)}
   .decision .sign .commit{background-clip:padding-box}
   .sealed .sign:after{top:65%}
   #signal:not(:empty){bottom:calc(var(--safe) + 60px);font-size:14px;padding:7px 12px}
+  main:not(.start) .beacon{display:none}
+  .desk .rain,.after .rain,.report .rain{display:none}
+  .gate-image,.walker img{max-width:none}
+  .monitor .walker{filter:none}
 }
-@keyframes mobile-scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
-@keyframes mobile-sweep{0%{transform:translateX(85%)}42%{transform:translateX(665%)}45%,100%{transform:translateX(920%)}}
 @media (max-width:760px) and (orientation:portrait){
   .pane{padding:9px 12px}
   .rulings{gap:6px}
@@ -170,14 +170,6 @@ button:active:not(:disabled){filter:brightness(1.1)}
   .footage .monitor{max-height:29dvh;margin:6px auto}
   .footage .memo{font-size:12px}
 }
-@media (max-height:520px) and (orientation:landscape){
-  .decision .sign{margin-top:7px}
-  .rulings{gap:5px}
-  .footage .monitor{max-height:44dvh}
-  .epilogue>section{padding:4dvh var(--gutter)}
-  .epilogue h1,.epilogue p{margin:.18em 0}
-  .epilogue button{margin-top:7px}
-}
 @media (max-width:680px) and (orientation:landscape){
   nav .icon,.scanner .icon,.footage button .icon{display:none}
   .scanner .gold{font-size:13px;padding:8px 9px}
@@ -185,10 +177,4 @@ button:active:not(:disabled){filter:brightness(1.1)}
   .footage .row>button{font-size:13px}
   .pane{padding:7px}
   .decision .sign .prop{display:none}
-}
-@media (pointer:coarse),(max-width:760px){
-  main:not(.start) .beacon{display:none}
-  .desk .rain,.after .rain,.report .rain{display:none}
-  .gate-image,.walker img{max-width:none}
-  .monitor .walker{filter:none}
 }

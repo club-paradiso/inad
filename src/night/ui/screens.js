@@ -1,9 +1,10 @@
 // Everything around the booth: title, the hours before and after a shift, exit footage, endings and records.
 import {app,t,tr,num,dayName} from './app.js';
 import {btn,hall,head,note,fax,arrow,moment} from './parts.js';
-import {logo} from './visuals.js';
+import {logo,sprite,icon} from './visuals.js';
 import {camera} from './camera.js';
 import {stampLabel} from './desk.js';
+import {frame,print} from './devices.js';
 import {line} from '../lines.js';
 import {current,caseAt,rosterOf,nightOf,words,ending} from '../engines/shift.js';
 import {LAST_NIGHT,nextDay,finished} from '../engines/campaign.js';
@@ -57,14 +58,34 @@ export function exitLog(){
   if(hits>4)return mark(0)+'<i>…</i>'+mark(hits-1);
   return Array.from({length:hits},(_,i)=>mark(i)).join('')||'···';
 }
+const bulletin=s=>s.day===1&&!s.history.length?fax():'';
 export function exitActions(){
   const s=app.s;
-  return `${s.day===1&&!s.history.length?fax():''}
+  return `${app.ui.wide?bulletin(s):''}
     <div class="row">${btn('again',t('다시 보기','Replay'),'ghost')}${btn('next',(s.trial?t('연습 결과','Review'):s.history.length+1===rosterOf(s).length?t('근무 종료','End shift'):t('다음 승객 호출','Call next'))+arrow(),'gold')}</div>`;
+}
+// Some exits fill the screen: now and then an ordinary one, and always when the count is off.
+export const wide=(s,r)=>r.exits!==r.seen.length||r.move||r.escaped||(s.history.length+s.day*2)%4===2;
+// The rest play on a small monitor in the desk while the next passenger is already waiting.
+function passing(c,r,faces){
+  // The camera goes on counting. Now and then somebody is still in front of it.
+  const s=app.s, ui=app.ui, stays=ui.done&&r.extra;
+  return `${hall()}${head(c)}<div class="booth">
+    <section class="person"><div class="subject ${ui.done?'gone':r.exits?'leaving':'turning'}">${sprite(c.face)}</div><div class="rail"></div>
+      <div class="speech"><div class="speaker"><i></i> ${tr(c.name)} <small>${stampLabel(r.mode)}</small></div>
+      <div class="words echo" aria-live="polite">${ui.done?tr(consequence(s,r)):''}</div></div></section>
+    <section class="console"><div class="hardware">INAD &nbsp; / &nbsp; T-06 <i></i></div>
+      <div class="pane exit"><div class="between"><small>${t('출구 감시','Exit monitor')}　/　06</small>${btn('wide',t('크게 보기','Enlarge')+icon('camera'),'ghost')}</div>
+        ${camera(c,faces,ui.frame,ui.frame===2||(ui.frame===3&&r.exits>0),ui.hits,r.loose)}
+        <div class="log">${exitLog()}</div>
+        <div class="readings"><span class="reading">${print(s,null)}<span><small>${t('지문','Fingerprint')}</small>${t('등록 대기','Waiting')}</span></span>
+        <span class="reading">${frame(s,stays?{focus:'back',time:c.time,left:true}:null)}<span><small>${t('카메라 앞','Camera')}</small>${stays?1:0}${t('명','')}</span></span></div></div>
+      <div class="bar">${ui.done?exitActions():`<p role="status">${t('출구 확인 중…','Checking the exit…')}</p>`}</div></section></div>`;
 }
 export function aftermath(){
   const s=app.s, ui=app.ui, c=current(s), r=s.result;
   const faces=s.level===null?(r.visible?[c.face]:[]):r.seen;
+  if(!ui.wide)return passing(c,r,faces);
   return `${hall()}${head(c)}<section class="after"><div class="footage">
     <div class="between"><small>${t('출구 감시','Exit monitor')}　/　06</small><small>${stampLabel(r.mode)}　${tr(c.name)}</small></div>
     ${camera(c,faces,ui.frame,ui.frame===2||(ui.frame===3&&r.exits>0),ui.hits,r.loose)}

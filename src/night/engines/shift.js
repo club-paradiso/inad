@@ -81,9 +81,9 @@ function reading(s,id) {
 // Personal details as the reader prints them. Expiry dates are invented from the document's number.
 export function passport(s) {
   const c=current(s), travel=/^[BHMN] /.test(c.passport), flying=/^\d+[A-K]$/.test(c.seat);
-  const list=[['성명','Name',c.name],['생년월일','Born',c.born],['번호','No.',c.passport]];
-  if(travel)list.push(['국적','Nationality',c.country||line('대한민국','Rep. of Korea')],
-    ['유효','Valid to',c.until||2009+Number(c.passport.slice(2))%8+c.born.slice(4)]);
+  const list=[['성명','Name',c.name],['출생','Born',c.born],['번호','No.',c.passport]];
+  if(travel)list.push(['국적','Nation',c.country||line('대한민국','Rep. of Korea')],
+    ['만료','Until',c.until||2009+Number(c.passport.slice(2))%8+c.born.slice(4)]);
   list.push(flying?['편명','Flight',nightOf(s).flight+' · '+c.seat]:['통로','Lane',c.seat]);
   return list.map(([ko,en,v])=>[line(ko,en),Array.isArray(v)?v:line(v,v)]);
 }

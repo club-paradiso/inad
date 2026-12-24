@@ -3,7 +3,7 @@
 .hardware i{margin:0 4px}
 nav,.strip,.rulings,.bar{display:flex;gap:4px}
 nav button,.rulings button,.commit:not(.gold),.strip button,.list{background:linear-gradient(#2b3b3d,#223032);border:1px solid #4d5a59;box-shadow:0 2px 0 #0b1718,inset 1px 1px #73807d38;border-radius:3px}
-nav button{font-size:.95rem;gap:6px;color:#d9e1d8;padding:7px 3px;flex:1;position:relative;font-weight:600}
+nav button{white-space:nowrap;font-size:.95rem;gap:6px;color:#d9e1d8;padding:7px 3px;flex:1;position:relative;font-weight:600}
 nav button[aria-pressed=true],.strip button[aria-pressed=true],.list[aria-pressed=true],.rulings button[aria-pressed=true]{background:#b9d7c5;color:var(--black);border-color:#d4ebdf}
 nav sup{font-size:12px}
 .reader,.pane{position:relative;border-radius:6px;flex:1;min-height:0;padding:clamp(16px,1.5vw,26px);margin:12px 0;background:linear-gradient(161deg,#132625,#0b1619 74%);box-shadow:inset 0 3px 14px #020808ab,0 1px 1px #61706e;border:2px solid #0b1111;overflow-y:auto;scrollbar-color:#556668 transparent;scrollbar-width:thin;overscroll-behavior:contain}
@@ -13,21 +13,19 @@ nav sup{font-size:12px}
 .scanner{width:100%;flex-direction:column;gap:min(4vh,36px)}
 .glass{width:100%;display:grid;place-items:center;background:#051213;box-shadow:inset 0 2px 5px #000,0 1px 2px #72807b;border:6px solid #243234;outline:1px solid #030910;position:relative;border-radius:6px}
 .glass .book{width:min(98%,45vh);transform:rotate(-6deg);margin:18px 0;filter:drop-shadow(0 6px 6px #020707)}
-.glass i{position:absolute;top:9%;height:2px;width:94%;left:3%;background:var(--lit);box-shadow:0 0 12px #8fffcd;animation:pass 3s ease-in-out infinite}
-@keyframes pass{0%,100%{opacity:.2;top:9%}50%{opacity:.85;top:91%}}
+.glass i,.swept:before{position:absolute;inset:9% 3%;background:linear-gradient(var(--lit) 2px,transparent 2px);animation:sweep-page 1.45s ease-in-out alternate infinite}
+@keyframes sweep-page{to{transform:translateY(100%)}}
 .scanner .gold{padding:13px 20px;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:360px}
 .reader p,.pane>p,.decision p,.options p{font-size:.91rem;color:#c4cfc4}
 .bar{gap:12px}
 .bar button{font-weight:700;min-height:50px;flex:1}
-.bar .receipt{flex:0 0 30%;background:#0b171a;color:#b1d4c5;font:700 1rem var(--mono);letter-spacing:.08em}
 h2{font-size:1.15rem;letter-spacing:.01em}
 .subhead{color:var(--lit);margin:20px 0 12px;font-size:.84rem;font-weight:700;letter-spacing:.07em;gap:10px}
 .subhead:after{content:'';height:1px;flex:1;background:var(--wire)}
 .reader .subhead{margin:0 0 10px;letter-spacing:.2em}
 .choices{display:grid;margin-top:14px;gap:9px}
 .choices button{padding:14px 12px;font-weight:500;text-align:left;justify-content:flex-start;background:#293a39;border:1px solid #49625e;line-height:1.4}
-.choices b{font:700 .86rem var(--mono);color:var(--gold)}
-.choices button>.icon{margin-left:auto}
+.choices button>span+.icon{margin-left:auto}
 .choices .read{border-color:var(--wire);background:#172a29;color:#c0cfc4}
 .note{border-top:1px dashed var(--wire);padding:6px 0 4px}
 .note>div{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--lit)}
@@ -63,7 +61,7 @@ h2{font-size:1.15rem;letter-spacing:.01em}
 .sealed .sign:after{content:'HJX  /  06';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-15deg);animation:seal .16s ease-in;font:bold 22px var(--mono);border:4px double #b52c25;color:#aa3224;background:#f4ddbeec;border-radius:9px;padding:16px;white-space:nowrap}
 @keyframes seal{from{transform:translate(-50%,-50%) rotate(-15deg) scale(2.2);opacity:0}}
 .monitor{background:#061115;aspect-ratio:16/9;position:relative;overflow:hidden;margin:12px auto}
-.monitor b,.monitor time{position:absolute;left:4%;top:6%;text-shadow:0 1px 2px #061214;font-size:.8rem;z-index:1}
+.monitor b,.monitor time{position:absolute;white-space:nowrap;left:4%;top:6%;text-shadow:0 1px 2px #061214;font-size:.8rem;z-index:1}
 .monitor b{color:#ffae89}.monitor time{inset:auto 4% 5% auto}
 .monitor:after{background:repeating-linear-gradient(#040b0b42 0 1px,transparent 1px 3px)}
 .walker{position:absolute;width:58%;aspect-ratio:1;left:26%;bottom:0;overflow:hidden;filter:grayscale(.7) brightness(.83)}
@@ -111,4 +109,3 @@ dialog::backdrop{background:#020b0edb}
 .monitor:not([data-state=ready]) :is(.walker,.door){display:none}
 .feed-status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 8px;font-size:.85rem;background:repeating-linear-gradient(#122526 0 2px,#0e1e20 2px 4px);color:#dbe6da}
 .feed-status:empty{display:none}
-.monitor time{white-space:nowrap}

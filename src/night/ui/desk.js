@@ -4,28 +4,30 @@ import {btn,strip,note,paper,fax,noteFor,hall,head,total,moment} from './parts.j
 import {icon,prop,sprite} from './visuals.js';
 import {camera} from './camera.js';
 import {line} from '../lines.js';
+import {inspection,print,frame,latest} from './devices.js';
 import {words,current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
-  deeds,deedOpen,linesLeft,vansLeft,ringing,citable,needsProof} from '../engines/shift.js';
+  deeds,deedOpen,linesLeft,vansLeft,ringing,citable,needsProof,registered,volunteered,observed} from '../engines/shift.js';
 
 export const stampLabel=v=>tr(rulings[v]);
-export function speaking(){
-  const {s,ui}=app;
-  if(ui.reply)return ui.reply;
-  const id=s.speaking;
-  return id.includes('+')?exchange(s,...id.split('+')):noteFor(id).body;
+// Words appear only when somebody has said them. Otherwise the officer just watches.
+export function speech(){
+  const {s,ui}=app, id=s.speaking, plain=!ui.reply&&id==='first';
+  const said=ui.reply||(id.includes('+')?exchange(s,...id.split('+')):plain?volunteered(s):noteFor(id).body);
+  return `<div class="speaker"><i></i> ${s.scanned?tr(current(s).name):t('여행객','Traveler')} <small>${num(s.history.length+1)} / ${num(total())}</small></div>
+    <div aria-live="polite" class="words">${said?`<p>${tr(said)}</p>`:''}${plain?`<p class="seen">${tr(observed(s))}</p>`:''}</div>`;
 }
 // The phone joins the desk once it has rung for the first time.
 export const phoneOn=s=>week()&&(s.day>1||s.history.length>=3);
 
-function talk(){
-  const {s}=app;
-  return `<h2>${t('어떻게 물어볼까?','What will you ask?')}</h2>
-    <div class="choices">${questions(s).map((q,i)=>{
+// Three everyday questions first. Everything else waits behind one more tap.
+function asking(){
+  const {s,ui}=app, all=questions(s), basic=all.filter(q=>q.basic), more=all.filter(q=>!q.basic), open=ui.more||!basic.length;
+  return `<section class="askbox" aria-label="${t('질문','Questions')}">
+    <div class="choices">${[...basic,...(open?more:[])].map(q=>{
       const asked=s.answers.includes(q.id);
-      return btn('ask:'+q.id,`<b>${asked?icon('check'):num(i+1)}</b><span>${tr(q.title)}</span>${icon('arrow')}`,asked?'read':'');
+      return btn('ask:'+q.id,`${asked?icon('check'):''}<span>${tr(q.title)}</span>`,asked?'read':'');
     }).join('')}</div>
-    <div class="subhead">${t('진술 기록','Transcript')}</div>
-    ${[...s.answers].reverse().concat('first').map(id=>note(noteFor(id))).join('')}`;
+    ${open||!more.length?'':btn('more',t(`다른 질문 ${more.length}개`,`${more.length} more`)+icon('plus'),'ghost')}</section>`;
 }
 // Actions sit under the record they act on, and disappear into a record of their own once done.
 export function deedButtons(on){
@@ -33,15 +35,22 @@ export function deedButtons(on){
   const left=linesLeft(s);
   return deeds(s).filter(d=>d.on===on).map(d=>btn('do:'+d.id,`<span>${tr(d.label)}</span>${d.cost&&left<Infinity?`<small>${t('남은 외부 조회 ','Calls left ')}${left}</small>`:''}${icon(on==='phone'?'phone':'arrow')}`,'deed',deedOpen(s,d)?'':'disabled')).join('');
 }
+// Both readings stay on record, the newer one on top.
+const reading=(s,id)=>{const r=noteFor(id);return `<div class="plateview">${r.device==='finger'?print(s,r):frame(s,r)}${note(r)}</div>`;};
 export const actionOf=id=>(current(app.s).acts||[]).find(a=>a.id===id);
 function files(c){
   const {s,ui}=app;
   const done=s.files.filter(f=>actionOf(f.id)&&actionOf(f.id).on!=='phone');
-  const opts=[['file:paper',t('접수표','Slip'),'paper'],...availableFiles(s).filter(f=>!f.id.startsWith('cam')&&!f.feed).map(f=>['file:'+f.id,tr(f.title),f.id]),
+  const said=['first',...s.answers];
+  const opts=[['file:paper',t('접수표','Slip'),'paper'],...['finger','shot'].filter(id=>latest(s,id)).map(id=>['file:'+id,id==='finger'?t('지문','Print'):t('얼굴','Face'),id]),
+    ['file:said',s.answers.length?t('진술 ','Said ')+s.answers.length:t('관찰','Seen'),'said'],...availableFiles(s).filter(f=>!f.id.startsWith('cam')&&!f.feed).map(f=>['file:'+f.id,tr(f.title),f.id]),
     ...done.map(f=>['file:'+f.id,icon('check')+tr(f.title),f.id])];
   if(s.history.length&&s.day===1) opts.push(['file:fax',t('공항 공지','Bulletin'),'fax']);
-  const id=ui.item;
-  const content=id==='paper'?paper(c):id==='fax'?fax():note(noteFor(id),true,deedButtons(id));
+  const id=ui.item, again=noteFor(id+'2');
+  const content=id==='paper'?paper(c):id==='fax'?fax():
+    id==='said'?`${volunteered(s)?`<p class="seen">${tr(observed(s))}</p>`:''}${said.reverse().map(k=>note(noteFor(k),!!(k!=='first'))).join('')}`:
+    ['finger','shot'].includes(id)?(again?reading(s,id+'2'):'')+reading(s,id)+(again?'':btn('retake:'+id,(id==='finger'?t('지문 다시 등록','Take the print again'):t('얼굴 다시 촬영','Photograph again'))+icon(id==='finger'?'stamp':'camera'),'deed')):
+    note(noteFor(id),true,deedButtons(id));
   return `${strip(opts,id)}<div class="record">${content}</div>`;
 }
 export function logs(s,history){
@@ -73,32 +82,34 @@ const pairName=key=>key.split('+').map(id=>tr(noteFor(id).title)).join(' × ');
 function compare(){
   const {s,ui}=app;
   const [a,b]=ui.pins, found=b&&exchange(s,a,b), key=b&&[a,b].sort().join('+');
-  const open=evidence(s).filter(n=>!ui.pins.includes(n.id)).reverse();
+  const open=evidence(s).filter(n=>!ui.pins.includes(n.id)&&!['first','pass'].includes(n.id)).reverse();
   return `<h2>${b?t('두 기록 대조','Compare two records'):a?t('두 번째 기록 선택','Pick the second record'):t('비교할 기록 선택','Pick a record to compare')}</h2>
     ${b&&week()?app.kit.table(noteFor(a),noteFor(b)):ui.pins.map(k=>note(noteFor(k))).join('')}
     ${b?`<div class="reply">${tr(found||line('두 기록 사이에 직접 연결할 내용이 없다.','No direct link between these records.'))}</div>
       ${found&&week()&&citable(s,key)?btn('cite:'+key,t('이 비교를 근거로 결정하기','Use this comparison to decide')+icon('stamp'),'cite'):
         found&&week()&&s.level===2?`<p>${t('출처가 하나뿐이라 근거로 쓸 수 없다. 진술 말고 다른 두 곳의 기록이 필요하다.','Not enough to cite. You need records from two different places, not testimony.')}</p>`:''}
       ${btn('unpin',t('비우고 다시 대조','Clear and compare again'),'ghost')}`:
-    `<p>${t('이미 확인한 출처를 선택하세요. 새 자료는 자료·보안 탭에서 열 수 있습니다.','Pick from inspected records. Open new sources in Files or CCTV.')}</p>
-    ${open.map(n=>note(n)).join('')}`}
+    `<p>${t('확인한 기록만 나온다. 새 기록은 자료·보안에서 연다.','Only records you have opened. Find more in Files or CCTV.')}</p>
+    ${open.map(n=>btn('pin:'+n.id,`<span><b>${tr(n.title)}</b><small>${tr(n.body).replaceAll(' | ',' ').replaceAll('\n',' · ')}</small></span>${icon('pin')}`,'list pick','aria-pressed="false"')).join('')}`}
     ${s.links.length?`<div class="subhead">${t('이전 대조','Previous comparisons')}</div>${[...s.links].reverse().map(k=>btn('retrieve:'+k,pairName(k),'list')).join('')}`:''}`;
 }
 
 // What the stamp will physically do, in one sentence. It reads the list, not the truth.
+const closed=w=>/[가-힣]$/.test(w)?(w.charCodeAt(w.length-1)-44032)%28>0:/[013678LMNR]$/.test(w);
+const josa=(w,a,b)=>w+(closed(w)?a:b);
 export function effect(){
-  const {s,ui}=app, list=seats(s), rest=list.filter(x=>x!==ui.target).join(', ');
+  const {s,ui}=app, list=seats(s), rest=list.filter(x=>x!==ui.target).join(', '), n=list.length, all=n>1;
   switch(ui.mode){
-    case 'admit':return t(`${list.join(', ')} · 승객 ${list.length}명이 통과합니다.`,`${list.join(', ')} · ${list.length} will go through.`);
-    case 'split':return rest?t(`${ui.target}는 남고 ${rest}가 통과합니다.`,`${ui.target} stays. ${rest} goes through.`):t('아무도 통과하지 않습니다.','No one goes through.');
-    case 'hold':return handover(s)&&(busy(s)||current(s).van)?t(`인계차를 부릅니다. 남은 차 ${vansLeft(s)}대.`,`This calls an escort car. ${vansLeft(s)} left.`):
-      t('격리실 한 자리를 사용합니다.','This uses the only holding room.');
-    default:return t('아무도 통과하지 않습니다. 모두 돌아갑니다.','No one goes through. Everyone turns back.');
+    case 'admit':return t(`${n}명이 통과합니다.`,n>1?`${n} people will go through.`:'1 person will go through.');
+    case 'split':return rest?t(`${josa(ui.target,'을','를')} 남기고 ${josa(rest,'이','가')} 통과합니다.`,`${ui.target} stays. ${rest} goes through.`):t('아무도 통과하지 않습니다.','No one goes through.');
+    case 'hold':return handover(s)&&(busy(s)||current(s).van)?t(`인계차로 보냅니다. 남은 차 ${vansLeft(s)}대.`,`They leave by escort car. ${vansLeft(s)} left.`):
+      all?t('승객과 동반인이 격리실에서 대기합니다.','The traveler and companions wait in the holding room.'):t('승객이 격리실에서 대기합니다.','The traveler waits in the holding room.');
+    default:return t('아무도 통과하지 않습니다. 돌아갑니다.','No one goes through. They turn back.');
   }
 }
 function decide(c){
   const {s,ui}=app;
-  const locks=!s.answers.length, split=ui.mode==='split', hold=busy(s), campaign=week();
+  const split=ui.mode==='split', hold=busy(s), campaign=week();
   const proof=needsProof(s,ui.mode)&&!!ui.mode;
   const ready=ui.mode&&permitted(s,ui.mode)&&(!split||ui.target)&&(!proof||citable(s,ui.proof));
   const list=rows(s), count=list.length;
@@ -106,50 +117,51 @@ function decide(c){
   return `<div class="decision">
     <div class="between"><small>${t('현재 승인 명단','Current list')}</small><small>${t('격리실','Room')} &nbsp; ${hold?'1 / 1':'0 / 1'}</small></div>
     <div class="rows">${list.map((r,i)=>`<div>${r.seat}　${campaign?tr(r.name):i?t('성명 미입력','No name'):tr(c.name)}</div>`).join('')}</div>
-    <p>${t('허가 시 명단 전원이 통과합니다. 분리하면 지정한 한 행만 남습니다.',
-      'Admission lets every row through. Separation holds back only the selected row.')}</p>
-    ${hold?`<p>${campaign?app.kit.roomLine(s):handover(s)?t('야간 인계선 연결됨 · 격리실 불필요','Night escort ready · no cell needed'):t('만실 · 사망 기록과 옛 표 문답으로만 특별 인계 가능','Full · special escort requires death record and old ticket interview')}</p>`:''}
+    ${registered(s)?'':`<p role="status">${t('지문과 얼굴을 등록하는 중…','Registering print and face…')}</p>`}
+    ${ui.turned?`<p role="status" class="turned">${t(`인주를 여는 사이 명단이 바뀌었다. 지금 ${count}줄.`,`The list changed while you opened the ink. ${count} lines now.`)}</p>`:''}
+    ${hold?`<p>${campaign?app.kit.roomLine(s):handover(s)?t('야간 인계선 연결됨 · 격리실 불필요','Night escort ready · no cell needed'):t('만실 · 사망 기록과 옛 표를 확인하면 야간 인계선을 부를 수 있다','Full · the death record and the old ticket open the night escort')}</p>`:''}
     <div class="rulings">${Object.keys(rulings).map(k=>btn('choose:'+k,stampLabel(k),'',`aria-pressed="${ui.mode===k}" ${permitted(s,k)&&!(campaign&&k==='split'&&count<2)?'':'disabled'}`)).join('')}</div>
-    ${locks?btn('tab:talk',t('질문 한 가지 이상 하기','Ask at least one question')+icon('arrow'),'gold'):''}
     ${split?`<div class="subhead step" ${ui.target?'':'data-empty="1"'}>${t('남겨 둘 행','Keep this row out')}</div>
     ${strip(list.map(({seat})=>['seat:'+seat,seat,seat]),ui.target)}`:''}
     ${proof?`<div class="subhead step" ${ui.proof&&citable(s,ui.proof)?'':'data-empty="1"'}>${t('인용할 대조 기록','Cite a comparison')}</div>
     ${cites.map(k=>btn('proof:'+k,pairName(k),'list',`aria-pressed="${ui.proof===k}"`)).join('')||(campaign?`<p>${s.level===2?t('서로 다른 두 출처를 이은 비교가 아직 없다.','No comparison between two different sources yet.'):t('말이 되는 비교가 아직 없다. 두 기록을 이어 보자.','No useful comparison yet. Put two records together.')}</p>`:'')}
     ${btn('tab:pair',t('근거 대조하기','Compare sources')+icon('pair'),'ghost')}`:''}
     ${ready?`<div class="sign">
-      <b>${campaign?`${stampLabel(ui.mode)} · ${effect()}`:`${stampLabel(ui.mode)} · ${t('통과 ','Passing ')}${ui.mode==='admit'?count:split?count-1:0}${t('명','')}`}</b>
+      <b>${effect()}</b>
       ${ui.ink?btn('stamp',prop('seal')+t('도장 찍기 · 확정','Stamp · commit'),'commit gold'):
       btn('ink',prop('pad')+t('인주 묻히기','Ink stamp'),'commit')}
       ${btn('undo',t('선택 취소','Cancel'),'ghost')}</div>`:''}
     </div>`;
 }
+// A new officer is told what the desk can do, never what to make of it.
+const firstSteps=s=>s.level===null&&!s.history.length&&!s.trial&&['desk','stamp'].includes(app.ui.tab)?`<div class="hint"><span>${
+  app.ui.tab==='stamp'?t('처분을 고르고, 인주를 묻히고, 도장을 찍으세요.','Choose a ruling, ink the stamp, then press it.'):registered(s)?ready():t('승객과 등록 자료를 확인하세요.','Look at the traveler and what was registered.')}</span></div>`:'';
+export const ready=()=>t('필요하면 질문하거나 심사 결정을 내릴 수 있습니다.','Ask if you need to, or make a decision.');
 export function device(c){
   const {s,ui}=app;
-  const tabs={talk:t('면담','Ask'),file:t('자료','Files'),camera:t('보안','CCTV'),pair:t('대조','Compare'),...(phoneOn(s)?{phone:t('전화','Phone')}:{})};
+  const tabs={desk:t('심사','Desk'),file:t('자료','Files'),camera:t('보안','CCTV'),pair:t('대조','Compare'),...(phoneOn(s)?{phone:t('전화','Phone')}:{})};
   if(!s.scanned)return `<div class="reader">
     <div class="subhead">${t('여권 판독기','Passport reader')}</div>
-    ${btn('scan',`<span class="glass">${prop('book')}<i></i></span><span class="gold">${t('여권 스캔','Scan passport')}${icon('arrow')}</span>`,'scanner')}
-    <p role="status">${s.history.length?t('접수표가 인쇄되면 면담을 시작하세요.','Interview the traveler once the slip prints.'):''}</p></div>`;
-  const content=({talk,file:files,camera:security,pair:compare,phone:app.kit?.phone,stamp:decide})[ui.tab](c);
+    ${btn('scan',`<span class="glass">${prop('book')}<i></i></span><span class="gold">${t('여권 판독','Read passport')}${icon('arrow')}</span>`,'scanner')}
+    <p role="status">${!s.history.length||s.level===0&&!s.trial?t('여권을 눌러 판독하세요.','Tap the passport to read it.'):''}</p></div>`;
+  const content=({desk:inspection,file:files,camera:security,pair:compare,phone:app.kit?.phone,stamp:decide})[ui.tab](c);
   const badge={pair:ui.pins.length,phone:ringing(s).length};
-  return `<nav class="${phoneOn(s)?'five':''}">${Object.entries(tabs).map(([k,v])=>btn('tab:'+k,icon(k)+v+(badge[k]?`<sup>${badge[k]}</sup>`:''),k==='phone'&&badge.phone?'calling':'',`aria-pressed="${ui.tab===k}"`)).join('')}</nav>
-     <div class="pane" tabindex="0">${app.kit?.hint()||''}${content}</div>
-     <div class="bar">${btn('file:paper',icon('passport')+c.seat,'receipt')}
-     ${ui.tab==='stamp'?btn('tab:talk',icon('back')+t('심사대','Return'),'ghost'):btn('tab:stamp',icon('stamp')+t('심사 결정','Decision'),'gold')}</div>`;
+  return `<nav class="${phoneOn(s)?'five':''}">${Object.entries(tabs).map(([k,v])=>btn('tab:'+k,icon(k==='desk'?'passport':k)+v+(badge[k]?`<sup>${badge[k]}</sup>`:''),k==='phone'&&badge.phone?'calling':'',`aria-pressed="${ui.tab===k}"`)).join('')}</nav>
+     <div class="pane" tabindex="0">${app.kit&&week()?app.kit.hint():firstSteps(s)}${content}</div>${ui.asking?asking():''}
+     <div class="bar">${btn('talk',ui.asking?icon('clear')+t('질문 닫기','Close'):icon('talk')+t('질문하기','Ask'),'ghost',`aria-expanded="${!!ui.asking}"`)}
+     ${ui.tab==='stamp'?btn('tab:desk',icon('back')+t('심사로','Back'),'ghost'):btn('tab:stamp',icon('stamp')+t('심사 결정','Decide'),'gold')}</div>`;
 }
+const ledge=s=>`<div class="ledge">${btn('guide',prop('folder')+t('인계 메모','Briefing'),'brief')}
+      ${s.scanned?btn('file:paper',prop('book')+t('접수표','Slip'),'brief paperbtn'):''}
+      ${s.scanned?btn('tab:stamp',prop('seal')+t('도장','Stamp'),'brief'):''}</div>`;
 export function desk(){
   const {s,ui}=app, c=current(s);
   return `${hall()}${head(c)}<div class="booth">
     <section class="person">
       <div class="subject ${ui.arrive?'arrive':''}">${sprite(c.face,ui.pose)}</div>
       <div class="rail"></div>
-      <div class="speech">
-        <div class="speaker"><i></i> ${s.scanned?tr(c.name):t('여행객','Traveler')} <small>${num(s.history.length+1)} / ${num(total())}</small></div>
-        <div aria-live="polite" class="words">${tr(speaking())}</div>
-      </div>
-      <div class="ledge">${btn('guide',prop('folder')+t('인계 메모','Briefing'),'brief')}
-      ${s.scanned?btn('file:paper',prop('book')+t('접수표','Slip'),'brief paperbtn'):''}
-      ${s.scanned?btn('tab:stamp',prop('seal')+t('도장','Stamp'),'brief'):''}</div>
+      <div class="speech">${speech()}</div>
+      ${ledge(s)}
     </section>
-    <section class="console ${ui.tab==='stamp'?'red':''}"><div class="hardware">INAD &nbsp; / &nbsp; T-06 <i></i></div>${device(c)}</section></div>`;
+    <section class="console"><div class="hardware">INAD &nbsp; / &nbsp; T-06 <i></i></div>${device(c)}</section></div>`;
 }
