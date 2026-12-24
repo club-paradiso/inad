@@ -38,5 +38,5 @@ export default {
         when('^red?visit','아버지 생신이요.','My dad’s birthday.'),
         when('','얘, 버스 아직 있니? …아니, 출장입니다.','Dear, are the buses still… no. Work.')]),
       line('여기 살아요.','I live here.'),line('집이요. 집이요.','Home. Home.')],
-    bio:{finger:{state:'prior',same:'H 258711',body:line('이전 기록 | 오늘 01:17 등록분과 겹침\n등록자 | 11C 오명수','Earlier record | overlaps a print from 01:17 tonight\nRegistered to | 11C Oh Myeongsu')}}}
+    bio:{finger:{state:'prior',print:'오명수',body:line('이전 기록 | 오늘 01:17 등록분과 겹침\n등록자 | 11C 오명수','Earlier record | overlaps a print from 01:17 tonight\nRegistered to | 11C Oh Myeongsu')}}}
 };

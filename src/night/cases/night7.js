@@ -11,7 +11,8 @@ const eggs={
     q('yujin','따님은 잘 계세요?','How’s your daughter?',[when('@copyIn','제가 자꾸 코를 곤다고요. 자기는 이어폰 끼고 자면서.','She says I snore. She wears headphones to bed herself.'),
       when('^family>18F','액자집에 갔어요. 졸업장을 글쎄, 내가 거꾸로 넣어 놨대. 일주일을 그러고 봤네.','At the frame shop. It turns out I put her diploma in upside down. We looked at it like that all week.'),
       when('','그날 여기서 엇갈리고… 아직요. 그래서 시계 밑에 있어요. 걔도 거기로 올 거니까.','We missed each other here that night… Not yet. So I stay under the clock. That’s where she’ll come.')],undefined,'',true),
-    q('why','달걀은 왜 늘 두 개예요?','Why always two eggs?',[when('@copyIn','삶은 달걀 두 개 사놓기로 했어요. 삶은 달걀 두 개 사놓기로 했어요.','I’m to buy two boiled eggs. I’m to buy two boiled eggs.'),
+    q('why','달걀은 왜 늘 두 개예요?','Why always two eggs?',[when(['@copyIn','^father?where'],'삶은 달걀 두 개 사놓기로 했어요. 삶은 달걀 두 개 사놓기로 했어요.','I’m to buy two boiled eggs. I’m to buy two boiled eggs.'),
+      when('@copyIn','시계 밑. 달걀 두 개. 보관증에 그렇게 적혀 있었어요.','Under the clock. Two eggs. That’s what the claim slip said.'),
       when('','하나만 사면 목이 메요. 둘이 먹어야 넘어가지. 노른자는 서로 떠넘기고.','One egg sticks in your throat. It takes two people. We each try to give away the yolk.')],undefined),
     q('there','지금 시계 밑에도 누가 있던데요.','Someone’s under the clock right now.',[when('@copyIn','저예요. 저요. …아니, 저기 있는 건 제가 아니에요. 제가 먼저 말했으니까요.','That’s me. Me. …No, that one isn’t me. I said it first.'),
       when('','제 외투예요. 자리 맡아 놨어요. 딸애가 와서 모르고 지나칠까 봐.','That’s my coat. I’m saving the seat, so she doesn’t walk past.')],undefined,'clockcam',true)

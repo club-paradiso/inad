@@ -28,5 +28,5 @@ export const sit = (roster, desk) => roster.map(c=>{
     const [id,ko,en]=(staff?onDuty:everyday)[i];
     return a&&{id:a.as||id,title:line(ko,en),body:a.as?a.body:a,needs:'',basic:true};
   }).filter(Boolean);
-  return {...c,...seen,questions:[...asked,...c.questions.filter(x=>!asked.some(b=>b.id===x.id))]};
+  return {...c,...seen,links:[...c.links,...(seen.links||[])],questions:[...asked,...c.questions.filter(x=>!asked.some(b=>b.id===x.id))]};
 });

@@ -1,9 +1,10 @@
 // Night 3, seen from the booth. See desk1.js.
-import {line,when,as} from '../lines.js';
+import {line,when,as,match} from '../lines.js';
 export default {
   interp:{pace:'A',country:line('베트남','Vietnam'),until:'2014.05.20',
     first:line('저는 한국어 통역 필요 없습니다. 저는 한국어 통역 필요 없습니다.','I do not need a Korean interpreter. I do not need a Korean interpreter.'),
     look:line('손바닥만 한 카드를 쥐고 있다. 손끝이 하얗게 닳아 있다.','Holds a card the size of a palm. Her fingertips are worn pale.'),
+    links:[match('finger','invite','손. 일 많이 했어요. 베트남에서도, 김.','Hands. Much work. In Vietnam also. Seaweed.')],
     basic:[as('why','일하러요. 해진김 가공. 김 말립니다.','Work. Haejin Seaweed. I dry seaweed.'),line('일 년. 계약.','One year. Contract.'),line('남편 집. 소금밭 마을.','Husband’s house. Salt pan village.')],
     bio:{finger:{state:'blank',focus:'worn',body:line('지문 | 닳아서 선이 끊김\n대신 확인 | 얼굴과 여권 사진 일치','Print | worn, lines broken\nInstead | face matches passport photo'),
       again:{state:'blank',focus:'worn',body:line('지문 | 이번에도 끊김\n대신 확인 | 얼굴, 고용 확인서 사진 모두 일치','Print | broken again\nInstead | face and work permit photo both match')}}}},
@@ -14,11 +15,14 @@ export default {
   double05:{pace:'A',staff:true,
     first:line('05번 강도윤입니다.','Booth 05, Kang Doyun.'),
     look:line('커피 냄새가 난다. 허리춤에 무전기가 없다.','Smells of coffee. There’s no radio on his belt.'),
+    links:[match('finger','voicelog','목소리는 잘라 붙일 수 있어도 손가락은 못 붙이죠. 확인.','You can splice a voice. You can’t splice a finger. Confirm.')],
     basic:[line('잠깐 바람 좀 쐬려고요.','Just getting some air.'),line('십 분이요. 확인.','Ten minutes. Confirm.'),line('공중전화까지요.','As far as the pay phone.')],
     bio:{finger:{body:line('이전 기록 | 11.11 21:58 출근 지문과 일치','Earlier record | matches the 21:58 clock-in, Nov 11')}}},
   choir:{pace:'A',
     first:line('저희는 / 합창단 / 이에요. (세 사람이 한 마디씩 나눠 말한다)','We are / the choir / from school. (Three people, one phrase each)'),
     look:line('여권 세 권이 한꺼번에 올라온다. 세 사람이 같은 순간에 눈을 깜빡인다.','Three passports land at once. Three people blink at the same moment.'),
+    links:[match('finger','sales','한 명이 / 탔고 / 셋이 왔어요.','One of us / got on. / Three arrived.'),
+      match('shot','breath','셋으로 / 보여요? / 다행이다.','Do we / look like three? / Oh, good.')],
     basic:[line('합창이요. 합창이요. 합창이요.','To sing. To sing. To sing.'),line('이틀 / 이요. / 이틀.','Two / days. / Two.'),line('학교 / 강당 / 이요.','The / school / hall.')],
     bio:{finger:{state:'differ',focus:'same',body:line('등록 | 3명\n지문 | 셋 다 같은 한 벌','Registered | 3 people\nPrints | the same set, three times')},
       shot:{body:line('인원 | 3명\n시각 | 02:14\n눈 | 셋 다 감고 있음','Count | 3\nTime | 02:14\nEyes | all three shut'),again:{body:line('인원 | 3명\n시각 | 02:14\n눈 | 셋 다 뜨고 있음','Count | 3\nTime | 02:14\nEyes | all three open')}}}},

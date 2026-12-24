@@ -1,17 +1,20 @@
 // Night 2, seen from the booth. See desk1.js.
-import {line,when,as} from '../lines.js';
+import {line,when,as,match} from '../lines.js';
 export default {
   umbrella:{pace:'B',staff:true,
     first:line('우산 하나 찾으러 왔는데요.','I’m here to pick up an umbrella.'),
+    bio:{finger:[{if:'~expert',state:'again',focus:'wet',body:line('지문 | 반쯤 번짐\n유리면 | 빗물','Print | half smudged\nGlass | rainwater'),again:{}},{if:''}]},
     look:line('빈손이다. 말하기 전에 선반 쪽을 먼저 본다.','Empty-handed. Looks at the shelves before saying a word.'),
     basic:[line('우산이요. 어머니 거예요.','An umbrella. It’s my mother’s.'),line('받으면 바로 갈게요.','Just long enough to pick it up.'),line('소금밭 쪽이요. 첫 정류장.','Out past the salt pans. The first stop.')]},
   grip:{pace:'B',
+    links:[match('finger','scale','손가락 다섯 개가 뭘 쥐고 있다고요? 저 지금 두 손 다 들고 있는데요.','Five fingers holding on to something? But I’ve got both hands up.')],
     look:line('두 손이 비어 있다. 그런데 한쪽 어깨만 처져 있다.','Both hands are empty, yet one shoulder hangs lower than the other.'),
     basic:[line('집에 가요.','I’m going home.'),line('여기 살아요.','I live here.'),line('시장 뒤 빌라요.','A flat behind the market.')],
     bio:{finger:{state:'again',focus:'held',
       body:line('접촉 | 손을 뗀 뒤에도 유지\n손가락 | 5개, 손잡이를 쥔 모양','Contact | still held after the hand was lifted\nFingers | 5, curled as if around a handle'),
       again:[{if:'sealbag'},{if:'',state:'again',focus:'held',body:line('접촉 | 계속 유지\n승객 손 | 판독기 위에 없음','Contact | still held\nTraveler’s hands | not on the reader')}]}}},
   proxy:{pace:'A',staff:true,
+    links:[match('finger','xray','고춧가루예요. 유리병 두 개 보이죠? 그중 하나가 샜어요.','It’s chili. See the two jars? One of them leaked.')],
     look:line('손가락이 붉다. 바지에 한 번 닦고 판독기에 올린다.','Red fingers. He wipes them on his trousers before touching the reader.'),
     basic:[line('상자 하나 대신 받으러요.','Picking up a box for someone.'),line('들고만 가면 돼요.','As long as it takes to carry it.'),line('시장이요. 새벽 장사라.','The market. We open before dawn.')],
     bio:{finger:{state:'again',focus:'smear',
@@ -19,6 +22,7 @@ export default {
         when('','유리면 | 붉은 얼룩\n지문 | 절반만 읽힘','Glass | red smear\nPrint | half read')],
       again:{body:line('유리면 | 닦음\n지문 | 열 개 모두 읽힘\n이전 기록 | 없음','Glass | wiped\nPrint | all ten read\nEarlier record | none')}}}},
   dog:{pace:'A',
+    bio:{shot:[{if:'~expert',state:'again',focus:'down',body:line('인원 | 1명\n시각 | 02:03\n초점 | 이동장','Count | 1\nTime | 02:03\nFocus | the pet carrier'),again:{}},{if:''}]},
     look:line('이동장을 바닥에 내려놓지 않는다. 안에서 고른 숨소리가 난다.','Won’t set the pet carrier down. Steady breathing comes from inside.'),
     basic:[line('바다 보러요.','To see the sea.'),line('해 뜨는 것만 보고 가요.','Only until sunrise.'),line('바닷가 민박이요. 풀밭 있는 데로 잡았어요.','A guesthouse by the beach. One with some grass.')]},
   greeter:{pace:'B',

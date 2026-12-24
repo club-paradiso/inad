@@ -39,7 +39,7 @@ export function print(s,r){
     ${r&&!bare.includes(focus)?`<g fill="none" stroke="#a9d8c4" stroke-width="1.15" stroke-dasharray="${focus==='worn'?'3 4.5 1.5 6':'19 1.1 8 .8'}"><path d="${ridges(who)}"/>${focus==='double'?`<path opacity=".6" transform="translate(4 3)" d="${ridges(who)}"/>`:''}</g>`:''}${r&&marks[focus]||''}</svg>`).join('')}</span>`;
 }
 // The passport picture, and the frame the booth camera took. Both reuse the passenger's own portrait.
-const head=(face,pose,cls='')=>`<i class="head ${cls}">${sprite(face,pose)}</i>`;
+const head=(face,pose,cls='')=>`<i class="bust ${cls}">${sprite(face,pose)}</i>`;
 export function idPhoto(s){
   const c=current(s), other=latest(s,'shot')?.focus==='swap'&&shown(s)[1]?.face;
   return `<span class="idphoto">${head(other||c.face)}</span>`;

@@ -75,7 +75,7 @@ function reading(s,id) {
   const rest=words(r.body,s)||(device==='finger'?line('이전 기록 | 없음','Earlier record | none'):
     line('인원 | '+count+'명\n시각 | '+r.time,'Count | '+count+'\nTime | '+r.time));
   const [ko,en]=device==='finger'?['지문 기록','Fingerprint']:['얼굴 촬영','Face capture'], state=readings[r.state];
-  return {id,device,state:r.state,focus:r.focus,time:r.time,title:second?line(ko+' · 다시',en+' · second'):line(ko,en),
+  return {id,device,state:r.state,focus:r.focus,time:r.time,...(r.print&&{print:r.print}),title:second?line(ko+' · 다시',en+' · second'):line(ko,en),
     body:line('상태 | '+state[0]+'\n'+rest[0],'State | '+state[1]+'\n'+rest[1])};
 }
 // Personal details as the reader prints them. Expiry dates are invented from the document's number.

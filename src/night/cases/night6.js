@@ -233,17 +233,18 @@ const quitting={
     doc('signout','2003년 퇴근부 원본','Original 2003 sign-out sheet','성명 | 서문기, 06번\n시각 | 2003.11.11 06:00\n도장 | 강도윤이 대신 찍음\n상태 | 오 년 동안 05번 서랍에 있었음','Name | Seomun Gi, booth 06\nTime | 2003.11.11 06:00\nStamp | made by Kang Doyun on his behalf\nState | in booth 05’s drawer for five years'),
     doc('resign','사직서','Resignation letter','성명 | 강도윤\n날짜 | 2008.11.15\n사유 | “확인하지 않고 확인이라고 했습니다.”\n결재 | 비어 있음','Name | Kang Doyun\nDate | 2008.11.15\nReason | “I said ‘confirm’ without confirming.”\nApproval | blank')
   ],
-  acts:[deed('keepsheet','퇴근부 원본을 보관하기','Keep the original sign-out sheet','퇴근부 보관증','Custody slip','문서 | 2003년 퇴근부 원본\n맡긴 사람 | 강도윤\n보관 | 06번 창구 서랍\n비고 | 도장 자리에 엄지로 문지른 자국이 여러 겹','Document | 2003 sign-out sheet, original\nLeft by | Kang Doyun\nKept in | booth 06 drawer\nNote | the stamp has been rubbed with a thumb, many times over',{needs:'signout',on:'signout',src:'desk',sets:[{flag:'signout'}]})],
+  acts:[deed('keepsheet','퇴근부 원본을 보관하기','Keep the original sign-out sheet','퇴근부 보관증','Custody slip','문서 | 2003년 퇴근부 원본\n맡긴 사람 | 강도윤\n보관 | 06번 창구 서랍\n비고 | 도장 자리에 엄지로 문지른 자국이 여러 겹','Document | 2003 sign-out sheet, original\nLeft by | Kang Doyun\nKept in | booth 06 drawer\nNote | the stamp has been rubbed with a thumb, many times over',{needs:'signout',on:'signout',src:'desk',sets:[{flag:'signout'}]}),
+    deed('giveback','사직서를 돌려주기','Hand the resignation back','돌려준 사직서','Returned letter','문서 | 사직서, 결재 없음\n받은 사람 | 강도윤\n비고 | 받아 들고 한참 봉투만 봄','Document | resignation, not approved\nReturned to | Kang Doyun\nNote | he stood looking at the envelope for some time',{needs:'resign',on:'resign',src:'desk'})],
   cam:line('강도윤이 커피믹스 봉지를 접지 않고 버린다.\n인원 | 1명\n감지선 | 1건','Doyun throws away a coffee stick without folding it.\nCount | 1\nSensor | 1'),
   links:[
     match('signout','resign','확인이라는 말, 그날부터 붙은 버릇입니다. 확인을 안 했거든요.','“Confirm.” I picked up the habit that night. Because I hadn’t.'),
     match('sheet','signout','글씨가 떨렸죠? 저 그때 서른이었습니다. 다 큰 어른이었어요.','The writing’s shaky, isn’t it? I was thirty. A grown man.'),
     match('one','resign','결재 칸은 비워 두세요. 내일까지만요.','Leave the approval blank. Just until tomorrow.')
   ],
-  after:[when(['=admit','one','@doyun>1'],'강도윤이 사직서를 도로 집어 안주머니에 넣는다. “내일 뵙겠습니다.” 확인이라고는 하지 않는다.','Doyun takes the letter back and puts it in his inside pocket. “See you tomorrow.” He doesn’t say confirm.'),
+  after:[when(['=admit','one|giveback','@doyun>1'],'강도윤이 사직서를 도로 집어 안주머니에 넣는다. “내일 뵙겠습니다.” 확인이라고는 하지 않는다.','Doyun takes the letter back and puts it in his inside pocket. “See you tomorrow.” He doesn’t say confirm.'),
     when('=admit','직원 출입구가 열렸다 닫힌다. 05번 창구 불이 꺼진다. 종이컵이 두 개 놓여 있다. 하나는 당신 것이다.','The staff door opens and closes. Booth 05 goes dark. Two paper cups are left. One is yours.'),
     when('','강도윤이 05번으로 돌아가 불을 끈 채 앉아 있다. 새벽까지 나가지도 들어오지도 않는다.','Doyun goes back to booth 05 and sits with the light off. Until dawn he neither leaves nor comes in.')],
-  sets:[{if:'=admit',add:['doyun',1]},{if:'!=admit',add:['doyun',-2]},{if:['one','@doyun>-1'],flag:'doyunComes'},{if:'signout',flag:'proxyKnown'}],
+  sets:[{if:'=admit',add:['doyun',1]},{if:'!=admit',add:['doyun',-2]},{if:['one|giveback','@doyun>-1'],flag:'doyunComes'},{if:'signout',flag:'proxyKnown'}],
   truth:line('강도윤은 다섯 해 전 선배의 퇴근 도장을 대신 찍었고, 그 때문에 아무도 서문기를 찾지 않았다. 잘못이었지만 그는 사람이고, 나가겠다는 사람을 막을 근거는 없다. 허가하면 됐다. 퇴근부 원본은 서문기를 퇴근시키는 데 필요하다.','Five years ago Doyun stamped his senior out, so no one looked for him. It was wrong, but he is a person choosing to leave, and there are no grounds to stop him. Admit him. The original sheet is what it takes to let Seomun Gi go home.')
 };
 

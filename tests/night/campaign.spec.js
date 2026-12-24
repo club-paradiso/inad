@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {plan,perform,button,hit,sound,comfort,listen,slot} from './helpers/drive.js';
+import {plan,perform,button,hit,ask,sound,comfort,listen,slot} from './helpers/drive.js';
 const read=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),slot);
 const shot=async(p,id)=>{if(process.env.NIGHT_SHOTS)await p.screenshot({path:process.env.NIGHT_SHOTS+'/week-'+p.viewportSize().width+'-'+id+'.png'});};
 test('all seven nights, 48 inspections, by clicking alone',async({page:p})=>{
@@ -54,7 +54,7 @@ test('records, practice, redo and restore never lose the main record',async({pag
   const done=await read(p);
   await hit(p,'journal');await expect(p.locator('.entry')).toHaveCount(6);await sound(p,'journal');
   await p.locator('.entry summary').nth(2).click();await expect(p.locator('.entry details[open]')).toContainText('사건의 전말');
-  await hit(p,'trial:0','scan','ask:where','tab:stamp','choose:deny');
+  await hit(p,'trial:0','scan');await ask(p,'where');await hit(p,'tab:stamp','choose:deny');
   // A practice inspection follows the same rules but is never written down.
   if(await button(p,'tab:pair').count())await hit(p,'undo');
   await hit(p,'choose:admit','ink','stamp');await button(p,'next').waitFor({timeout:12000});
@@ -85,12 +85,12 @@ test('difficulty changes only from the next passenger; finished rulings stay',as
   await expect(p.locator('.hint')).toBeVisible();
   await hit(p,'options','level:2');
   await expect(p.locator('.soon')).toContainText('next passenger');
-  await hit(p,'close','ask:where');await expect(p.locator('.hint')).toBeVisible();
+  await hit(p,'close');await ask(p,'where');await hit(p,'talk');await expect(p.locator('.hint')).toBeVisible();
   await hit(p,'tab:stamp','choose:deny');
   await expect(button(p,'ink')).toHaveCount(1);                              // no citation asked at the first level
   await hit(p,'ink','stamp');await button(p,'next').waitFor({timeout:12000});await hit(p,'next','scan');
   await expect(p.locator('.hint')).toHaveCount(0);
-  await hit(p,'ask:hotel','tab:stamp','choose:deny');
+  await ask(p,'hotel');await hit(p,'tab:stamp','choose:deny');
   await expect(button(p,'ink')).toHaveCount(0);                              // now it is
   await expect(p.locator('.decision')).toContainText('two different sources');
   const save=await read(p);
@@ -104,7 +104,7 @@ test('a finished short episode can continue into night two, and only with what i
   await comfort(p,{lang:0,reduced:true,sound:false});
   await p.goto('./');await hit(p,'begin');
   for(const id of ['where','office','seat','bus','meeting','when']){
-    await hit(p,'scan','ask:'+id,'tab:stamp','choose:admit','ink','stamp');
+    await hit(p,'scan');await ask(p,id);await hit(p,'tab:stamp','choose:admit','ink','stamp');
     await button(p,'next').waitFor({timeout:12000});await hit(p,'next');
   }
   await hit(p,'report','home');
@@ -131,7 +131,7 @@ test('a night that fails to download can be retried or left, and nothing is lost
   await hit(p,'campaign');await button(p,'retry').waitFor();
   block=false;
   await hit(p,'retry');await button(p,'enter').waitFor({timeout:10000});
-  await hit(p,'enter','scan');await expect(button(p,'ask:where')).toBeVisible();
+  await hit(p,'enter','scan','talk','more');await expect(button(p,'ask:where')).toBeVisible();
 });
 
 test('unreadable, newer and foreign saves are left alone',async({page:p})=>{
@@ -140,15 +140,15 @@ test('unreadable, newer and foreign saves are left alone',async({page:p})=>{
   for(const data of ['{','{"version":9}','{"version":1,"content":1,"level":0,"nights":[{"day":4}],"run":null}']){
     await p.evaluate(([k,v])=>localStorage.setItem(k,v),[slot,data]);await p.reload();
     await hit(p,'campaign');await expect(p.locator('dialog')).toContainText('저장');
-    await hit(p,'close');await button(p,'enter').click();await hit(p,'scan','ask:where');
+    await hit(p,'close');await button(p,'enter').click();await hit(p,'scan');await ask(p,'where');
     await expect(button(p,'saveInfo')).toBeVisible();
     expect(await p.evaluate(k=>localStorage.getItem(k),slot)).toBe(data);
   }
 });
 test('a second tab cannot be overwritten by the first',async({context})=>{
   const a=await context.newPage();await comfort(a,{lang:0,reduced:true,sound:false});
-  await a.goto('./');await hit(a,'campaign','enter','scan','ask:where');
-  const b=await context.newPage();await b.goto('./');await hit(b,'campaign','ask:why');
+  await a.goto('./');await hit(a,'campaign','enter','scan');await ask(a,'where');
+  const b=await context.newPage();await b.goto('./');await hit(b,'campaign');await ask(b,'why');
   const saved=await b.evaluate(k=>localStorage.getItem(k),slot);
   await hit(a,'tab:file','file:sales');await expect(button(a,'saveInfo')).toBeVisible();
   expect(await a.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);

@@ -40,7 +40,7 @@ test('without pictures the shift still runs on silhouettes, and they fill in whe
   await hit(p,'tab:camera');await expect(p.locator('.walker .figure')).toBeVisible();
   await expect(p.locator('.pane .note').first()).toContainText('가방');
   down=false;
-  await hit(p,'tab:talk','tab:camera');await expect(p.locator('.walker .drawn')).toBeVisible();
+  await hit(p,'tab:desk','tab:camera');await expect(p.locator('.walker .drawn')).toBeVisible();
   await expect(p.locator('.thing .drawn')).toBeVisible();
   await p.reload();await hit(p,'campaign');await expect(face(p)).toBeVisible();
 });

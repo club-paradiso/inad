@@ -11,6 +11,6 @@ for(const silent of [false,true])test('the original six inspections end the same
   const {digest,rulings,totals}=episodeDigest(engine,roster,silent);
   assert.deepEqual(totals,{runs:3339,safe:2,cost:664,inside:2673});
   assert.equal(rulings,'38dd80d2a7dbd90bc70c2b579bdee146e86d2e7436407dcd9a69a611d60e6138');
-  assert.equal(digest,silent?'bbf31b15ce661b2d16734636591e086e1e91f3a05eeb577b418dc99341ee7dd8':
-    'e44c756119a0fe0cba807e674b4654877f4949c861533719a21c792736621323');
+  assert.equal(digest,silent?'5793dab2f3d6419cb7df73b87a2cc3285e7821f5600f675c164750655284a5df':
+    'b3b65c51cbb3732f1edf921070af06f39b4fa295d4f8ccc4676ea9b0a6a1e436');
 });

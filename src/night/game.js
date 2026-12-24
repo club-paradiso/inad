@@ -485,12 +485,17 @@ function revealDecision(){
 window.addEventListener('resize',()=>{
   if(app.screen==='desk'&&app.ui.tab==='stamp'&&app.ui.mode)revealDecision();
 });
+let tapped={};
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-do]');
   // Tap count can span two different buttons on mobile. The ink delay and
   // stamp lock guard the actual commitment, including keyboard activation.
   if(!b||b.disabled)return;
-  command(b.dataset.do);
+  // A quick second tap belongs to the button that was there first, not to the one that took its place.
+  const key=b.dataset.do, twice=ev.detail&&key!==tapped.key&&ev.timeStamp-tapped.at<300&&Math.hypot(ev.clientX-tapped.x,ev.clientY-tapped.y)<14;
+  if(twice)return;
+  tapped={key,at:ev.timeStamp,x:ev.clientX,y:ev.clientY};
+  command(key);
 });
 document.addEventListener('keydown',ev=>{
   if(ev.repeat && ['Enter',' '].includes(ev.key))ev.preventDefault();

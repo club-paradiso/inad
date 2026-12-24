@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {plan,perform,button,hit,sound,comfort,listen,slot} from './helpers/drive.js';
+import {plan,perform,button,hit,ask,sound,comfort,listen,slot} from './helpers/drive.js';
 import {carryInto} from '../../src/night/engines/campaign.js';
 import {initial,step} from '../../src/night/engines/shift.js';
 // Layout checks start from saves worked out by the engine. The played-through week lives in campaign.spec.js.
@@ -22,7 +22,11 @@ for(const [i,[width,height]] of sizes.entries())for(const lang of [0,1])test(`ev
   await seed(p,before(level,2,1),{lang,reduced:true,sound:false,level,large,contrast:i%4===3});
   await p.reload();await sound(p,'title');
   await hit(p,'campaign');await sound(p,'reader');
-  await hit(p,'scan');await sound(p,'talk');
+  await hit(p,'scan');await sound(p,'registering');
+  await expect(p.locator('.reading:is(button):enabled')).toHaveCount(2);await sound(p,'desk');
+  await hit(p,'talk');await sound(p,'three questions');
+  if(await button(p,'more').count()){await hit(p,'more');await sound(p,'every question');}
+  await hit(p,'talk');
   await expect(p.locator('nav [data-do="tab:phone"]')).toHaveClass(/calling/);
   await hit(p,'tab:phone');await sound(p,'ringing');
   await hit(p,'pick:baeCall');await sound(p,'on the line');
@@ -36,7 +40,8 @@ for(const [i,[width,height]] of sizes.entries())for(const lang of [0,1])test(`ev
       // The committing button has to be reachable with its whole face showing.
       if(e.target)await hit(p,'seat:'+e.target);
       if(e.proof)await hit(p,'proof:'+e.proof);
-      await hit(p,'ink');await button(p,'stamp').scrollIntoViewIfNeeded();
+      await hit(p,'ink');
+      await button(p,'stamp').scrollIntoViewIfNeeded();
       await expect(button(p,'stamp')).toBeInViewport({ratio:0.95});
       await sound(p,'inked');await hit(p,'stamp');
     }else{await perform(p,2,e);if(e.type!=='talk')await sound(p,e.type+' '+e.id);}

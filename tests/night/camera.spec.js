@@ -79,7 +79,7 @@ test('switching channels quickly keeps one picture, one set of controls and no e
   await expect(p.locator('.monitor')).toHaveCount(1);
   await expect(p.locator('.monitor')).toHaveAttribute('data-state','ready');
   await expect(p.locator('.monitor .gate-image')).toHaveCount(1);
-  for(const tab of ['tab:file','tab:camera','tab:talk','tab:camera'])await hit(p,tab);
+  for(const tab of ['tab:file','tab:camera','tab:desk','tab:camera'])await hit(p,tab);
   await expect(p.locator('.monitor .gate-image')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
