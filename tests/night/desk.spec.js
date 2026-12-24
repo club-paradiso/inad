@@ -152,6 +152,9 @@ test('a print is taken again and a photograph too, each beside the first one',as
 test('a print nobody can read never blocks the desk, and names another way to check',async({page:p})=>{
   await arrive(p,standing(3,'interp'));
   await hit(p,'scan');await both(p);
+  // What could not be read is said as clearly as what could.
+  await expect(p.locator('.reading.blank b')).toHaveText('판독 불가');
+  const ink=await p.locator('.reading b').evaluateAll(all=>all.map(b=>getComputedStyle(b).color));expect(new Set(ink).size).toBe(1);
   await hit(p,'file:finger','retake:finger');
   await expect(p.locator('.record')).toContainText('대신 확인');await expect(p.locator('.record .plateview')).toHaveCount(2);
   await hit(p,'tab:stamp','choose:admit','ink','stamp');await next(p);

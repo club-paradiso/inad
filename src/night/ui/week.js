@@ -45,7 +45,7 @@ function records(){
     ${save.nights.map(n=>`<div class="entry"><div class="between"><b>${dayName(n.day)}　${tr(titles[n.day-1])}</b><b>${Object.keys(n.out.past).length}${t('명','')}</b></div>
       <div class="row">${btn('night:'+n.day,t('일지와 재연습','Journal and practice'),'ghost')}${btn('redo:'+n.day,t('이 밤부터 다시','Redo from here'),'ghost')}</div></div>`).join('')||`<p>${t('아직 끝낸 밤이 없다.','No finished nights yet.')}</p>`}
     <div class="entry"><b>${t('아침','Mornings')}</b><ul class="found">${endings.map(e=>`<li>${save.endings.includes(e.id)?tr(e.title):'———'}</li>`).join('')}</ul></div>
-    <div class="entry"><b>${t('창구에 온 것들','What has come to the booth')}</b>${beings.map(b=>b.cases.some(id=>seen.has(id))?`<details><summary>${tr(b.name)}</summary><p>${tr(b.note)}</p></details>`:'<p class="blank">———</p>').join('')}</div>
+    <div class="entry"><b>${t('창구에 온 것들','What has come to the booth')}</b>${beings.map(b=>b.cases.some(id=>seen.has(id))?`<details><summary>${tr(b.name)}</summary><p>${tr(b.note)}</p></details>`:'<p class="vacant">———</p>').join('')}</div>
     ${app.hasCopy()?`<div class="entry"><p>${t('되돌리기 전의 기록이 보관돼 있다.','A copy from before you started over is kept here.')}</p>${btn('restore',t('되돌리기 전 기록으로','Bring back the earlier record'),'ghost')}</div>`:''}
     <div class="row">${save.nights.length?btn('restart',t('1일차부터 새로','Start over from night 1'),'ghost'):''}${btn('home',t('제목 화면','Title'),'gold')}</div></section></div>`;
 }
