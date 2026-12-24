@@ -42,7 +42,8 @@ function files(c){
   const {s,ui}=app;
   const done=s.files.filter(f=>actionOf(f.id)&&actionOf(f.id).on!=='phone');
   const said=['first',...s.answers];
-  const opts=[['file:paper',t('접수표','Slip'),'paper'],...['finger','shot'].filter(id=>latest(s,id)).map(id=>['file:'+id,id==='finger'?t('지문','Print'):t('얼굴','Face'),id]),
+  // Both devices have their place from the start, so nothing moves under a finger when one finishes.
+  const opts=[['file:paper',t('접수표','Slip'),'paper'],...['finger','shot'].map(id=>['file:'+id,id==='finger'?t('지문','Print'):t('얼굴','Face'),id,latest(s,id)?'':'disabled']),
     ['file:said',s.answers.length?t('진술 ','Said ')+s.answers.length:t('관찰','Seen'),'said'],...availableFiles(s).filter(f=>!f.id.startsWith('cam')&&!f.feed).map(f=>['file:'+f.id,tr(f.title),f.id]),
     ...done.map(f=>['file:'+f.id,icon('check')+tr(f.title),f.id])];
   if(s.history.length&&s.day===1) opts.push(['file:fax',t('공항 공지','Bulletin'),'fax']);

@@ -149,6 +149,28 @@ test('a print is taken again and a photograph too, each beside the first one',as
   await expect(button(p,'file:finger')).toContainText('등록 완료');
   expect(await events(p,slot)).toEqual(done);expect(errors).toEqual([]);
 });
+// Someone may still be pressing when a device finishes. The press must count, and so must the reading.
+async function holding(p,box,ms){
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.waitForTimeout(ms);await p.mouse.up();
+}
+test('a long press through both devices loses neither reading',async({page:p})=>{
+  const errors=await begin(p,[390,844],{lang:0,sound:false});
+  await hit(p,'scan');await p.evaluate(()=>document.activeElement.blur());
+  await holding(p,await p.locator('.passport').boundingBox(),2300);
+  await both(p);
+  expect((await events(p)).filter(e=>e.type==='enroll').map(e=>e.id)).toEqual(['finger','shot']);
+  await hit(p,'tab:stamp','choose:admit','ink','stamp');await next(p);expect(errors).toEqual([]);
+});
+test('a button pressed while a device finishes still does its work',async({page:p})=>{
+  const errors=await begin(p,[390,844],{lang:0,sound:false});
+  await hit(p,'scan','tab:file');
+  const place=()=>button(p,'file:said').boundingBox(), box=await place();
+  await holding(p,box,2300);
+  await expect(button(p,'file:said')).toHaveAttribute('aria-pressed','true');
+  // The readings have their places in the list from the start; nothing slides under the finger.
+  await expect(button(p,'file:shot')).toBeEnabled();expect(await place()).toEqual(box);
+  await hit(p,'tab:desk');await both(p);expect(errors).toEqual([]);
+});
 test('a print nobody can read never blocks the desk, and names another way to check',async({page:p})=>{
   await arrive(p,standing(3,'interp'));
   await hit(p,'scan');await both(p);

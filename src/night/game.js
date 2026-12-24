@@ -61,14 +61,18 @@ function later(ms,fn){
   jobs.push(setTimeout(()=>{if(gen===generation)fn();},ms));
 }
 // A finger already on a button keeps that button: a screen that refreshes by itself waits for it.
-let pressed=false, queued=null;
-function whenFree(fn){if(pressed)queued=[generation,fn];else fn();}
-for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{pressed=true;},true);
-for(const type of ['pointerup','pointercancel','keyup','blur'])addEventListener(type,()=>setTimeout(()=>{
-  pressed=false;
-  const job=queued;queued=null;
-  if(job?.[0]===generation)job[1]();
-},40),true);
+let pressed=false, release=0, queued=[];
+function whenFree(fn){if(pressed)queued.push([generation,fn]);else fn();}
+for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{clearTimeout(release);pressed=true;},true);
+for(const type of ['pointerup','pointercancel','keyup','blur'])addEventListener(type,ev=>{
+  if(type==='blur'&&ev.target!==window)return;       // focus moving between buttons is not a finger lifting
+  clearTimeout(release);
+  release=setTimeout(()=>{
+    pressed=false;
+    const due=queued;queued=[];
+    for(const [gen,fn] of due)if(gen===generation)fn();
+  },40);
+},true);
 // Both devices work by themselves while the officer reads. Coming back to a half-finished reading
 // simply starts the rest of it again.
 function enroll(){
