@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initial,act,replay,current,evidence,questions,availableFiles,practice,permitted,ending,seats,exchange} from '../../src/night/engines/shift.js';
 import {words} from '../../src/night/engines/conditions.js';
 import {nights} from './helpers/nights.js';
-const {roster}=nights[0];
+const {shortRoster:roster}=nights[0];
 
 const ask=(s,id)=>act(s,'talk',{id});
 const look=(s,id)=>act(s,'look',{id});

@@ -35,7 +35,7 @@
   .ledge,.hardware{display:none}
   .rail{inset:52% 0 0;background:linear-gradient(transparent,#041014f7)}
   .speech{width:100%;padding:10px 16px 14px;background:linear-gradient(transparent,#031116ed 24%,#041115fd 100%);border:none;box-shadow:none;text-shadow:0 2px 4px #000}
-  .speaker{color:var(--gold);font-size:14px}
+  .speaker{font-size:14px}
   .words{margin-top:5px;font-size:16px;line-height:1.45;min-height:2.9em;max-height:21dvh;overflow:auto}
   .console{border-radius:0;padding:9px 10px var(--safe);border:0;border-top:1px solid #576563;flex:1}
   .reader,.pane{padding:12px 14px}
@@ -66,7 +66,6 @@
 
 nav button:last-child{flex:1.2}
 @media(max-width:460px){:lang(en) nav .icon{display:none}}
-.epilogue>section{position:relative;overflow:hidden}
 .final-art{position:absolute;inset:0;background:url(./art/dawn.webp) 50% 0/100% 300% no-repeat;animation:develop 1.8s ease-out;pointer-events:none}
 .final-art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02090eee,#02090eaa 35%,transparent 72%)}
 .cost .final-art{background-position:50% 50%}
@@ -88,8 +87,8 @@ nav button:last-child{flex:1.2}
 /* Leave room for the camera cutout and home indicator after rotating a phone.
    Keep the exit monitor, notice and controls in the same short viewport. */
 @media (max-height:520px) and (orientation:landscape){
-  :root{--top:52px;--gutter:12px}
-  .booth{display:grid;grid-template-columns:45% 55%;padding:0 6px 5px}
+  :root{--top:52px;--gutter:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .booth{display:grid;grid-template-columns:45% 55%;padding:0 max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
   .person{justify-content:flex-end}
   .speech{padding:6px 10px}.words{font-size:14px;max-height:24dvh;overflow:auto}.reader p,.reader .subhead,footer,.ledge{display:none}
   .subject{width:min(63dvh,90%);bottom:17%;top:auto}
@@ -98,14 +97,12 @@ nav button:last-child{flex:1.2}
   .titleblock{width:44vh}.subtitle{font-size:2.6vh}
   .console{padding:4px 6px}.pane{margin:6px 0;padding:9px}
   nav button{font-size:13px}.clock{display:none}
-  :root{--gutter:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
-  .booth{padding:0 max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
   .after>section{padding-inline:var(--gutter);align-items:safe center}
   .footage{width:min(100%,900px);display:grid;grid-template-columns:42% minmax(0,1fr);gap:6px 14px;padding:10px;align-items:center}
   .footage .between{grid-column:1/-1}
   .footage .monitor{grid-area:2/1/6/2;width:100%;height:auto;max-height:44dvh;margin:0}
   .footage .log,.footage .echo,.footage .memo,.footage .row{grid-column:2;width:100%;margin:0;gap:6px}
-  .footage .log{font-size:12px;min-height:0}
+  .footage .log{font-size:12px}
   .footage .echo{min-height:0;font-size:15px}
   .footage .memo{padding:3px 8px;font-size:12px;line-height:1.35}
   .footage .row>button{font-size:14px;padding:5px;gap:4px}
@@ -117,9 +114,7 @@ nav button:last-child{flex:1.2}
   .epilogue button{margin-top:7px}
 }
 /* Keep the controls reachable with browser bars visible and during rotation. */
-html{-webkit-text-size-adjust:100%}
-button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button{-webkit-user-select:none;user-select:none}
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active:not(:disabled){filter:brightness(1.1)}
 .pane,.reader,.after>section,.end,dialog{overscroll-behavior-y:contain}
 @media (pointer:coarse),(max-width:760px){

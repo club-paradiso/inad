@@ -36,13 +36,12 @@ export const titles=[line('빈 좌석','Empty seats'),line('유실물 06','Lost 
   line('비가 새는 터미널','The leaking terminal'),line('만실','No vacancy'),line('교대자','The relief'),line('미입국자','The one who never entered')];
 export function waiting(){
   return `${hall()}${head()}<section class="between-nights"><div class="sheet"><h1>${dayName(app.day)}</h1>
-    <p role="status">${app.failed?t('근무표를 불러오지 못했다. 연결을 확인하고 다시 시도한다. 지금까지의 기록은 그대로 있다.','The roster didn’t arrive. Check your connection and try again. Your record is safe.'):t('근무표를 받는 중…','Fetching the roster…')}</p>
+    <p role="status">${app.failed?t('자료를 불러오지 못했다. 연결을 확인하고 다시 시도한다. 지금까지의 기록은 그대로 있다.','That didn’t load. Check your connection and try again. Your record is safe.'):t('자료를 받는 중…','Loading…')}</p>
     ${app.failed?`<div class="row">${btn('retry',t('다시 불러오기','Try again'),'gold primary')}${btn('home',t('제목 화면','Title'),'ghost')}</div>`:''}</div></section>`;
 }
 
 export function consequence(s,r) {
-  const at=s.history.indexOf(r), c=caseAt(s,at<0?s.history.length:at);
-  if(s.level!==null&&c.after)return words(c.after,s,r);
+  if(r.echo)return r.echo;
   if(r.move)return line('다음 줄의 프린터가 한 장을 더 뱉었다.','The printer in the next line fed an extra slip.');
   if(r.escaped)return line('27B가 옆 창구의 명단에 붙었다. 그쪽 출구에서 신호가 울린다.','27B attached to the next line. Its gate chimed.');
   if(r.transfer)return line('야간 인계선에서 차 한 대가 도착했다.','A car arrived from the night escort desk.');
@@ -111,8 +110,8 @@ export function epilogue(){
   ${btn('report',t('창구 일지 열기','Read journal')+arrow(),'gold')}</div></section>`;
 }
 const truth=(s,r,i)=>{
-  const c=caseAt(s,i);
-  return tr(typeof c.truth==='function'?c.truth(r):words(c.truth,{...s,answers:r.notes.map(n=>n.id),files:r.notes,links:r.links,history:s.history.slice(0,i)},r));
+  const value=r.story||caseAt(s,i).truth;
+  return tr(typeof value==='function'?value(r):value);
 };
 export function report(){
   const s=app.s?.trial&&app.s.phase==='end'?app.s:app.book, story=s.level===null, finish=ending(s);
@@ -129,6 +128,9 @@ export function report(){
       const c=caseAt(s,i);
       const cited=r.proof?.split('+').map(id=>tr(r.notes.find(x=>x.id===id).title)).join(' × ');
       return `<div class="entry"><div class="between"><b>${num(i+1)}　${tr(c.name)}</b><b>${stampLabel(r.mode)} ${r.target||''}</b></div>
+      ${r.notes.filter(x=>x.label).map(x=>`<small class="filing">✓ ${tr(x.title)}${x.chosen?' · '+x.chosen:''}</small>`).join('')}
+      ${r.review?`<small class="filing">${t('인용한 행','Cited row')} ${r.review}</small>`:''}
+      ${r.cell||r.transfer?`<small class="filing">${r.cell?t('격리실 1자리','One holding space'):t('인계차 1대','One escort car')}</small>`:''}
       ${cited?`<small>${cited}</small>`:''}
       <p>${tr(consequence(s,r))} · ${t('통과','Passed')} ${r.exits} ${r.harm?t(' / 피해',' / Harm'):''} ${r.breach?t(' / 침투',' / Breach'):''}</p>
       <details><summary>${t('확인한 기록과 놓친 단서','Inspected records and clues')}</summary>

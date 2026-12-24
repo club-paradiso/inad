@@ -27,7 +27,7 @@ export default {
     bio:{finger:{state:'differ',focus:'same',body:line('등록 | 3명\n지문 | 셋 다 같은 한 벌','Registered | 3 people\nPrints | the same set, three times')},
       shot:{body:line('인원 | 3명\n시각 | 02:14\n눈 | 셋 다 감고 있음','Count | 3\nTime | 02:14\nEyes | all three shut'),again:{body:line('인원 | 3명\n시각 | 02:14\n눈 | 셋 다 뜨고 있음','Count | 3\nTime | 02:14\nEyes | all three open')}}}},
   sisters:{pace:'A',
-    first:[when('@kimchi','김치 잘 받았어요. 국물이 좀 비었더라.','We got the kimchi. A bit short on brine.'),when('','여기가 김치 안 내준 창구죠?','So this is the booth that kept our kimchi.')],
+    first:[when('@kimchi','김치 받았어요. 국물이 좀 비었더라. (동생이 고개를 젓는다)','We got the kimchi. A bit short on brine. (Her sister shakes her head.)'),when('','여기가 김치 안 내준 창구죠?','So this is the booth that kept our kimchi.')],
     look:line('두 사람이 여권을 서로 자기 앞으로 끌어당긴다. 한 사람은 손으로 말한다.','Each keeps pulling both passports to her own side. One of them talks with her hands.'),
     basic:[as('where','막내 보고 와요. 애 낳았거든.','Back from seeing our youngest. She’s had a baby.'),line('우리 여기 살아요. 팔십 년.','We live here. Seventy years.'),line('시장 안쪽이요.','Inside the market.')],
     bio:{finger:{body:line('등록 | 2명\n지문 | 서로 다름','Registered | 2 people\nPrints | different')},shot:{body:line('인원 | 2명\n시각 | 02:35','Count | 2\nTime | 02:35')}}},

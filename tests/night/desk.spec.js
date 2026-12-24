@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {button,hit,ask,press,sound,comfort,listen,slot} from './helpers/drive.js';
 import {nights} from './helpers/nights.js';
-import {playNight,best,compareAll,investigate,stamp} from './helpers/players.js';
+import {playNight,best,compareAll,investigate,stamp,outcomes} from './helpers/players.js';
 import {current,act,initial} from '../../src/night/engines/shift.js';
-import {fresh,nextDay,openNight} from '../../src/night/engines/campaign.js';
+import {fresh,nextDay,openNight,resume} from '../../src/night/engines/campaign.js';
 // The desk as a routine: passport, two devices, a list, a stamp. Nobody here has to say a word.
 const short='inad-night-ep1-v1';
 const events=(p,key=short)=>p.evaluate(k=>{const v=JSON.parse(localStorage.getItem(k));return v.events||v.run.events;},key);
@@ -242,4 +242,27 @@ test('an ordinary exit plays on the small monitor and can be enlarged',async({pa
   await hit(p,'wide');await expect(p.locator('.footage .monitor')).toHaveAttribute('data-state','ready');
   await expect(p.locator('.log span')).toHaveCount(1);await hit(p,'again');await next(p);
   expect(await events(p)).toEqual(before);expect(errors).toEqual([]);
+});
+
+test('nineteen people on one line are nineteen people at the gate',async({page:p})=>{
+  const errors=await arrive(p,standing(7,'nineteen'));
+  await hit(p,'scan','tab:stamp','choose:admit');
+  await expect(p.locator('.sign b')).toHaveText('19명이 통과합니다.');
+  expect(errors).toEqual([]);
+});
+
+test('the hardest last ruling can be made without a word all week',async({page:p})=>{
+  const mute=s=>outcomes(s,undefined,false)[0].s, save=standing(7,'self',mute,2);
+  const {b,target}=outcomes(resume(save),undefined,false).find(o=>o.mode==='split'&&!o.bad).s.events.at(-1);
+  expect(save.nights.flatMap(n=>n.events).some(e=>e.type==='talk')).toBe(false);
+  const errors=await arrive(p,save,[390,664]);
+  await hit(p,'scan','tab:file','file:journal7','file:tape7','tab:pair','pin:journal7','pin:tape7');
+  await sound(p,'journal against tape');
+  await hit(p,'cite:journal7+tape7','choose:split','seat:'+target);
+  if(await button(p,'proof:journal7+tape7').getAttribute('aria-pressed')!=='true')await hit(p,'proof:journal7+tape7');
+  await hit(p,'mark:'+b);await sound(p,'the row that does not match');
+  await hit(p,'ink','stamp');await next(p);
+  expect(await count(p,'talk',slot)).toBe(0);
+  await hit(p,'next','final');await expect(p.locator('.coda li').first()).toBeVisible();
+  expect(errors).toEqual([]);
 });

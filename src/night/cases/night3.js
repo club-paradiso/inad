@@ -12,9 +12,9 @@ const interp={
     q('husband','남편분은 어디 계세요?','Where is your husband?','밖에. 트럭. 자고 있어요, 아마. 어제도 배 탔어요.','Outside. In the truck. Asleep, maybe. He was on the boat yesterday too.','relay')
   ],
   files:[
-    doc('cards','손글씨 문장 카드','Handwritten phrase card','문장 | 12개, 번호 있음\n7번 | 저는 한국어 통역 필요 없습니다\n뒷면 | 못 알아들으면 웃고 7번','Phrases | 12, numbered\nNo. 7 | I do not need a Korean interpreter\nBack | If you don’t understand, smile and say 7'),
+    doc('cards','손글씨 문장 카드','Handwritten phrase card','문장 | 12개, 번호 있음\n호흡 | 기재 없음\n7번 | 저는 한국어 통역 필요 없습니다\n뒷면 | 못 알아들으면 웃고 7번','Phrase | 12, numbered\nBreath | not recorded\nNo. 7 | I do not need a Korean interpreter\nBack | If you don’t understand, smile and say 7'),
     doc('invite','고용 확인서','Employment letter','성명 | 응우옌 티 란\n일터 | 해진김 가공\n시작 | 11.13 06:00\n숙소 | 배우자와 같은 주소','Name | Nguyen Thi Lan\nWork | Haejin Seaweed\nStart | Nov 13, 06:00\nLodging | same address as spouse'),
-    doc('voice','인터폰 음성 분석','Intercom analysis','화자 | 1명, 독립\n반복 | 같은 문장 2회\n호흡 | 두 번 모두 다름\n겹치는 녹음 | 없음','Speakers | 1, independent\nRepeats | same sentence twice\nBreaths | different each time\nMatching tape | none')
+    doc('voice','인터폰 음성 분석','Intercom analysis','화자 | 1명, 독립\n문장 | 7번 문장 2회\n호흡 | 두 번 모두 다름\n겹치는 녹음 | 없음','Speakers | 1, independent\nPhrase | no. 7, twice\nBreath | different each time\nMatching tape | none')
   ],
   acts:[deed('relay','전화로 통역 연결하기','Connect a phone interpreter','통역 통화 기록','Interpreter call','성명 | 본인이 말한 이름과 여권 일치\n일터 | 본인 진술과 일치\n본인 말 | “7번이 무슨 뜻인지 이제 알았어요. 남편을 가만두지 않겠어요.”','Name | matches passport\nWork | matches her statement\nIn her words | “Now I know what number 7 means. My husband is in trouble.”',{needs:'',on:'phone',src:'interpreter',cost:1})],
   cam:line('여행객이 카드 한 장을 엄지로 넘긴다. 입술이 먼저 움직이고 소리가 뒤따른다.\n인원 | 1명\n감지선 | 1건','She thumbs a small card. Her lips rehearse, then the sound follows.\nCount | 1\nSensor | 1'),
@@ -36,11 +36,13 @@ const courier={
   questions:[
     q('what','상자 안에 뭐가 들었죠?','What’s in the box?','각막 두 개요. 한 분 게 두 분한테 가요. 흔들면 안 되니까 저도 뛰면 안 되고요. 그게 제일 힘들어요.','Two corneas. One donor, two patients. I can’t shake it, so I can’t run. That’s the hardest part.'),
     q('who','누가 기다리고 있어요?','Who’s waiting for you?','해진의료원 안과요. 아이가 먼저예요. 아침에 눈 뜨면 엄마 얼굴부터 볼 거예요.','Ophthalmology at Haejin Medical. The child goes first. In the morning, the first thing they see will be their mother.'),
-    q('phone','방금 병원에서 전화가 왔는데요.','The hospital just called about you.','저 아직 도착했다고 말 안 했는데요. 거긴 외선으로만 걸어요. 번호 뭐라고 떴어요?','I haven’t told them I’ve landed. And they only call on outside lines. What number came up?','fake|exts',true)
+    q('phone','병원에서 내선으로 연락할 수 있나요?','Can the hospital call on an extension?',
+      [when('fake','저 아직 도착했다고 말 안 했는데요. 거긴 외선으로만 걸어요. 번호 뭐라고 떴어요?','I haven’t told them I landed. They only call outside lines. What number came up?'),
+       when('','공항 내선은 없어요. 늘 병원 대표번호로 연락해요.','They have no airport extension. I always use the hospital switchboard.')],undefined,'fake|exts',true)
   ],
   files:[
     doc('permit','장기 운송 증명서','Organ transport permit','품목 | 각막 2\n운송인 | 권유정\n유효 | 11.12 05:20까지\n받는 곳 | 해진의료원 안과','Item | 2 corneas\nCourier | Kwon Yujeong\nValid | until Nov 12, 05:20\nTo | Haejin Medical, ophthalmology'),
-    doc('exts','공항 내선 목록','Airport extension list','05번 | 05번 창구\n09번 | 2005년 철거\n21번 | 수하물\n병원 | 내선 없음, 외선만','05 | booth 05\n09 | removed in 2005\n21 | baggage\nHospital | no extension, outside line only',{src:'directory'})
+    doc('exts','공항 내선 목록','Airport extension list','05번 | 05번 창구\n09번 | 2005년 등록 폐지\n21번 | 수하물\n병원 | 내선 없음, 외선만','05 | booth 05\n09 | delisted in 2005\n21 | baggage\nHospital | no extension, outside line only',{src:'directory'})
   ],
   acts:[deed('hospital','병원 대표번호로 직접 걸기','Call the hospital’s main number','병원 회신','Hospital reply','시각 | 01:25\n운송인 | 권유정, 도착 대기 중\n받는 곳 | 안과 당직\n비고 | 공항에 전화한 적 없음','Time | 01:25\nCourier | Kwon Yujeong, expected\nTo | ophthalmology on call\nNote | never phoned the airport',{on:'phone',src:'hospital',cost:1})],
   cam:line('흰 상자를 두 팔로 안고 있다. 온도계 바늘이 초록 칸에 있다.\n인원 | 1명\n감지선 | 1건','The traveler holds a white box in both arms. The thermometer sits in the green.\nCount | 1\nSensor | 1'),
@@ -53,7 +55,7 @@ const courier={
   after:[when('=admit','빠른 걸음. 뛰지는 않는다. 구급차 문이 닫힐 때까지 한 번도 뛰지 않는다.','Fast steps, never a run. Not once, all the way to the ambulance.'),
     when('','상자의 온도계 바늘이 초록 칸 끝에 닿는다. 09번에서 또 벨이 울린다. 받지 않아도 말한다. “고맙습니다.”','The needle on the box reaches the edge of the green. Line 09 rings again. It speaks without being answered: “Thank you.”')],
   sets:[{if:'=admit',flag:'cornea'},{if:'hospital',flag:'fakeCaught'}],
-  truth:line('병원이라던 전화는 2005년에 철거된 09번 선로에서 왔다. 병원에는 내선이 없다. 권유정의 운송 증명은 진짜였고 시간이 정해져 있었다. 허가하면 됐다.','The “hospital” called from line 09, removed in 2005. The hospital has no extension. The permit was genuine and the clock was running. She could be admitted.')
+  truth:line('병원이라던 전화는 2005년에 등록 폐지된 09번 선로에서 왔다. 병원에는 내선이 없다. 권유정의 운송 증명은 진짜였고 시간이 정해져 있었다. 허가하면 됐다.','The “hospital” called from line 09, delisted in 2005. The hospital has no extension. The permit was genuine and the clock was running. She could be admitted.')
 };
 
 const double05={
@@ -68,13 +70,14 @@ const double05={
   ],
   files:[
     doc('badge','직원 출입 기록','Staff entry log','성명 | 강도윤\n시각 | 11.11 21:58\n방법 | 지문\n현재 위치 | 06번 앞','Name | Kang Doyun\nTime | Nov 11, 21:58\nMethod | fingerprint\nNow at | booth 06',{src:'door'}),
-    doc('voicelog','무전 수신 기록','Radio reception log','시각 | 01:49\n보낸 곳 | 09번 선로\n음성 | 어젯밤 통화의 음절을 잘라 이은 것\n호흡 | 없음','Time | 01:49\nSent from | line 09\nVoice | syllables cut from last night’s call\nBreaths | none'),
+    doc('voicelog','무전 수신 기록','Radio reception log','시각 | 01:49\n보낸 곳 | 09번 선로\n음성 | 오⌇번 강도⌇윤입니다 · 어젯밤 녹음과 겹침\n호흡 | 없음','Time | 01:49\nSent from | line 09\nVoice | Booth⌇five, Kang Do⌇yun · matches last night\nBreaths | none'),
     {id:'desk05',title:line('05번 창구 카메라','Booth 05 camera'),body:line('빈 의자에 겉옷이 걸려 있다. 종이컵 옆에 커피믹스 봉지 두 개. 책상 위 무전기에 불이 들어와 있다.\n인원 | 0명\n시각 | 01:49','A jacket on an empty chair. Two coffee sticks beside a paper cup. The radio on the desk is lit.\nCount | 0\nTime | 01:49'),feed:true,scene:'booth',src:'cctv05'}
   ],
   acts:[deed('cut09','09번 선로를 차단하기','Cut line 09','선로 차단 기록','Line cut-off','선로 | 09번\n시각 | 01:53\n상태 | 차단\n비고 | 차단 뒤 2초 동안 “확인”이 이어짐','Line | 09\nTime | 01:53\nState | cut\nNote | “Confirm” kept repeating for two seconds after',{needs:'voicelog',on:'voicelog',src:'line',sets:[{flag:'cut09'}]})],
   cam:line('강도윤이 유리에 비친 자기 얼굴을 보고 있다. 빈손이다.\n인원 | 1명\n감지선 | 1건','Doyun stares at his own reflection. His hands are empty.\nCount | 1\nSensor | 1'),
   links:[
     match('badge','voicelog','저는 열 시에 지문 찍고 들어왔습니다. 09번은… 제가 있을 자리가 아니고요.','I clocked in with my fingerprint at ten. Line 09… isn’t somewhere I could be.'),
+    match('voicelog','desk05','01:49. 빈 책상의 무전기가 두 번 끊어져 깜빡인다.','01:49. The radio on the empty desk flickers twice.'),
     match('desk05','radio','네, 저기요. 제 무전기. …불이 왜 켜져 있죠.','Yes, there. My radio. …Why is it lit?'),
     match('desk05','coffee','두 봉이요. 확인하셨죠? 확인.','Two sticks. You checked? Confirm.'),
     match('voicelog','radio','숨을 안 쉬네요. 저는 말하기 전에 꼭 쉬거든요.','It doesn’t breathe. I always do before I talk.')
@@ -84,7 +87,7 @@ const double05={
     when('=hold','격리실에서 강도윤이 동전을 센다. “하린이 자동응답기… 삼십 초면 되는데요.”','In the holding room Doyun counts his coins. “The answering machine… I only need thirty seconds.”'),
     when('','강도윤이 05번으로 돌아간다. 의자에 앉아 무전기를 보고만 있다.','Doyun goes back to booth 05. He sits and stares at the radio.')],
   sets:[{if:'=admit',add:['doyun',1]},{if:'!=admit',add:['doyun',-2]},{if:'!cut09',flag:'wire09'}],
-  truth:line('창구 앞에 있던 쪽이 강도윤이었다. 무전은 철거된 09번 선로에서 왔고, 숨소리 없이 어젯밤 통화를 잘라 붙인 소리였다. 허가하고 선로를 끊는 것이 가장 안전했다.','The man at the window was Doyun. The radio voice came down a dead line, breathless, spliced from last night’s call. Admitting him and cutting line 09 was safest.')
+  truth:line('창구 앞에 있던 쪽이 강도윤이었다. 무전은 등록이 폐지된 09번 선로에서 왔고, 숨소리 없이 어젯밤 통화를 잘라 붙인 소리였다. 허가하고 선로를 끊는 것이 가장 안전했다.','The man at the window was Doyun. The radio voice came down a dead line, breathless, spliced from last night’s call. Admitting him and cutting line 09 was safest.')
 };
 
 const choir={
@@ -101,7 +104,7 @@ const choir={
     doc('breath','대기선 생체 감지','Lane vital signs','인원 | 3명\n심박 | 1개\n들숨 | 4초마다 1회, 셋이 동시에','Count | 3\nHeartbeats | 1\nBreaths | once every 4 s, all three together',{src:'vitals'}),
     doc('sales','출발지 판매 원장','Departure ledger','좌석 | 40A · 40B · 40C\n상태 | 11.11 환불 완료\n탑승 | 게이트 기록 1건','Seat | 40A · 40B · 40C\nState | refunded Nov 11\nBoarded | 1 gate record')
   ],
-  acts:[deed('apart','셋을 떼어 놓고 같은 질문하기','Separate them and ask the same thing','분리 문답 기록','Separate interviews','40A | “물이 찼어요”\n40B | “물이 찼어요”\n40C | “물이 찼어요”\n시각 | 02:16:08, 세 칸 모두 같음\n방음 | 서로 들을 수 없음','40A | “The water came in”\n40B | “The water came in”\n40C | “The water came in”\nTime | 02:16:08 in all three rooms\nSoundproofing | they cannot hear each other',{needs:'names|sing|breath',on:'breath',src:'interview'})],
+  acts:[deed('apart','개별 문답 · 세 칸에서 같은 질문하기','Individual interviews · ask in three booths','개별 문답 기록','Separate interviews','40A | “물이 찼어요”\n40B | “물이 찼어요”\n40C | “물이 찼어요”\n시각 | 02:16:08, 세 칸 모두 같음\n방음 | 서로 들을 수 없음','40A | “The water came in”\n40B | “The water came in”\n40C | “The water came in”\nTime | 02:16:08 in all three rooms\nSoundproofing | they cannot hear each other',{needs:'names|sing|breath',on:'breath',src:'interview'})],
   cam:line('세 사람이 서 있다. 바닥 그림자는 가운데 하나뿐이다.\n인원 | 3명\n감지선 | 1건','Three people stand in line. Only the middle one has a shadow.\nCount | 3\nSensor | 1'),
   view:{seen:3,hits:1,shadows:[1]},
   links:[
@@ -123,7 +126,7 @@ const sisters={
   rows:[{seat:'12A',role:'human'},{seat:'12B',role:'human',name:line('표복희','Pyo Bokhui'),face:'bokhui'}],
   questions:[
     q('where','어디 다녀오세요?','Where have you been?','뭍에 시집간 막내네요. 얘가 이모할머니 된 기념으로다가.','Our youngest’s place on the mainland. My sister’s a great-aunt now.'),
-    q('direct','동생분께 직접 여쭤봐도 될까요?','May I ask your sister directly?','(표복희가 종이에 쓴다) “언니는 말이 길어요. 저한테 물으면 빨라요.”','(Bokhui writes on paper) “My sister talks too much. Ask me, it’s faster.”','',true),
+    q('direct','표복희 씨에게 필담으로 여쭤볼까요?','May I ask Bokhui in writing?',[when('@kimchi','표복희 필담 · “언니가 국물부터 마셨어요. 인수증은 11월 11일 01:41.”','Bokhui writes · “She drank the brine first. Receipt dated Nov 11, 01:41.”'),when('','(표복희가 종이에 쓴다) “언니는 말이 길어요. 저한테 물으면 빨라요.”','(Bokhui writes on paper) “My sister talks too much. Ask me, it’s faster.”')],undefined,'',true),
     q('same','두 분, 손이 똑같이 움직이시네요.','Your hands move at the same time.','오십 년을 같이 떠들면 그렇게 돼요. 얘가 먼저 시작하고 나는 받아쓰는 거지.','Fifty years of chattering together. She starts. I just take dictation.','cam')
   ],
   files:[
@@ -169,7 +172,9 @@ const mother={
     match('pa','homecall','그럼 저기 있는 애는… 누구 애예요.','Then whose child… is that one?'),
     match('pa','voice','제 이름을 아는데, 앞니 빠진 건 모르네요.','It knows my name. It doesn’t know about his teeth.')
   ],
-  after:[when(['=admit','homecall|closehall'],'승객이 출구로 간다. 스피커가 잠깐 켜졌다가, 이번에는 아무도 부르지 않는다.','She walks to the exit. The speaker clicks on for a moment and calls no one.'),
+  after:[when(['=admit','homecall','closehall'],'문에 걸쇠가 걸린다. 전화기에서 아이가 엄마를 부르자 발소리가 출구로 돌아선다.','The latch catches. A child calls Mum down the line and the steps turn toward the exit.'),
+    when(['=admit','homecall'],'수화기 너머로 아이가 잠꼬대를 한다. 엄마의 발소리가 방송실 앞에서 멈췄다가 출구로 방향을 튼다.','A child murmurs in sleep on the line. The mother’s steps stop outside the PA room, then turn toward the exit.'),
+    when(['=admit','closehall'],'방송실 문이 걸쇠에 한 번 걸린다. 손잡이가 아래로 내려간 채다. 승객은 출구를 지난다.','The PA door catches on the latch. Its handle stays down as the traveler passes the exit.'),
     when('=admit','센서는 울렸는데 출구에는 아무도 없다. 복도 끝 문이 닫히고, 방송이 말한다. “엄마 왔다.”','The sensor chimed, but no one is at the exit. The door down the hall closes. The PA says, “Mommy’s here.”'),
     when('','스피커가 밤새 같은 이름을 부른다. 목소리가 점점 작아진다.','All night the speaker calls the same name, a little softer each time.')],
   sets:[{if:'lostkid',flag:'kidSeen'},{if:['=admit','!homecall','!closehall'],flag:'kidTook'}],
@@ -189,7 +194,7 @@ const repair={
     q('tools','가방에 잘린 선이 많네요.','That’s a lot of cut wire.','다 이 공항 거예요. 끊어도 끊어도 다음 해에 또 있어요.','All from this airport. I cut it, and the next year there’s more.')
   ],
   files:[
-    doc('order','작업 지시서','Work order','신청 | 교환실 구영선\n접수 | 11.12 01:00\n작업 | 09번 선로 철거\n작업자 | 황보석','Requested by | Gu Yeongseon, exchange\nReceived | Nov 12, 01:00\nJob | remove line 09\nContractor | Hwang Boseok'),
+    doc('order','작업 지시서','Work order','신청 | 교환실 구영선\n접수 | 11.12 01:00\n등록 | 2005년 폐지\n물리 철거 | 미확인\n오늘 작업 | 09번 차단 확인\n작업자 | 황보석','Requested by | Gu Yeongseon, exchange\nReceived | Nov 12, 01:00\nListing | withdrawn 2005\nPhysical removal | unconfirmed\nTonight | check line 09 isolation\nContractor | Hwang Boseok'),
     doc('plan','통신실 배치도','Communications floor plan','교환실 | 2004년 폐지, 자동 교환\n09번 선로 | 2005년 철거 예정, 완료 도장 없음\n현재 용도 | 청소 도구 보관','Exchange | closed 2004, automatic switching\nLine 09 | removal due 2005, never signed off\nNow used for | cleaning supplies'),
     doc('license','공사업 등록증','Contractor registration','성명 | 황보석\n등급 | 통신 2급\n출입 | 해진공항 2001년부터\n유효 | 2009.06','Name | Hwang Boseok\nGrade | communications, class 2\nAccess | Haejin Airport since 2001\nValid | Jun 2009')
   ],
@@ -199,7 +204,8 @@ const repair={
     match('license','order','제 이름은 맞고, 일도 맞고. 부른 사람만 이상한 거지.','My name’s right, the job’s right. It’s only the caller that’s wrong.'),
     match('room','plan','여기, 이 네모요. 지금은 대걸레 있어요.','Here, this square. There’s mops in it now.')
   ],
-  after:[when('=admit','통신실 쪽에서 펜치 소리가 한 번 난다. 창구 전화기가 짧게 울리고 멈춘다.','One snip from the communications room. Your phone gives half a ring and stops.'),
+  after:[when(['=admit','^double05?cut09'],'끊긴 선 끝을 맞춰 본 황보석이 반대편 매듭을 푼다. 전화기 안에서 펜치 소리가 난다.','Hwang checks the cut wire and unties a knot at the other end. The sound of pliers comes from inside the phone.'),
+    when('=admit','통신실 쪽에서 펜치 소리가 한 번 난다. 창구 전화기가 짧게 울리고 멈춘다.','One snip from the communications room. Your phone gives half a ring and stops.'),
     when('','작업 지시서가 창구에 남는다. 신청인 칸의 글씨가 조금 번져 있다.','The work order stays on your counter. The ink under “requested by” has run a little.')],
   sets:[{if:'room|plan',flag:'pbx'},{if:'=admit',flag:'wire09',to:false},{if:'=admit',flag:'cut09'}],
   truth:line('작업을 신청한 교환실은 2004년에 없어졌다. 그래도 황보석은 등록된 작업자였고 지시된 일을 하러 온 사람이었다. 허가하면 됐다. 이상한 것은 그를 부른 쪽이다.','The exchange that placed the order closed in 2004. Hwang himself was a registered contractor doing the job he was given. He could be admitted. The strange part was whoever sent for him.')

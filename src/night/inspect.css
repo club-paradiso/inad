@@ -1,6 +1,7 @@
 /* The inspection terminal: a passport under glass, two small devices, and the list on teal paper. */
 .pane{display:flow-root}
-.passport{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;padding:10px;background:#0a1517;border:1px solid #33464a;border-radius:4px;box-shadow:inset 0 2px 8px #000a;position:relative;overflow:hidden}
+.passport,.plateview{display:grid;background:#0a1517;border:1px solid #33464a;border-radius:4px}
+.passport{grid-template-columns:auto auto minmax(0,1fr);gap:12px;padding:10px;box-shadow:inset 0 2px 8px #000a;position:relative;overflow:hidden}
 .swept:before{content:'';z-index:2;inset:0;animation:sweep-page .85s ease-in-out both}
 figure{margin:0;text-align:center}
 figcaption{font-size:.74rem;color:var(--fog);margin-top:4px}
@@ -60,10 +61,10 @@ span.reading{display:flex;align-items:center;border-radius:3px}
 .askbox .choices button{padding:10px 12px}
 .askbox .ghost{border:0;color:var(--fog);width:100%}
 .words p{margin:0}
-.words .seen{color:var(--fog);font-size:.82em;line-height:1.5}
+p.seen{color:var(--fog)}
+.words .seen{font-size:.82em;line-height:1.5}
 .words p+.seen{margin-top:6px}
-.pane .seen{color:var(--fog)}
-.plateview{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:12px;background:#0a1517;border:1px solid #33464a;border-radius:4px;margin-top:8px}
+.plateview{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:12px;margin-top:8px}
 .plateview .note{border:0;padding:0}
 .plateview .plate svg{width:112px}.plateview :is(.n2,.n3){flex-direction:column}.plateview :is(.n2,.n3) svg{width:60px}
 .plateview .lens{width:min(38vw,170px)}
@@ -78,7 +79,6 @@ span.reading{display:flex;align-items:center;border-radius:3px}
 @keyframes leave{40%{opacity:1}to{opacity:0;transform:translate(-20%,0)}}
 @keyframes turn{40%{opacity:1}to{opacity:0;transform:translate(-50%,3%) scale(.94)}}
 .exit .monitor{margin:8px auto;max-height:46%}
-.exit .log{display:flex;flex-wrap:wrap;gap:16px}
 .passing .bar{display:block}.passing .bar p{text-align:center;margin:0;line-height:50px}
 .passing .bar .row{margin:0}
 .exit .ghost{font-size:.88rem}

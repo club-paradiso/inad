@@ -11,7 +11,7 @@ import {connectCamera,setFrame} from './ui/camera.js';
 import {power,room,clearCues,volume,play} from './ui/sound.js';
 import {sound,dread} from './ui/mood.js';
 import {slot,keepCopy,readCopy} from './services/saves.js';
-import {bring,ready,part} from './services/nights.js';
+import {bring,ready,part,morning} from './services/nights.js';
 
 const stage=document.querySelector('#stage'), sheet=document.querySelector('#sheet'), signal=document.querySelector('#signal');
 const kept='inad-night-campaign-v1-before-retry';
@@ -53,7 +53,7 @@ function dialog([title,html,cls='']){
   if(!sheet.open)sheet.showModal();
 }
 function clearUI(){
-  app.ui={tab:'desk',asking:false,more:false,pins:[],item:'paper',mode:'',target:'',proof:'',ink:false,turned:false,pose:false,scroll:{},reply:'',cam:'now',frame:0};
+  app.ui={tab:'desk',asking:false,more:false,pins:[],item:'paper',mode:'',target:'',proof:'',mark:'',ink:false,turned:false,pose:false,scroll:{},reply:'',cam:'now',frame:0};
 }
 function cancel(){clearCues();generation++;jobs.forEach(clearTimeout);jobs=[];stampLock=false;signal.textContent='';}
 function later(ms,fn){
@@ -231,7 +231,7 @@ function switchOn(state) {
     else if(following<3)warm('east');
     cast.ahead(s,following);
     if(following===undefined&&(s.day===1&&!week()||s.day===LAST_NIGHT))warm('dawn');
-    if(week()&&!s.trial&&s.history.length>2&&s.day<LAST_NIGHT)bring(s.day+1);
+    if(week()&&!s.trial&&s.history.length>2)nightOf(s).final?morning(s):bring(s.day+1);
     // What slipped through last time is still in the building.
     if(week()&&!s.scanned&&!s.trial){
       const moment=(nightOf(s).moments||[]).find(m=>m.at===s.history.length&&met(m.if,s));
@@ -276,8 +276,16 @@ async function enterShort(anew){
   if(!saved)write();
   if(app.short.blocked)command('saveInfo');
 }
-function endNight(){
+async function endNight(){
   const s=app.s;
+  if(nightOf(s).final&&!nightOf(s).endings){
+    cancel();app.day=s.day;app.failed=false;app.s=null;app.resume=()=>{app.s=s;endNight();};
+    app.screen='waiting';render(undefined,true);
+    const here=++generation, told=await morning(s);
+    if(here!==generation)return;
+    if(!told){app.failed=true;render('retry',true);return;}
+    app.s=s;
+  }
   app.book=s;app.week.write(closeNight(app.week.value,s));
   room(false);cancel();clearUI();app.from='closing';
   app.screen=nightOf(s).final?'last':'closing';
@@ -401,9 +409,14 @@ function command(action) {
       if(!app.reduced) words.animate([{opacity:.04},{opacity:1}],{duration:210,delay:ui.pose?320:100,fill:'backwards'});
       return;
     }
+    case 'mark':ui.mark=id;ui.ink=false;break;
     case 'do':{
       const deed=deeds(app.s).find(d=>d.id===id);
-      if(!deed||!move('do',{id}))return;
+      if(!deed)return;
+      if(!move('do',{id,b:extra})){
+        if(deed.review)notify(t('기록이 일치하지 않습니다. 두 자료를 다시 대조하세요.','No match. Compare both records again.'));
+        return;
+      }
       play(deed.on==='phone'?'line':'ink');
       if(deed.on==='phone'){render();toTop();}else{ui.item=id;tab('file');toRecord();}
       return;
@@ -437,7 +450,7 @@ function command(action) {
     case 'unpin':ui.pins=[];render();return;
     case 'retrieve':ui.pins=id.split('+');render();toTop();return;
     case 'cite':ui.proof=id;ui.ink=false;tab('stamp');return;
-    case 'choose':ui.turned=false;ui.mode=id;ui.target='';if(!week())ui.proof='';ui.ink=false;break;
+    case 'choose':ui.turned=false;ui.mark='';ui.mode=id;ui.target='';if(!week())ui.proof='';ui.ink=false;break;
     case 'seat':ui.target=id;ui.ink=false;break;
     case 'proof':ui.proof=id;ui.ink=false;break;
     case 'undo':ui.mode='';ui.ink=false;render();toTop();return;
@@ -446,7 +459,11 @@ function command(action) {
       if(move('ink')){ui.turned=true;ui.ink=false;ui.target='';play('ink');later(260,()=>play('scan'));render('ink');toTop();return;}
       ui.turned=false;ui.ink=true;ui.inkAt=performance.now();play('ink');break;
     case 'stamp':
-      if(!ui.ink||performance.now()-ui.inkAt<240||!move('stamp',{mode:ui.mode,target:ui.target,proof:ui.mode==='admit'?'':ui.proof}))return;
+      if(!ui.ink||performance.now()-ui.inkAt<240)return;
+      if(!move('stamp',{mode:ui.mode,target:ui.target,proof:ui.mode==='admit'?'':ui.proof,b:ui.mark})){
+        ui.ink=false;ui.mark='';render();revealDecision();
+        notify(t('표시한 줄의 질문을 일지에서 다시 확인하세요.','Recheck the question on that line in your journal.'));return;
+      }
       stampLock=true;
       stage.querySelector('.decision').classList.add('sealed');
       later(app.reduced?0:145,()=>play('stamp'));

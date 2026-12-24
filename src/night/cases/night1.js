@@ -2,8 +2,18 @@
 // live in cases.js and are shared with the short episode.
 import {line,when} from '../lines.js';
 import {firstNight} from '../cases.js';
+const [father,clerk,red,returnee,family,copy]=firstNight.roster;
+const amend=(c,changes)=>({...c,files:c.files.map(f=>({...f,...changes[f.id]}))});
+const roster=[
+  {...father,example:line('최초 접수표와 판매 원장에서 예약 번호와 개인 좌석을 대조하세요.','Compare the booking and individual seat on the intake slip and departure ledger.')},
+  amend(clerk,{guest:{body:line('호텔 회신 | 01:24 · 503호\n예약 담당 | 해림냉동 정은경\n실제 투숙 | 문태석','Hotel reply | 01:24 · Room 503\nBooked by | Jeong Eungyeong, Haerim Cold Storage\nStaying | Moon Taeseok')}}),
+  red,
+  amend(returnee,{civil:{jump:line('옛 표에 대해 물어볼 수 있습니다.','You can ask about the old ticket.')}}),
+  {...family,trace:line('인쇄 흔적 · 01:42 불허 접수 06-03','Print trace · 01:42 denied slip 06-03')},
+  amend(copy,{tape:{body:line('03:17 · 반복 구간 01:29 / 01:42\n출처 | 04D · 27A 창구 녹음','03:17 · repeated segments 01:29 / 01:42\nSource | booth audio, 04D · 27A'),analysis:copy.files.find(f=>f.id==='tape').body}})
+];
 export default {
-  ...firstNight,
+  ...firstNight,shortRoster:firstNight.roster,roster,
   open:line('해진공항 국제선. 자정이 넘으면 06번 창구만 열어 둔다. 오늘부터 당신 자리다. 의자 등받이에 누가 만든 허리 받침이 묶여 있다.',
     'Haejin Airport, international arrivals. After midnight only booth 06 stays open. As of tonight it’s yours. Someone has tied a homemade cushion to the back of the chair.'),
   openMore:line('안내방송이 승객 이름을 부른다. 실제보다 한 명 많이.','The PA is calling passengers. It keeps calling one too many.'),

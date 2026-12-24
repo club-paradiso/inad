@@ -8,7 +8,7 @@ const nights=new Map();
 export const register=night=>{nights.set(night.day,night);return night;};
 export const known=day=>nights.has(day);
 export const nightOf=s=>nights.get(s.day);
-export const rosterOf=s=>nightOf(s).roster;
+export const rosterOf=s=>s.level===null&&nightOf(s).shortRoster||nightOf(s).roster;
 
 export const rulings = {
   admit:line('허가','Admit'), deny:line('불허','Deny'),
@@ -57,7 +57,7 @@ export function handover(s) {
 }
 const byVan = s => handover(s) && (busy(s)||!!current(s).van);
 
-const materialize = (v,s) => ({...v,body:words(v.body,s)});
+const materialize = (v,s) => ({...v,title:words(v.title,s),body:words(v.body,s)});
 // What a passenger volunteers, if anything. Otherwise only what the officer can see them do.
 export const volunteered = s => words(current(s).first,s);
 export const observed = s => words(current(s).look,s);
@@ -115,11 +115,16 @@ export const availableFiles = s => [
 export const deeds = s => !s.scanned?[]:(current(s).acts||[]).filter(d=>met(d.needs,s)&&!s.files.some(f=>f.id===d.id));
 export const deedOpen = (s,d) => !d.cost || linesLeft(s)>=d.cost;
 
+function traces(s,lang){
+  if(s.level===null)return '';
+  const foot=words(current(s).trace,s);
+  return '\n'+(lang?'Original 1 → Current 2':'최초 1명 → 현재 2명')+(foot?'\n'+foot[lang]:'');
+}
 function clearance(s,id) {
   const c=current(s);
   if(s.day===1)return doc(id,'승인 명단','Clearance list',
-    c.name[0]+'   '+c.seat+(added(s)?'\n성명 미입력   27B   ·   동반 1명':'   ·   동반 0명'),
-    c.name[1]+'   '+c.seat+(added(s)?'\nNo name   27B   ·   Party +1':'   ·   Party +0'));
+    c.name[0]+'   '+c.seat+(added(s)?'\n성명 미입력   27B   ·   동반 1명'+traces(s,0):'   ·   동반 0명'),
+    c.name[1]+'   '+c.seat+(added(s)?'\nNo name   27B   ·   Party +1'+traces(s,1):'   ·   Party +0'));
   const list=rows(s);
   return doc(id,'승인 명단','Clearance list',
     list.map(r=>r.seat+' | '+r.name[0]).join('\n')+'\n인원 | '+list.length+'명',
@@ -159,6 +164,7 @@ export function citable(s,key) {
   const [a,b]=key.split('+');
   if(!exchange(s,a,b))return false;
   if(s.level<2)return true;
+  if(current(s).expertPair&&current(s).expertPair!==key)return false;
   const [x,y]=[sourceOf(s,a),sourceOf(s,b)];
   return x!=='said'&&y!=='said'&&x!==y;
 }
@@ -204,9 +210,16 @@ function resolve(s,action) {
     // What later nights may quote: only titles of questions that were really asked, and one that was not.
     const left=c.questions.filter(q=>!s.answers.includes(q.id));
     r.name=list[0].name;
-    r.skip=(left.find(q=>!q.basic)||left[0])?.title||null;
+    r.skip=words((left.find(q=>!q.basic)||left[0])?.title,s)||null;
   }
   r.flags=marks(c.sets,s,r);
+  // Resolve both languages before next clears the desk or a later call changes a flag.
+  // These live in the replayed result, never in the stored command stream.
+  if(s.level!==null){
+    if(challenge(s,mode)&&action.b)r.review=action.b;
+    if(c.after)r.echo=words(c.after,s,r);
+    r.story=typeof c.truth==='function'?c.truth(r):words(c.truth,s,r);
+  }
   return r;
 }
 export const ending = s => s.history.some(r=>r.breach)? 'inside' : s.history.some(r=>r.harm)? 'cost':'safe';
@@ -227,11 +240,13 @@ export const openCall = s => {
 };
 const keep=['id','b','mode','target','proof','level'];
 // Ignore repeated commands and invalid/stale selections. Rehydration uses this same boundary.
-export function step(s,a) {
+export const challenge=(s,mode)=>s.level===2&&mode==='split'?current(s).review?.(s):null;
+// Old v1 events predate row selection. Only existing event streams can omit that field.
+export function step(s,a,restoring=false) {
   const go = patch => {
     const event={index:a.index,type:a.type};
-    const fields={stamp:a.mode==='split'?['mode','target','proof']:s.level===null?['mode']:['mode','proof'],
-      enroll:['id'],retake:['id'],look:['id'],talk:['id'],do:['id'],pair:['id','b'],pick:['id'],reply:['id','b'],
+    const fields={stamp:a.mode==='split'?['mode','target','proof','b']:s.level===null?['mode']:['mode','proof'],
+      enroll:['id'],retake:['id'],look:['id'],talk:['id'],do:['id','b'],pair:['id','b'],pick:['id'],reply:['id','b'],
       next:s.level===null?[]:['level']}[a.type]||[];
     for(const k of keep)if(fields.includes(k)&&a[k]!==undefined&&a[k]!=='')event[k]=a[k];
     return {...s,...patch,events:[...s.events,event]};
@@ -280,7 +295,8 @@ export function step(s,a) {
   if (type==='do') {
     const deed=deeds(s).find(d=>d.id===id);
     if(!deed||!deedOpen(s,deed))return s;
-    const done={...s,files:[...s.files,materialize(deed,s)],lines:s.lines+(deed.cost||0)};
+    if(deed.review&&!(restoring&&a.b===undefined)&&deed.review(s).answer!==a.b)return s;
+    const done={...s,files:[...s.files,{...materialize(deed,s),chosen:deed.review?a.b:undefined}],lines:s.lines+(deed.cost||0)};
     return go({files:done.files,lines:done.lines,flags:{...s.flags,...marks(deed.sets,done)}});
   }
   if (type==='pair' && id!==a.b && [id,a.b].every(k=>evidence(s).some(x=>x.id===k))) {
@@ -290,8 +306,10 @@ export function step(s,a) {
   // Nobody joins the list unseen: if the ink would bring someone, it has to be opened first.
   if (type==='stamp' && permitted(s,a.mode) && !inkTurns(s)) {
     if (a.mode==='split' && !seats(s).includes(a.target)) return s;
-    if (needsProof(s,a.mode) && !citable(s,a.proof)) return s;
-    if (a.proof && a.mode!=='split' && s.level!==null && !citable(s,a.proof)) return s;
+    const check=challenge(s,a.mode), old=restoring&&a.b===undefined&&check;
+    if(check&&!old&&a.b!==check.answer)return s;
+    const legacy=restoring&&a.b===undefined&&a.proof&&a.proof===current(s).oldProof&&s.links.includes(a.proof);
+    if ((needsProof(s,a.mode)||(a.proof&&s.level!==null))&&!legacy&&!citable(s,a.proof))return s;
     const action=a.mode==='split'?a:{mode:a.mode,proof:s.level===null?null:a.proof};
     return go({phase:'after',result:resolve(s,action)});
   }
@@ -302,7 +320,7 @@ export function replay(events,start) {
   if(!Array.isArray(events)||events.length>1000) return null;
   let s=initial(start);
   for(const a of events) {
-    const next=step(s,a);
+    const next=step(s,a,true);
     if(next===s) return null;
     s=next;
   }

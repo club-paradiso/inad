@@ -24,6 +24,7 @@ function closing(){
   return `${hall()}${head()}<section class="between-nights dawn"><div class="sheet">
     <small>${n.date} &nbsp; 05:48　·　${t('근무 종료','End of shift')}</small>
     <h1><span>${dayName(n.day)}</span>${tr(n.title)}</h1>
+    ${n.receipt?`<p class="custody">${tr(words(n.receipt,s,r))}</p>`:''}
     <p>${tr(words(n.close,s,r))}</p><p>${tr(words(n.closeMore,s,r))}</p>
     <div class="row">${btn('tomorrow',t('다음 밤으로','To the next night')+arrow(),'gold primary')}${btn('journal',t('오늘 일지 읽기','Read tonight’s journal'),'ghost')}</div>
     <div class="choice">${btn('home',t('제목 화면','Title screen'),'ghost')}</div>
@@ -33,7 +34,7 @@ function closing(){
 function last(){
   const s=app.book, end=finale(s);
   return `${hall()}<section class="epilogue week ${app.ui?.acted?"acted":""}"><div class="final-art" style="background-image:url(art/end/${end.art}.webp)"></div><div class="close-text"><small>05:48 &nbsp; / &nbsp; HJX</small><h1>${tr(end.title)}</h1><p>${tr(end.body)}</p>
-  ${app.ui?.acted?`<p class="after-act">${tr(end.reply)}</p><ul class="coda">${coda(s).map(l=>`<li>${tr(l)}</li>`).join('')}</ul>
+  ${app.ui?.acted?`<p class="after-act">${tr(end.reply)}</p><p>${t('남은 피해','Unresolved harm')} ${s.flags.harms??s.carry.flags.harms??0} · ${t('남은 침투','Unresolved breaches')} ${s.flags.breachs??s.carry.flags.breachs??0}</p><ul class="coda">${coda(s).map(l=>`<li>${tr(l)}</li>`).join('')}</ul>
     <div class="row">${btn('journal',t('마지막 일지','Last journal'),'ghost')}${btn('records',t('근무 기록','Records')+arrow(),'gold')}</div>`:btn('final',tr(end.act)+arrow(),'gold')}</div></section>`;
 }
 
@@ -67,6 +68,7 @@ function hint(){
   if(ringing(s).length&&ui.tab!=='phone')return say(t('전화가 울린다.','The phone is ringing.'),'tab:phone',t('전화','Phone'));
   if(openCall(s)&&ui.tab==='phone')return say(t('대답을 고르면 통화가 끝난다.','Pick an answer to end the call.'));
   if(!registered(s))return say(t('승객과 등록 자료를 확인하세요.','Look at the traveler and what was registered.'));
+  if(first===0&&records&&!s.links.length&&ui.tab==='file')return say(tr(current(s).example),'tab:pair',t('대조','Compare'));
   if(ui.tab==='stamp')return first<1?say(t('처분을 고르고, 인주를 묻히고, 도장을 찍는다.','Choose a ruling, ink the stamp, then press it.')):'';
   if(ui.tab==='pair'&&!s.links.some(k=>exchange(s,...k.split('+'))))return say(t('기록 두 개를 고르면 나란히 볼 수 있다.','Pick two records to see them side by side.'));
   if(seats(s).length>1&&first<3)return say(t('명단이 두 줄이다. 한 줄만 막으려면 ‘분리’를 쓴다.','The list has two lines. “Separate” holds back just one.'),'tab:stamp',t('결정','Decide'));
@@ -84,11 +86,11 @@ function phone(){
   const past=(nightOf(s).calls||[]).filter(c=>c.at<s.history.length&&met(c.if,s)&&!s.calls.some(k=>k.id===c.id));
   const outside=deedButtons('phone');
   const got=s.files.filter(f=>actionOf(f.id)?.on==='phone'||isCall(f.id));
-  return `${wait.map(c=>`<div class="ring"><small>${t('울리는 중','Ringing')}</small><b>${tr(c.title)}</b>
+  return `${wait.length||live?'<div class="subhead">'+t('걸려 온 전화','Incoming')+'</div>':''}${wait.map(c=>`<div class="ring"><small>${t('울리는 중','Ringing')}</small><b>${tr(c.title)}</b>
       <p>${t('이 승객 심사가 끝나면 끊긴다.','It stops when this inspection ends.')}</p>${btn('pick:'+c.id,icon('phone')+t('받기','Answer'),'gold')}</div>`).join('')}
     ${live?`<div class="ring live"><small>${t('통화 중','On the line')}</small><b>${tr(live.title)}</b>${transcript(s.calls.at(-1))}
       <div class="choices">${live.choices.filter(o=>met(o.if,s)).map(o=>btn(`say:${live.id}:${o.id}`,`<span>${tr(o.title)}</span>${icon('arrow')}`)).join('')}</div></div>`:''}
-    ${outside?`<div class="subhead">${t('외부에 걸기','Call out')}</div>${outside}`:''}
+    ${outside?`<div class="subhead">${t('직접 걸기','Outgoing')}</div>${outside}`:''}
     ${got.length?`<div class="subhead">${t('통화로 얻은 기록','Records from calls')}</div>${got.map(f=>note(noteFor(f.id))).join('')}`:''}
     ${s.calls.length||past.length?`<div class="subhead">${t('오늘 통화','Tonight’s calls')}</div>
       ${[...s.calls].reverse().filter(k=>k.id!==live?.id).map(k=>`<details><summary>${tr(k.title)}</summary>${transcript(k)}</details>`).join('')}
@@ -113,6 +115,7 @@ function table(a,b){
     }).join('')}</div>`;
 }
 const roomLine=s=>handover(s)?t(`야간 인계차를 부를 수 있다. 남은 차 ${vansLeft(s)}대.`,`An escort car can come. ${vansLeft(s)} left.`):
+  current(s).handover&&vansLeft(s)<1&&s.day===7?t('격리실과 인계차를 모두 사용했습니다. 7일차의 앞선 인계 또는 5일차 배차 기록을 확인하세요.','Room and cars all used. Review earlier referrals on night 7 or dispatch on night 5.'):
   current(s).handover&&vansLeft(s)<1?t('격리실이 찼고 남은 인계차도 없다.','The room is full and no escort car is left.'):
   t('격리실이 찼다. 보호나 인계가 필요한 사람은 기록과 사정을 확인하면 인계차로 보낼 수 있다.','The room is full. People who need protection can go by escort car once you confirm their records and situation.');
 // People met after the first night. Until their picture arrives, or if it never does, a figure

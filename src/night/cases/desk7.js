@@ -37,7 +37,7 @@ export default {
     look:line('승무원증을 올려놓는다. 뒤쪽 빈 바닥에 젖은 발자국이 하나씩 늘어난다.','Puts down a crew card. Behind her, wet footprints appear on the bare floor, one after another.'),
     links:[match('shot','list7','신발 세어 보셨어요? 명단하고 맞나요?','Did you count the shoes? Do they match the list?')],
     basic:[line('도착이요.','To arrive.'),line('다 내리실 때까지요.','Until everyone’s off.'),line('각자 집이요.','Home. Each to their own.')],
-    bio:{finger:{state:'prior',focus:'wet',body:line('접촉 | 19건, 한 번에 하나씩\n이전 기록 | 2003.11.10 입국 완료, 도착 없음','Contact | 19, one at a time\nEarlier record | entry completed Nov 10, 2003; never arrived')},
+    bio:{finger:{state:'prior',focus:'wet',body:line('접촉 | 19건, 한 번에 하나씩\n이전 기록 | 2003.11.11 입국 완료, 도착 없음','Contact | 19, one at a time\nEarlier record | entry completed Nov 11, 2003; never arrived')},
       shot:{state:'again',focus:'empty',body:line('인원 | 0명\n시각 | 02:41\n바닥 | 젖은 발자국 열아홉 켤레','Count | 0\nTime | 02:41\nFloor | nineteen pairs of wet footprints'),
       again:{state:'again',focus:'empty',body:line('인원 | 0명\n시각 | 02:41\n바닥 | 열아홉 켤레, 이번에는 모두 앞을 향함','Count | 0\nTime | 02:41\nFloor | nineteen pairs, all facing forward now')}}}},
   seo:{pace:'D',staff:true,

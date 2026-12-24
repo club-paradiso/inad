@@ -19,7 +19,7 @@ export function investigate(s,{ask=true,look=true,deed=()=>false,call=(c)=>c.cho
     s=register(act(s,'scan'));
     if(ask)for(const q of questions(s))if(ask===true||ask(q,s))s=act(s,'talk',{id:q.id});
     if(look)for(const f of availableFiles(s))s=act(s,'look',{id:f.id});
-    for(const d of deeds(s))if(deed(d,s)&&deedOpen(s,d))s=act(s,'do',{id:d.id});
+    for(const d of deeds(s))if(deed(d,s)&&deedOpen(s,d))s=act(s,'do',{id:d.id,b:d.review?.(s).answer});
     if(s===before)return s;
   }
 }
@@ -33,7 +33,7 @@ export function stamp(s,mode,target){
   s=act(s,'ink');
   const proof=proofs(s)[0];
   if(needsProof(s,mode)&&!proof)return s;
-  return act(s,'stamp',{mode,...(target?{target}:{}),...(needsProof(s,mode)?{proof}:{})});
+  return act(s,'stamp',{mode,...(mode==='split'&&s.level===2&&current(s).review?{b:current(s).review(s).answer}:{}),...(target?{target}:{}),...(needsProof(s,mode)?{proof}:{})});
 }
 export const options=s=>[...['admit','deny','hold'].filter(m=>permitted(s,m)).map(m=>[m]),
   ...(permitted(s,'split')?seats(s).map(x=>['split',x]):[])];
@@ -44,6 +44,10 @@ export function outcomes(s,pickCall,ask=true){
   const base=current(s), found=[];
   for(const chosen of subsets((base.acts||[]).map(d=>d.id))){
     let x=investigate(s,{ask,deed:d=>chosen.includes(d.id),...(pickCall?{call:pickCall}:{})});
+    // A comparison may unlock another action in a document already inspected.
+    x=compareAll(x);
+    for(const d of deeds(x))if(chosen.includes(d.id)&&deedOpen(x,d))
+      x=act(x,'do',{id:d.id,b:d.review?.(x).answer});
     if(!chosen.every(id=>x.files.some(f=>f.id===id)))continue;
     // Opening the ink may bring someone onto the list. Then there is more to read.
     const wet=act(x,'ink');

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as engine from '../../src/night/engines/shift.js';
 import {nights} from './helpers/nights.js';
-const {roster}=nights[0];
+const {shortRoster:roster}=nights[0];
 import {episodeDigest} from './helpers/episode-walk.js';
 
 // 3,339 ways through the first night. What each stamp leads to was recorded before questions became

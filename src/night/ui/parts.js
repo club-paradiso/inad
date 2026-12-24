@@ -48,5 +48,5 @@ export function paper(c){
       <div class="barcode"></div></section>${pin('paper')}`;
 }
 export function fax(){
-  return `<div class="memo"><small>HJX &nbsp; / &nbsp; 01:20 &nbsp; · &nbsp; FAX 017</small><br>${t('공항 전체 공지','All booths')}<hr>${t('도착 인원 정정 신청　+1','Arrivals correction　+1')}<br>${t('신청인　—','Requested by　—')}</div>`;
+  return `<div class="memo"><small>HJX &nbsp; / &nbsp; 01:20 &nbsp; · &nbsp; FAX 017</small><br><strong>${t('공항 전체 공지','All booths')}</strong><hr>${t('도착 인원 정정 신청　+1','Arrivals correction　+1')}<br>${t('신청인　—','Requested by　—')}</div>`;
 }

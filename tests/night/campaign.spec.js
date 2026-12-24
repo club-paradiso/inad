@@ -153,3 +153,45 @@ test('a second tab cannot be overwritten by the first',async({context})=>{
   await hit(a,'tab:file','file:sales');await expect(button(a,'saveInfo')).toBeVisible();
   expect(await a.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);
 });
+
+test('expert last shift needs the conflicting journal row, with a retry before commitment',async({page:p})=>{
+  const errors=listen(p), week=plan(2), last=week.nights.at(-1);
+  const stamp=last.events.find(e=>e.index===7&&e.type==='stamp');
+  expect(stamp.proof).toBe('journal7+tape7');
+  const save={...week.save,nights:week.save.nights.slice(0,6),endings:[],
+    run:{day:7,level:2,events:last.events.slice(0,last.events.indexOf(stamp))}};
+  await p.setViewportSize({width:375,height:667});
+  await comfort(p,{lang:1,reduced:true,sound:false});
+  await p.goto('./');
+  await p.evaluate(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[slot,save]);
+  await p.reload();await hit(p,'campaign','tab:stamp','choose:split','seat:'+stamp.target,'proof:'+stamp.proof);
+  await expect(button(p,'ink')).toHaveCount(0);
+  await hit(p,'mark:'+(stamp.b==='1'?'2':'1'),'ink','stamp');
+  await expect(button(p,'ink')).toHaveCount(0);
+  expect((await read(p)).run.events).toEqual(save.run.events);
+  await hit(p,'mark:'+stamp.b,'ink','stamp');
+  await expect(button(p,'next')).toBeVisible({timeout:12000});
+  expect((await read(p)).run.events.at(-1)).toEqual(stamp);
+  expect(errors).toEqual([]);
+});
+
+test('the morning after is fetched during the last night, and can be asked for again',async({page:p})=>{
+  const errors=listen(p), week=plan(0), last=week.nights.at(-1), stamp=last.events.find(e=>e.index===7&&e.type==='stamp');
+  const save={...week.save,nights:week.save.nights.slice(0,6),endings:[],
+    run:{day:7,level:0,events:last.events.slice(0,last.events.indexOf(stamp)+1)}};
+  let block=true;
+  await p.route(/morning[.\w]*\.js/,r=>block?r.abort():r.continue());
+  await comfort(p,{reduced:true,sound:false});
+  await p.goto('./');
+  await p.evaluate(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[slot,save]);
+  await p.reload();await hit(p,'campaign');
+  await button(p,'next').waitFor({timeout:12000});await hit(p,'next');
+  await expect(button(p,'retry')).toBeVisible();
+  expect((await read(p)).run.events.at(-1).type).toBe('next');             // the finished shift is already safe
+  await hit(p,'retry');await expect(button(p,'retry')).toBeVisible();
+  block=false;
+  await hit(p,'retry');await expect(button(p,'final')).toBeVisible();
+  const done=await read(p);
+  expect(done.nights).toHaveLength(7);expect(done.endings).toHaveLength(1);
+  expect(errors.filter(e=>!/morning|Failed to load|ERR_FAILED/.test(e))).toEqual([]);
+});
