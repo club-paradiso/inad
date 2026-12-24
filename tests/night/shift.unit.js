@@ -1,7 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initial,act,replay,current,evidence,questions,availableFiles,practice,permitted,ending,seats,exchange} from '../../src/night/engines/shift.js';
-import {roster} from '../../src/night/cases.js';
+import {register,initial,act,replay,current,evidence,questions,availableFiles,practice,permitted,ending,seats,exchange} from '../../src/night/engines/shift.js';
+import {roster,firstNight} from '../../src/night/cases.js';
+
+// The browser now loads the episode on entry. Set up that same roster for isolated engine tests.
+register(firstNight);
 
 const ask=(s,id)=>act(s,'talk',{id});
 const look=(s,id)=>act(s,'look',{id});

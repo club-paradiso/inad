@@ -23,6 +23,13 @@ export function shorten(save,n,all=false){
   if(all)return events;
   for(let i=events.length-1;i>=0;i--){
     if(['scan','stamp','next'].includes(events[i].type))continue;
+    // Performing a deed opens its document. A side feed also opens the main
+    // camera. These inspections affect the next night's audit and double.
+    const e=events[i], c=nights[n.day-1].roster[e.index];
+    if(e.type==='look'&&events.some(x=>x.index===e.index&&(
+      (x.type==='do'&&c.acts.find(a=>a.id===x.id).on===e.id)||
+      (e.id.startsWith('cam')&&x.type==='look'&&c.files.some(f=>f.id===x.id&&f.feed))
+    )))continue;
     const less=events.filter((_,k)=>k!==i), s=replay(less,start);
     if(s?.phase==='end'&&outcome(s)===goal)events=less;
   }
@@ -57,7 +64,7 @@ export async function perform(p,day,e){
       if(deed.on==='phone')await open(p,'phone');
       else if(c.files.find(f=>f.id===deed.on)?.feed){await open(p,'camera');await hit(p,'feed:f-'+deed.on);}
       else{await open(p,'file');await hit(p,'file:'+deed.on);}
-      return hit(p,'do:'+e.id);
+      return hit(p,'do:'+e.id+(e.b?':'+e.b:''));
     }
     case 'pair':{
       await open(p,'pair');
@@ -68,6 +75,7 @@ export async function perform(p,day,e){
       await hit(p,'tab:stamp','choose:'+e.mode);
       if(e.target)await hit(p,'seat:'+e.target);
       if(e.proof)await hit(p,'proof:'+e.proof);
+      if(e.b)await hit(p,'mark:'+e.b);
       return hit(p,'ink','stamp');
     case 'next':await button(p,'next').waitFor({timeout:12000});return hit(p,'next');
   }

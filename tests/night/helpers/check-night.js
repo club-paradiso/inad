@@ -29,7 +29,7 @@ export function checkNight(night,world){
       }
       else if(token[0]==='='){if(!['=admit','=deny','=hold','=split'].includes(token))say(where,`ruling ${token}`);}
       else if(token[0]==='>'){if(!rows.includes(token.slice(1)))say(where,`row ${token}`);}
-      else if(token==='+harm'||token==='+breach')continue;
+      else if(['+cell','+transfer','+escaped','+harm','+breach'].includes(token))continue;
       else for(const id of token.split('+'))if(!ids.includes(id))say(where,`record ${id} does not exist`);
     }
   };

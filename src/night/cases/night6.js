@@ -31,10 +31,11 @@ const badge={
     doc('pass6','직원 출입증','Staff pass','이름 | 06번 심사관\n사진 | 지금 눈앞의 얼굴\n발급 | 2008.11.15 00:00\n발급한 사람 | 기록 없음','Name | officer, booth 06\nPhoto | the face in front of you\nIssued | 2008.11.15 00:00\nIssued by | no record'),
     doc('stampreg','도장 대장','Stamp register','번호 | 06번\n등록 | 1점\n보관 | 06번 창구 서랍, 지금 있음\n감지 | 창구 앞에 1점 더','No. | 06\nRegistered | 1\nKept in | booth 06 drawer, present\nDetected | 1 more in front of the booth'),
     doc('prints','지문 대조','Fingerprint comparison',
-      [when('@moltloose','지문 | 어제 심사 기록과 다름\n일치 | 신지훈 (실종)\n상태 | 손끝이 덜 말라 있음','Fingerprint | differs from yesterday’s record\nMatches | Shin Jihun (missing)\nState | fingertips not quite dry'),
-        when('','지문 | 어제 심사 기록과 같음\n일치 | 여권 본인\n상태 | 정상','Fingerprint | same as yesterday’s record\nMatches | passport holder\nState | normal')],undefined,{src:'prints'})
+      [when('@moltloose','지문 | 어제 심사 기록과 다름\n일치 | 신지훈 · 감정 HJ-112-10\n상태 | 손끝이 덜 말라 있음','Fingerprint | differs from yesterday’s record\nMatches | Shin Jihun · lab HJ-112-10\nState | fingertips not quite dry'),
+        when('^red>27A','지문 | 어제 심사 기록과 같음\n어제 접수 | V-27 · 한소라\n일치 | 여권 본인','Fingerprint | same as yesterday\nPrevious slip | V-27 · Han Sora\nMatches | passport holder'),
+        when('','지문 | 어제 심사 기록과 같음\n어제 접수 | C-11 · 안주희\n일치 | 여권 본인','Fingerprint | same as yesterday\nPrevious slip | C-11 · An Juhui\nMatches | passport holder')],undefined,{src:'prints'})
   ],
-  acts:[deed('seize','두 번째 도장을 회수하기','Take the second stamp','도장 회수증','Stamp receipt','번호 | 06번\n품목 | 도장 1점\n흠집 | 오른쪽 아래. 서랍 안의 것은 왼쪽 아래\n상태 | 인주를 묻히지 않아도 젖어 있음','No. | 06\nItem | 1 stamp\nNick | lower right. The one in the drawer: lower left\nState | wet without ink',{needs:'stamp',on:'stampreg',src:'object',sets:[{flag:'seized'}]})],
+  acts:[deed('seize','두 번째 도장을 회수하기','Take the second stamp','도장 회수증','Stamp receipt','번호 | 06번\n실물 회수 | 도장 1점\n효력 정지 | 별도 처리\n흠집 | 오른쪽 아래. 서랍 안의 것은 왼쪽 아래\n상태 | 인주를 묻히지 않아도 젖어 있음','No. | 06\nIn custody | 1 stamp\nRevocation | separate procedure\nNick | lower right. The one in the drawer: lower left\nState | wet without ink',{needs:'stamp',on:'stampreg',src:'object',sets:[{flag:'seized'}]})],
   cam:[when('@moltloose','출근한 사람이 창구를 들여다본다. 숨을 쉴 때 옷깃 안쪽이 먼저 부푼다.\n인원 | 1명\n감지선 | 1건','The new arrival peers into your booth. When it breathes, the collar swells before the chest.\nCount | 1\nSensor | 1'),
     when('','출입증을 두 손으로 든 사람이 서 있다. 도장이 든 가방을 멀찍이 내려놓았다.\n인원 | 1명\n감지선 | 1건','Someone holds out a staff pass with both hands. The bag with the stamp sits well away from her feet.\nCount | 1\nSensor | 1')],
   links:[
@@ -74,8 +75,9 @@ const auditor={
   ],
   acts:[deed('correct','틀린 줄에 정정 도장 찍기','Correct the false line','정정서','Correction',s=>{
     const r=audited(s)[forgedAt(s)];
-    return r?table([[label(r),rulingName[r.mode]],[line('고친 줄','Corrected'),line('1건','1 line')],[line('확인','Witness'),line('노경란','No Gyeongran')],[line('비고','Note'),line('지운 글씨가 당신 글씨였음','The writing you struck out was yours')]]):line('고친 줄 | 없음','Corrected | none');
-  },undefined,{needs:'ledger6+journal6',on:'ledger6',src:'desk',sets:[{flag:'ledgerFixed'}]})],
+    return r?table([[label(r),rulingName[r.mode]],[line('대상','Scope'),line('감사본만 정정 · 원본 일지 보존','Audit copy only · original preserved')],[line('고친 줄','Corrected'),line('1건','1 line')],[line('확인','Witness'),line('노경란','No Gyeongran')],[line('비고','Note'),line('지운 글씨가 당신 글씨였음','The writing you struck out was yours')]]):line('고친 줄 | 없음','Corrected | none');
+  },undefined,{needs:'ledger6+journal6',on:'ledger6',keepReceipt:true,review:s=>({answer:String(forgedAt(s)+1),
+    items:audited(s).map((r,i)=>[String(i+1),label(r)])}),src:'desk',sets:[{flag:'ledgerFixed'}]})],
   cam:line('외투에서 물이 떨어진다. 대장을 든 손은 말라 있다.\n인원 | 1명\n감지선 | 1건','Water drips from the coat. The hands holding the ledger are dry.\nCount | 1\nSensor | 1'),
   links:[
     match('ledger6','journal6','한 줄이 다르네요. 어느 쪽이 먼저 적힌 겁니까?','One line differs. Which was written first?'),
@@ -83,7 +85,7 @@ const auditor={
     match('wrong','journal6','심사관님 일지를 믿겠습니다. 오늘은요.','I’ll go with your journal. For tonight.')
   ],
   after:[when(['=admit','correct'],'노경란이 외투를 벗어 팔에 걸고 간다. 안쪽은 말라 있다.','No takes off the coat and carries it over one arm. The lining is dry.'),
-    when('=admit','노경란이 틀린 줄에 확인 도장을 찍고 간다. 당신의 기록이 한 줄 바뀌었다. 당신이 찍은 적 없는 도장으로.','No countersigns the false line and leaves. One of your records has changed, under a stamp you never made.'),
+    when('=admit','노경란이 틀린 줄에 확인 도장을 찍고 간다. 감사본 한 줄이 달라졌다. 원본 일지는 그대로다. 당신이 찍은 적 없는 도장으로.','No countersigns the false line and leaves. A stamp you never made changes the audit copy alone. Your original stands.'),
     when('','노경란이 대장을 덮는다. “그럼 이대로 올리겠습니다.”','No closes the ledger. “Then I’ll file it as it stands.”')],
   sets:[{if:'!correct',flag:'forgedLine'},{if:['=admit','correct'],flag:'auditorFriend'}],
   truth:[when('correct','노경란은 진짜 감사관이었다. 대장의 한 줄을 다른 것이 당신 글씨로 고쳐 놓았고, 당신이 일지와 맞춰 바로잡았다.','No was a real auditor. Something had altered one line in your handwriting, and you corrected it against your journal.'),
@@ -95,7 +97,7 @@ const couple={
   name:line('강태오','Kang Taeo'),passport:'H 781104',born:'1978.11.04',
   // A signature left standing on night 5 finds another couple to stand behind.
   rows:[{seat:'10A',role:'human'},{seat:'10B',role:'human',name:line('윤세미','Yun Semi'),face:'semi'},
-    {seat:'27B',role:'cling',any:true,if:'@proxy27',name:line('성명 미입력','No name')}],
+    {seat:'27B',role:'cling',any:true,if:'@proxy27',name:line('이름 없음 · 뒷장까지 눌린 글씨','No name · pressed through the page')}],
   first:line('여권이요? 아까 드렸는데. …아, 그건 제 거고, 이건. 아니, 잠깐만요.','Passports? I gave you those. …Oh, that’s mine, and this is. No, wait.'),
   questions:[
     q('swap','여권 사진이 서로 바뀌었는데요.','Your passport photos are swapped.','(윤세미) 봐, 내가 자기 가방에 넣지 말랬지. (강태오) 자기가 넣었잖아. (둘 다 웃음을 참는다)','(Semi) See, I told you not to put them in your bag. (Taeo) You put them there. (Both are trying not to laugh.)','slipscan',true),
@@ -119,8 +121,9 @@ const couple={
     match('swap','prints','이름은 이쪽, 얼굴은 저쪽. 이제 됐죠?','Name here, face there. All sorted?')
   ],
   after:[when(['=admit','>27B'],'두 사람이 나간다. 센서가 세 번 울린다. 웃음소리는 둘인데, 웃음이 끝난 자리에서 하나가 더 웃는다.','They leave. The sensor chimes three times. Two people are laughing. When they stop, one more laugh follows.'),
-    when(['=split','!>27B'],'두 사람이 나간다. 유리문 안쪽에 손자국 하나가 남는다. 볼펜으로 눌러쓴 숫자가 그 위에 배어 나온다. 27B.','They leave. A single handprint stays on the inside of the glass. Numbers pressed in with a pen rise through it: 27B.'),
+    when(['=split','@proxy27','!>27B'],'두 사람이 나간다. 유리문 안쪽에 손자국 하나가 남는다. 볼펜으로 눌러쓴 숫자가 그 위에 배어 나온다. 27B.','They leave. A single handprint stays on the inside of the glass. Numbers pressed in with a pen rise through it: 27B.'),
     when('=admit','두 사람이 나간다. 문 앞에서 또 싸운다. 웃음소리가 더 크다.','The two of them leave, already arguing at the door. The laughing is louder.'),
+    when(['=split','>27B'],'한 사람과 이름 없는 행이 통과한다. 반대편 유리에 한 손만 닿는다.','One partner and the nameless row pass. A single hand touches the far side of the glass.'),
     when('=split','유리문을 사이에 두고 두 사람이 손바닥을 맞댄다. 아무도 웃지 않는다.','They press their palms together through the glass door. No one’s laughing.'),
     when('','두 사람이 의자에 나란히 앉는다. 여권을 바꿔 든 채로.','They sit side by side, still holding each other’s passports.')],
   sets:[{if:['>10A','>10B','!>27B'],flag:'couple'},{if:'>27B',flag:'inside27'},{if:['@proxy27','!>27B','=split'],flag:'proxy27',to:false}],
@@ -141,8 +144,8 @@ const seomungi={
     q('proxy','퇴근 서명은 본인이 하셨습니까?','Did you sign yourself out?','아뇨. 저 아직 근무 중인데요. …누가 대신 찍어 줬어요? 착하네. 나 혼날까 봐.','No. I’m still on duty. …Somebody signed for me? That was kind. They didn’t want me in trouble.','duty03',true)
   ],
   files:[
-    doc('duty03','2003년 근무부','2003 duty roster','성명 | 서문기, 06번\n출근 | 2003.11.10 21:55\n퇴근 | 2003.11.11 06:00, 다른 사람 글씨\n이후 | 기록 없음','Name | Seomun Gi, booth 06\nOn | 2003.11.10 21:55\nOff | 2003.11.11 06:00, in another hand\nSince | nothing'),
-    doc('seal19','선날인 기록','Stamps made in advance','시각 | 2003.11.10 02:08\n건수 | 19건 허가\n편명 | HS 082\n승객 | 아직 이륙 전','Time | 2003.11.10 02:08\nCount | 19 admitted\nFlight | HS 082\nPassengers | not yet in the air')
+    doc('duty03','2003년 근무부','2003 duty roster','성명 | 서문기, 06번\n출근 | 2003.11.10 21:55\n퇴근 | 2003.11.11 06:00, 다른 사람 글씨\n04:30 | 작업자 대장 서명 · 끝 획이 위로 꺾임','Name | Seomun Gi, booth 06\nOn | 2003.11.10 21:55\nOff | 2003.11.11 06:00, in another hand\n04:30 | contractor log signed · upturned final stroke'),
+    doc('seal19','선날인 기록','Stamps made in advance','시각 | 2003.11.11 02:08\n건수 | 19건 허가\n편명 | HS 082\n승객 | 아직 이륙 전','Time | 2003.11.11 02:08\nCount | 19 admitted\nFlight | HS 082\nPassengers | not yet in the air')
   ],
   cam:line('화면에 아무도 없다. 창구 앞에 젖은 우산이 하나 서 있다.\n인원 | 0명\n감지선 | 1건','No one on screen. A wet umbrella stands upright in front of the booth.\nCount | 0\nSensor | 1'),
   view:{seen:0,hits:1,thing:'umbrella'},
@@ -151,7 +154,8 @@ const seomungi={
     match('lastseal','seal19','친절이었어요. 그게 제일 잘못한 일이고.','It was a kindness. It was also the worst thing I ever did.'),
     match('proxy','duty03','이 글씨… 강 주임이네. 그때 신입이었는데. 많이 늙었겠다.','This handwriting… that’s young Kang. He was brand new. He must have gotten old.')
   ],
-  after:[when('=hold','젖은 우산이 격리실 문에 기대어 선다. 안에서 누가 순찰 구두를 벗어 가지런히 놓는다.','The wet umbrella leans against the holding room door. Inside, someone takes off his patrol shoes and lines them up.'),
+  after:[when('+transfer','인계차 뒷문에 젖은 우산이 기대어 있다. 구두를 벗는 소리가 난다.','A wet umbrella rests against the escort car door. Someone takes off their shoes.'),
+    when('=hold','젖은 우산이 격리실 문에 기대어 선다. 안에서 누가 순찰 구두를 벗어 가지런히 놓는다.','The wet umbrella leans against the holding room door. Inside, someone takes off his patrol shoes and lines them up.'),
     when('=deny','“그럼 조금 더 찾아보고 오겠습니다.” 우산이 계류장 쪽으로 멀어진다.','“Then I’ll go look a little longer.” The umbrella drifts away toward the apron.'),
     when('','문이 열린다. 우산이 건물 안쪽으로 들어간다. 아침까지 모든 창구의 불이 하나씩 켜졌다 꺼진다.','The gate opens. The umbrella moves into the building. Until morning, booth after booth lights up and goes dark.')],
   sets:[{if:'=hold',flag:'seoWaits'},{if:'duty03',flag:'seoName'}],
@@ -159,8 +163,8 @@ const seomungi={
 };
 
 const seal={
-  id:'seal',face:'jinu',time:'02:30',seat:'13E',booking:'C0PY6',role:'threat',
-  name:line('목진우','Mok Jinu'),passport:'H 060606',born:'1968.06.06',
+  id:'seal',face:'jinu',time:'02:30',seat:'13E',booking:'M3K81',role:'threat',
+  name:line('목진우','Mok Jinu'),passport:'H 581406',born:'1968.09.24',
   first:line('허가는 이미 받았는데요. 여기요. 당신 도장으로요.','I’ve already been admitted. Look. It’s your stamp.'),
   questions:[
     q('when','언제 받으셨어요?','When did you get this?','조금 이따가요. 두 시 사십일 분에. 그때 찍어 주셨잖아요. 찍어 주실 거잖아요.','A little later. At 2:41. You stamped it then. You’re going to stamp it.','visa6',true),
@@ -170,10 +174,10 @@ const seal={
   files:[
     doc('visa6','제출 서류','Submitted papers','도장 | 06번 허가\n시각 | 2008.11.15 02:41\n흠집 | 오른쪽 아래\n종이 | 인주가 아직 젖어 있음','Stamp | booth 06, admitted\nTime | 2008.11.15 02:41\nNick | lower right\nPaper | the ink is still wet'),
     doc('pressed','오늘 찍은 도장','Stamps made tonight',s=>line('도장 | 06번\n오늘 찍은 수 | '+s.history.length+'건\n제출 서류 포함 | '+(s.history.length+1)+'건이 나돈다\n흠집 | 왼쪽 아래','Stamp | booth 06\nPressed tonight | '+s.history.length+'\nIn circulation | '+(s.history.length+1)+', counting this one\nNick | lower left'),undefined,{src:'inkpad'}),
-    doc('stampreg','도장 대장','Stamp register',[when('@seized','번호 | 06번\n등록 | 1점\n회수 | 1점, 서랍 안에서 젖어 있음\n흠집 | 등록된 것은 왼쪽 아래','No. | 06\nRegistered | 1\nSeized | 1, wet in the drawer\nNick | registered one: lower left'),
-      when('','번호 | 06번\n등록 | 1점\n감지 | 2점\n흠집 | 등록된 것은 왼쪽 아래','No. | 06\nRegistered | 1\nDetected | 2\nNick | registered one: lower left')],undefined)
+    doc('stampreg','도장 대장','Stamp register',[when('@seized','번호 | 06번\n등록 | 1점\n실물 회수 | 1점, 서랍 안에서 젖어 있음\n효력 | 복제 인영 사용 가능\n흠집 | 등록된 것은 왼쪽 아래','No. | 06\nRegistered | 1\nSeized | 1, wet in the drawer\nValidity | copy still usable\nNick | registered one: lower left'),
+      when('','번호 | 06번\n등록 | 1점\n감지 | 2점\n실물 회수 | 없음\n효력 | 복제 인영 사용 가능\n흠집 | 등록된 것은 왼쪽 아래','No. | 06\nRegistered | 1\nDetected | 2\nSeized | none\nValidity | copy still usable\nNick | registered one: lower left')],undefined)
   ],
-  acts:[deed('voidseal','복제된 도장을 무효로 돌리기','Void the copied stamp','도장 무효 공고','Stamp voided','도장 | 흠집이 오른쪽 아래에 있는 06번\n상태 | 무효\n시각 | 02:35\n비고 | 서류의 글자가 도장부터 번지기 시작함','Stamp | booth 06, nick lower right\nState | void\nTime | 02:35\nNote | the papers are bleeding, starting from the stamps',{needs:'visa6',on:'visa6',src:'desk',sets:[{flag:'sealVoid'}]})],
+  acts:[deed('voidseal','복제된 도장을 무효로 돌리기','Void the copied stamp','도장 무효 공고','Stamp voided','도장 | 흠집이 오른쪽 아래에 있는 06번\n상태 | 무효 · 이후 흠집 대조본 갱신 중단\n시각 | 02:35\n비고 | 서류의 글자가 도장부터 번지기 시작함','Stamp | booth 06, nick lower right\nState | void · no further nick updates\nTime | 02:35\nNote | the papers are bleeding, starting from the stamps',{needs:'visa6',on:'visa6',src:'desk',sets:[{flag:'sealVoid'}]})],
   cam:line('승객의 손가락 끝이 전부 붉다. 유리에 지문 대신 도장 자국이 찍힌다.\n인원 | 1명\n감지선 | 1건','The traveler’s fingertips are red. They leave stamp marks on the glass instead of prints.\nCount | 1\nSensor | 1'),
   links:[
     match('visa6','pressed','하나 더 있죠? 그게 저예요.','One too many, isn’t there? That one’s me.'),
@@ -185,7 +189,8 @@ const seal={
     when('=hold','격리실 벽에 도장 자국이 하나씩 늘어난다. 전부 허가다.','Stamp marks appear on the holding room wall, one after another. All of them say admitted.'),
     when('','02:41. 서류의 시각과 출구의 시각이 같아진다. 당신은 두 번 찍은 셈이 됐다.','02:41. The time on the paper and the time at the gate agree. You have now stamped it twice.')],
   sets:[{if:'!voidseal',flag:'sealCopy'},{if:'voidseal',flag:'sealCopy',to:false}],
-  truth:[when('voidseal','도장 자국에서 생겨난 복제체였다. 흠집의 좌우가 바뀌어 있었고, 찍은 횟수보다 도장이 하나 많았다. 복제 도장을 무효로 돌리자 사라졌다.','It was a copy grown from a stamp mark. The nick was reversed, and there was one more stamp than you had pressed. Voiding the copied stamp erased it.'),
+  truth:[when(['voidseal','=admit'],'복제 도장은 무효가 됐지만 서류를 든 존재는 통과했다.','The stamp was voided. Its bearer still went through.'),
+    when('voidseal','도장 자국에서 생겨난 복제체였다. 흠집의 좌우가 바뀌어 있었고, 찍은 횟수보다 도장이 하나 많았다. 복제 도장을 무효로 돌리자 사라졌다.','It was a copy grown from a stamp mark. The nick was reversed, and there was one more stamp than you had pressed. Voiding the copied stamp erased it.'),
     when('','당신의 도장에서 생겨난 복제체였다. 흠집의 좌우가 바뀌어 있고 시각은 아직 오지 않았다. 복제 도장을 무효로 돌린 뒤 막아야 다시 찍히지 않는다.','It was a copy grown from your stamp. The nick was reversed and the time hadn’t come yet. The copied stamp had to be voided before turning it away, or it keeps stamping.')]
 };
 
@@ -206,7 +211,12 @@ const journalist={
   files:[
     doc('tapes','취재 테이프 목록','Interview tape list',s=>{
       const n=records(s).filter(r=>r.left.length&&!r.breach).length;
-      return line('테이프 | '+n+'개\n목소리 | 사람마다 다름, 숨소리도 다름\n동의서 | '+n+'장\n녹음한 사람 | 표지훈','Tapes | '+n+'\nVoices | all different, breaths too\nConsent forms | '+n+'\nRecorded by | Pyo Jihun');
+      const witness=pick(s,2,r=>r.left.length&&r.asked.length&&!r.breach&&!r.harm)[0];
+      return table([[line('테이프','Tapes'),line(n+'개',String(n))],
+        [line('녹음한 사람','Recorded by'),line('표지훈','Pyo Jihun')],
+        [line('동의서','Consent forms'),line(n+'장',String(n))],
+        ...(witness?[[line('녹음 시점','Recorded'),line(witness.day+'일차 · '+witness.name[0]+' 통과 후','Night '+witness.day+' · after '+witness.name[1]+' passed')],
+        [line('인용','Quote'),ask(witness.asked[0])]]:[[line('직접 인용','Quote'),line('없음','None')]])]);
     },undefined),
     doc('press','기자증','Press card','성명 | 표지훈\n신문 | 해진일보\n날짜 | 2008.11.15 취재 허가\n문의 | 공항 홍보실에서 확인함','Name | Pyo Jihun\nPaper | Haejin Daily\nDate | access granted 2008.11.15\nChecked with | airport press office'),
     doc('voice','인터폰 음성 분석','Intercom analysis','화자 | 1명, 독립\n녹음 재생 | 없음\n호흡 | 자연스러움','Speakers | 1, independent\nPlayback | none\nBreaths | natural')
@@ -240,7 +250,7 @@ const quitting={
     doc('signout','2003년 퇴근부 원본','Original 2003 sign-out sheet','성명 | 서문기, 06번\n시각 | 2003.11.11 06:00\n도장 | 강도윤이 대신 찍음\n상태 | 오 년 동안 05번 서랍에 있었음','Name | Seomun Gi, booth 06\nTime | 2003.11.11 06:00\nStamp | made by Kang Doyun on his behalf\nState | in booth 05’s drawer for five years'),
     doc('resign','사직서','Resignation letter','성명 | 강도윤\n날짜 | 2008.11.15\n사유 | “확인하지 않고 확인이라고 했습니다.”\n결재 | 비어 있음','Name | Kang Doyun\nDate | 2008.11.15\nReason | “I said ‘confirm’ without confirming.”\nApproval | blank')
   ],
-  acts:[deed('keepsheet','퇴근부 원본을 보관하기','Keep the original sign-out sheet','퇴근부 보관증','Custody slip','문서 | 2003년 퇴근부 원본\n맡긴 사람 | 강도윤\n보관 | 06번 창구 서랍\n비고 | 도장 자리에 엄지로 문지른 자국이 여러 겹','Document | 2003 sign-out sheet, original\nLeft by | Kang Doyun\nKept in | booth 06 drawer\nNote | the stamp has been rubbed with a thumb, many times over',{needs:'signout',on:'signout',src:'desk',sets:[{flag:'signout'}]})],
+  acts:[deed('keepsheet','퇴근부 원본을 보관하기','Keep the original sign-out sheet','퇴근부 원본 인수증','Original in custody','문서 | 2003년 퇴근부 원본\n맡긴 사람 | 강도윤\n보관 | 06번 창구 서랍\n비고 | 도장 자리에 엄지로 문지른 자국이 여러 겹','Document | 2003 sign-out sheet, original\nLeft by | Kang Doyun\nKept in | booth 06 drawer\nNote | the stamp has been rubbed with a thumb, many times over',{needs:'signout',on:'signout',src:'desk',sets:[{flag:'signout'}]})],
   cam:line('강도윤이 커피믹스 봉지를 접지 않고 버린다.\n인원 | 1명\n감지선 | 1건','Doyun throws away a coffee stick without folding it.\nCount | 1\nSensor | 1'),
   links:[
     match('signout','resign','확인이라는 말, 그날부터 붙은 버릇입니다. 확인을 안 했거든요.','“Confirm.” I picked up the habit that night. Because I hadn’t.'),
@@ -251,7 +261,7 @@ const quitting={
     when('=admit','직원 출입구가 열렸다 닫힌다. 05번 창구 불이 꺼진다. 종이컵이 두 개 놓여 있다. 하나는 당신 것이다.','The staff door opens and closes. Booth 05 goes dark. Two paper cups are left. One is yours.'),
     when('','강도윤이 05번으로 돌아가 불을 끈 채 앉아 있다. 새벽까지 나가지도 들어오지도 않는다.','Doyun goes back to booth 05 and sits with the light off. Until dawn he neither leaves nor comes in.')],
   sets:[{if:'=admit',add:['doyun',1]},{if:'!=admit',add:['doyun',-2]},{if:['one','@doyun>-1'],flag:'doyunComes'},{if:'signout',flag:'proxyKnown'}],
-  truth:line('강도윤은 다섯 해 전 선배의 퇴근 도장을 대신 찍었고, 그 때문에 아무도 서문기를 찾지 않았다. 잘못이었지만 그는 사람이고, 나가겠다는 사람을 막을 근거는 없다. 허가하면 됐다. 퇴근부 원본은 서문기를 퇴근시키는 데 필요하다.','Five years ago Doyun stamped his senior out, so no one looked for him. It was wrong, but he is a person choosing to leave, and there are no grounds to stop him. Admit him. The original sheet is what it takes to let Seomun Gi go home.')
+  truth:line('강도윤은 다섯 해 전 선배의 퇴근 도장을 대신 찍었고, 그 때문에 아무도 서문기를 찾지 않았다. 잘못이었지만 그는 사람이고, 나가겠다는 사람을 막을 근거는 없다. 허가하면 됐다. 퇴근부 원본은 본인 서명을 받을 때 쓸 수 있다.','Five years ago Doyun stamped his senior out, so no one looked for him. It was wrong, but he is a person choosing to leave, and there are no grounds to stop him. Admit him. The original can be used for Seomun Gi to sign out.')
 };
 
 export default {
@@ -284,6 +294,9 @@ export default {
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:3,cue:'lamp',level:1},{at:5,cue:'knock',level:2}],
   roster:[badge,auditor,couple,seomungi,seal,journalist,quitting],
+  receipt:[when('@signout','서류함 · 퇴근부 원본 인수 완료','Drawer · original sign-out sheet filed'),
+    when('@signoutCopy','서류함 · 4일차 보관함에서 받은 퇴근부 사본 1부','Drawer · sign-out copy from night 4'),
+    when('','서류함 · 퇴근부 미확보. 원본 인수는 6일차, 사본은 4일차 기록에서 확인할 수 있다.','Drawer · no sign-out paper. Check night 6 for the original or night 4 for a copy.')],
   close:[
     when('^seal+breach','서랍 속 도장이 말라 있다. 오늘 일곱 번 찍었는데, 인주를 묻힌 자국이 없다.','The stamp in your drawer is dry. You used it seven times tonight, but there’s no trace of ink.'),
     when('@sealCopy','근무 일지에 내일 날짜가 벌써 적혀 있다. 당신 글씨다.','Tomorrow’s date is already in the journal. In your handwriting.'),

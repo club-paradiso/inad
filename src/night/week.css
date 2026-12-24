@@ -141,3 +141,14 @@ nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
   .epilogue.week .final-art{inset:0;height:auto;transform:none;background-size:auto 56%;background-position:92% 0!important}
   .epilogue.week .final-art:after{background:linear-gradient(#020a0f40,#030c1026 26%,#02090ef0 50%,#02090e 56%)}
 }
+
+/* Reviewable actions on the decision sheet share the document typography. */
+.memo strong{font-size:1.18em}
+.review-note{border-inline-start:2px solid var(--gold);padding:6px 10px;line-height:1.55;font-size:.92rem;overflow-wrap:anywhere}
+.review{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));margin-bottom:12px}
+.review .list{margin:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.review .list[aria-pressed=true]{background:var(--gold);color:#201807}
+.filing{display:block;line-height:1.5;overflow-wrap:anywhere}
+.custody{padding-block:8px;border-block:1px dotted currentColor}
+.deed>span{min-width:0;overflow-wrap:anywhere}
+.sign b,.decision .subhead{overflow-wrap:anywhere}

@@ -15,7 +15,24 @@ import {bring,ready,part} from './services/nights.js';
 
 const stage=document.querySelector('#stage'), sheet=document.querySelector('#sheet'), signal=document.querySelector('#signal');
 const kept='inad-night-campaign-v1-before-retry';
-app.short=slot('inad-night-ep1-v1',v=>v?.version===1?replay(v.events):null);
+app.short=slot('inad-night-ep1-v1',v=>v?.version===1&&Array.isArray(v.events)?{events:v.events}:null);
+function decodeShort(){
+  if(app.short.value&&!app.short.value.phase){
+    app.short.value=replay(app.short.value.events);
+    if(!app.short.value)app.short.blocked=true;
+  }
+}
+async function loadShort(start){
+  const here=++generation;
+  const loaded=await bring(1);
+  if(loaded)decodeShort();
+  if(here!==generation)return;
+  if(start&&loaded)command('begin');
+  else{
+    if(!loaded&&start)notify(t('단편을 받지 못했습니다. 다시 눌러 주세요.','Could not load the episode. Try again.'));
+    if(app.screen==='start')render();
+  }
+}
 app.week=slot('inad-night-campaign-v1',readable);
 app.blocked=()=>app.screen==='start'||app.screen==='records'?app.short.blocked||app.week.blocked:week()?app.week.blocked:app.short.blocked;
 app.level=()=>app.week.value?.level??app.wish??0;
@@ -302,8 +319,10 @@ function command(action) {
     case 'home':drop();return;
     // The short episode keeps its own slot and its own rules.
     case 'reset':dialog(askReset());return;
-    case 'fresh':sheet.close();switchOn(initial());write();return;
+    case 'fresh':sheet.close();if(!ready(1))return;switchOn(initial());write();return;
     case 'begin':{
+      if(!ready(1)){loadShort(true);return;}
+      decodeShort();
       const saved=app.short.value;
       switchOn(saved||initial());if(!saved)write();if(app.short.blocked)command('saveInfo');return;
     }
@@ -364,9 +383,14 @@ function command(action) {
       if(!app.reduced) words.animate([{opacity:.04},{opacity:1}],{duration:210,delay:ui.pose?320:100,fill:'backwards'});
       return;
     }
+    case 'mark':ui.mark=id;ui.ink=false;break;
     case 'do':{
       const deed=deeds(app.s).find(d=>d.id===id);
-      if(!deed||!move('do',{id}))return;
+      if(!deed)return;
+      if(!move('do',{id,b:extra})){
+        if(deed.review)notify(t('기록이 일치하지 않습니다. 두 자료를 다시 대조하세요.','No match. Compare both records again.'));
+        return;
+      }
       play(deed.on==='phone'?'line':'ink');
       if(deed.on==='phone'){render();toTop();}else{ui.item=id;tab('file');toTop();}
       return;
@@ -400,13 +424,17 @@ function command(action) {
     case 'unpin':ui.pins=[];render();return;
     case 'retrieve':ui.pins=id.split('+');render();toTop();return;
     case 'cite':ui.proof=id;ui.ink=false;tab('stamp');return;
-    case 'choose':ui.mode=id;ui.target='';if(!week())ui.proof='';ui.ink=false;break;
+    case 'choose':ui.mark='';ui.mode=id;ui.target='';if(!week())ui.proof='';ui.ink=false;break;
     case 'seat':ui.target=id;ui.ink=false;break;
     case 'proof':ui.proof=id;ui.ink=false;break;
     case 'undo':ui.mode='';ui.ink=false;render();toTop();return;
     case 'ink':ui.ink=true;ui.inkAt=performance.now();play('ink');break;
     case 'stamp':
-      if(!ui.ink||performance.now()-ui.inkAt<240||!move('stamp',{mode:ui.mode,target:ui.target,proof:ui.mode==='admit'?'':ui.proof}))return;
+      if(!ui.ink||performance.now()-ui.inkAt<240)return;
+      if(!move('stamp',{mode:ui.mode,target:ui.target,proof:ui.mode==='admit'?'':ui.proof,b:ui.mark})){
+        ui.ink=false;ui.mark='';render();revealDecision();
+        notify(t('표시한 줄의 질문을 일지에서 다시 확인하세요.','Recheck the question on that line in your journal.'));return;
+      }
       stampLock=true;
       stage.querySelector('.decision').classList.add('sealed');
       later(app.reduced?0:145,()=>play('stamp'));
@@ -461,6 +489,7 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&!sheet.open&&app.screen==='desk'&&!stampLock)dialog(options());
 });
 volume(app.volume);
+if(app.short.value)loadShort(false);
 render();
 warm('east');
 warm('tools');

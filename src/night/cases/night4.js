@@ -12,12 +12,12 @@ const exam={
   ],
   files:[
     doc('admission','수험표','Admission slip','성명 | 하준서\n날짜 | 2008.11.13\n시각 | 08:10까지 입실\n장소 | 해진고등학교','Name | Ha Junseo\nDate | 2008.11.13\nTime | seated by 08:10\nPlace | Haejin High School'),
-    doc('intake','접수 도장 두 개','Two intake stamps','첫 도장 | 2008.11.12 23:58\n둘째 도장 | 2008.11.13 00:03\n인원 | 1명','First stamp | 2008.11.12 23:58\nSecond stamp | 2008.11.13 00:03\nCount | 1',{src:'desk'}),
-    doc('delay','운항 지연 기록','Delay record','편명 | KP 415\n예정 | 2008.11.12 13:40\n도착 | 2008.11.12 23:58\n대기 | 자정을 넘겨 5분','Flight | KP 415\nDue | 2008.11.12 13:40\nArrived | 2008.11.12 23:58\nQueue | five minutes, past midnight',{src:'flight'})
+    doc('intake','접수 도장 두 개','Two intake stamps','첫 도장 | 2008.11.12 23:58\n경계 | ── 00:00 ──\n둘째 도장 | 2008.11.13 00:03\n인원 | 1명','First stamp | 2008.11.12 23:58\nBoundary | ── 00:00 ──\nSecond stamp | 2008.11.13 00:03\nCount | 1',{src:'desk'}),
+    doc('delay','운항 지연 기록','Delay record','편명 | KP 415\n예정 | 2008.11.12 13:40\n도착 | 2008.11.12 23:58\n경계 | ── 00:00 ──','Flight | KP 415\nDue | 2008.11.12 13:40\nArrived | 2008.11.12 23:58\nBoundary | ── 00:00 ──',{src:'flight'})
   ],
   cam:line('대기선 의자에서 학생이 단어장을 넘긴다. 천장에서 물이 떨어져 책장 하나가 젖는다.\n인원 | 1명\n감지선 | 1건','On a bench, the student turns pages of a word list. Water drips from the ceiling and wets one page.\nCount | 1\nSensor | 1'),
   links:[
-    match('intake','delay','아, 줄 서 있다가 자정이 넘어서… 와, 저 진짜 심장 떨어질 뻔했어요.','Oh, midnight passed while I was in line… I nearly had a heart attack.'),
+    match('intake','delay','23:58 → 00:03 · 5분. “아, 줄 서다 자정 넘었네요. 지각인 줄 알았어요.”','23:58 → 00:03 · 5 minutes. “Midnight in the queue. I thought I was late.”'),
     match('admission','late','맞아요. 오늘이에요. 오늘 맞죠? 13일?','Right. It’s today. It is the thirteenth, isn’t it?'),
     match('admission','intake','오늘 날짜 도장이 있으면 된 거 아니에요?','One of them has today’s date. That’s enough, right?')
   ],
@@ -31,6 +31,7 @@ const late={
   id:'late',face:'jiho',time:'01:26',seat:'11F',booking:'S0301',
   name:line('맹지호','Maeng Jiho'),passport:'H 610225',born:'1964.02.25',
   rows:[{seat:'11F',role:'spirit'}],
+  slip:line('번호 | 11F\n시각 | 01:26\n인원 | 1명\n승객 자필 기준일 | ____ . __ . __','No. | 11F\nTime | 01:26\nCount | 1\nDate in own hand | ____ . __ . __'),
   first:line('연착이 좀 심했네요. 지금 열 시 오십 분쯤 됐죠?','That was quite a delay. It’s about ten to eleven, isn’t it?'),
   handover:['basedate'],
   questions:[
@@ -43,7 +44,7 @@ const late={
     doc('flight','운항 대장','Flight register','편명 | HS 080\n예정 | 2003.11.10 22:50\n도착 | 2008.11.13 01:19\n날씨 | 도착 시각 비 없음, 기체는 젖음','Flight | HS 080\nDue | 2003.11.10 22:50\nArrived | 2008.11.13 01:19\nWeather | no rain at arrival, aircraft wet'),
     doc('fare','종이 표','Paper ticket','편명 | HS 080\n날짜 | 2003.11.10\n운임 | 41,000원\n항공사 | 해솔항공, 2004년 폐업','Flight | HS 080\nDate | 2003.11.10\nFare | 41,000 won\nAirline | Haesol Air, closed 2004')
   ],
-  acts:[deed('basedate','접수표의 기준일을 본인과 함께 고치기','Correct the base date with him','기준일 정정서','Base date correction','고치기 전 | 2003.11.10\n고친 뒤 | 2008.11.13\n서명 | 맹지호, 서명에 4분 걸림\n비고 | 시계를 풀어 창구에 맡김','Before | 2003.11.10\nAfter | 2008.11.13\nSignature | Maeng Jiho, took four minutes\nNote | took off his watch and left it at the booth',{needs:['today','flight'],on:'flight',src:'desk'})],
+  acts:[deed('basedate','접수표의 기준일을 본인과 함께 고치기','Correct the base date with him','기준일 정정서','Base date correction','자필란 | 빈칸 → 2003.11.10\n고친 뒤 | 2008.11.13\n서명 | 맹지호, 서명에 4분 걸림\n비고 | 시계를 풀어 창구에 맡김','In own hand | blank → 2003.11.10\nAfter | 2008.11.13\nSignature | Maeng Jiho, took four minutes\nNote | took off his watch and left it at the booth',{needs:['today','flight'],on:'flight',src:'desk'})],
   cam:line('승객의 어깨에서 물이 떨어진다. 발밑은 말라 있다.\n인원 | 1명\n감지선 | 1건','Water runs off his shoulders. The floor beneath him is dry.\nCount | 1\nSensor | 1'),
   hazards:[{if:'!basedate',held:['harm']}],
   links:[
@@ -51,7 +52,8 @@ const late={
     match('today','flight','제가 날짜를 잘못 썼나요? 다시 쓸까요? 똑같이 쓸 것 같은데.','Did I get it wrong? Should I try again? I think I’d write the same thing.'),
     match('bus','flight','막차… 벌써 갔겠네요. 몇 번이나 갔을까.','The last bus… must have gone. How many times, I wonder.')
   ],
-  after:[when(['=hold','basedate'],'인계차가 온다. 맹지호가 묻는다. “저, 혹시 가는 길에 초등학교 있어요?”','The escort car arrives. He asks, “Is there an elementary school on the way, by any chance?”'),
+  after:[when(['+cell','basedate'],'격리실 문 앞에서 인계 직원이 시계를 받는다. 맹지호가 묻는다. “여기서 초등학교까지 멀어요?”','At the holding room an officer takes the watch. “Is the school far from here?”'),
+    when(['=hold','basedate'],'인계차가 온다. 맹지호가 묻는다. “저, 혹시 가는 길에 초등학교 있어요?”','The escort car arrives. He asks, “Is there an elementary school on the way, by any chance?”'),
     when('=hold','격리실에서 같은 말이 들린다. “연착이 좀 심했네요. 지금 열 시 오십 분쯤 됐죠?” 다섯 번째다.','From the holding room: “That was quite a delay. It’s about ten to eleven, isn’t it?” That’s the fifth time.'),
     when('=deny','승객이 계류장 쪽으로 돌아간다. 전광판에 한 줄이 켜진다. HS 080 · 곧 도착합니다.','He walks back toward the apron. A line lights up on the board: HS 080, arriving shortly.'),
     when('','버스 정류장 쪽으로 뛰는 발소리. 정류장에 닿기 전에 처음부터 다시 시작한다.','Footsteps run for the bus stop. Before they reach it, they start again from the beginning.')],
@@ -72,7 +74,7 @@ const clock={
   ],
   files:[
     doc('work','작업 지시서','Work order','장소 | 중앙 시계\n증상 | 매일 02:08에 정지\n횟수 | 여섯 번째 수리\n작업자 | 탁정호','Place | main clock\nFault | stops daily at 02:08\nVisits | sixth repair\nContractor | Tak Jeongho'),
-    doc('entry','작업자 출입 대장','Contractor entry log','작업자 | 탁정호\n첫 출입 | 2003.11.11 04:30\n이후 | 해마다 11월\n첫 서명 | 06번 서문기','Contractor | Tak Jeongho\nFirst entry | Nov 11, 2003, 04:30\nSince | every November\nFirst signed by | Seomun Gi, booth 06'),
+    doc('entry','작업자 출입 대장','Contractor entry log','작업자 | 탁정호\n첫 출입 | 2003.11.11 04:30\n이후 | 해마다 11월\n첫 서명 | 06번 서문기 · 끝 획이 위로 꺾임','Contractor | Tak Jeongho\nFirst entry | Nov 11, 2003, 04:30\nSince | every November\nFirst signed by | Booth 06, Seomun Gi · upturned final stroke'),
     doc('xray','공구 엑스선','Tool bag X-ray','품목 | 벽시계 3, 드라이버, 태엽\n바늘 | 셋 다 02:08\n폭발물 | 없음','Items | 3 wall clocks, drivers, springs\nHands | all at 02:08\nExplosives | none')
   ],
   cam:line('중앙 시계가 두 시 팔 분을 가리킨다. 지금은 한 시 사십팔 분이다.\n인원 | 1명\n감지선 | 1건','The main clock says 2:08. It is 1:48.\nCount | 1\nSensor | 1'),
@@ -92,16 +94,18 @@ const mirror={
   name:line('류하경','Ryu Hagyeong'),passport:'H 833007',born:'1979.10.07',
   first:line('유리에 비친 제가, 방금 저보다 먼저 고개를 돌렸어요.','My reflection just turned its head before I did.'),
   questions:[
-    q('hand','여권을 왼손으로 옮겨 보시겠어요?','Would you move the passport to your left hand?','(여행객이 손을 바꾼다. 유리 속에서는 이미 바꿔 들고 있다)','(The traveler switches hands. In the glass, it’s already been switched.)','',true),
+    q('hand','여권을 왼손으로 옮겨 보시겠어요?','Would you move the passport to your left hand?','(02:06:11 유리 속 왼손, 02:06:12 여행객 왼손. 손을 내린다.)','(02:06:11 left in glass. 02:06:12 left at counter. Hands lower.)','',true),
     q('since','언제부터 그랬어요?','When did it start?','이 옆 통로로 들어오면서요. 화장실 거울에서는 멀쩡했는데, 여기 유리만요.','When I came in along that side corridor. The washroom mirror was fine. It’s only this glass.'),
     q('want','뭘 하려는 것 같아요?','What do you think it wants?','제가 문을 나가면… 쟤가 이쪽에 남는 게 아니라, 쟤가 나가고 제가 남을 것 같아요.','When I go out… I don’t think it stays in there. I think it goes, and I stay.','sidecam|hand')
   ],
   files:[
-    {id:'sidecam',title:line('옆 통로 카메라','Side corridor camera'),body:line('여행객은 여권을 오른손에 들고 있다. 유리 속 모습도 오른손에 들고 있다. 좌우가 바뀌어 있지 않다.\n인원 | 1명\n유리 속 | 1명','The traveler holds the passport in the right hand. So does the figure in the glass. It isn’t reversed.\nCount | 1\nIn the glass | 1'),feed:true,scene:'mirror',src:'cctv2'},
+    {id:'sidecam',title:line('옆 통로 카메라','Side corridor camera'),body:line('02:05 | 두 사람 모두 오른손에 여권을 들고 있다.\n인원 | 1명\n유리 속 | 1명','02:05 | Both hold their passports in the right hand.\nCount | 1\nIn the glass | 1'),feed:true,scene:'mirror',src:'cctv2'},
     doc('glass','유리 교체 기록','Glass replacement record','장소 | 06번 옆 통로\n설치 | 2004.03\n출처 | 해솔공항 도착장에서 떼어 온 유리','Place | corridor beside booth 06\nInstalled | Mar 2004\nSource | taken from the arrivals hall at Haesol'),
     doc('hands','청소 신고','Cleaning report','신고 | 고말순\n장소 | 06번 옆 통로\n내용 | 바깥을 닦았는데 손자국이 안쪽에 남음\n시각 | 11.09 03:40','Reported by | Go Malsun\nPlace | corridor beside booth 06\nDetail | wiped the outside, but the handprint is on the inside\nTime | Nov 9, 03:40')
   ],
-  acts:[deed('shutter','옆 통로 셔터 내리기','Lower the side corridor shutter','셔터 작동 기록','Shutter log','장소 | 06번 옆 통로\n시각 | 02:09\n상태 | 닫힘\n유리 속 | 0명','Place | corridor beside booth 06\nTime | 02:09\nState | closed\nIn the glass | 0',{needs:'glass|sidecam',on:'glass',src:'door'})],
+  noticeFiles:['sidecam','glass'],
+  notices:[when(['sidecam','hand'],'영상 02:06:11 유리 속 왼손 → 02:06:12 창구 왼손','CCTV 02:06:11 left in glass → 02:06:12 left at counter')],
+  acts:[deed('shutter','옆 통로 셔터 내리기','Lower the side corridor shutter','셔터 작동 기록','Shutter log','장소 | 06번 옆 통로\n시각 | 02:09\n상태 | 닫힘\n유리 속 | 0명','Place | corridor beside booth 06\nTime | 02:09\nState | closed\nIn the glass | 0',{needs:'glass|sidecam',on:'glass',from:['sidecam'],src:'door'})],
   cam:line('여행객이 유리에서 눈을 떼지 못한다. 유리 속 사람은 카메라를 보고 있다.\n인원 | 1명\n감지선 | 1건','The traveler can’t look away from the glass. The one in the glass is looking at the camera.\nCount | 1\nSensor | 1'),
   view:{seen:1,hits:1,thing:'reflection'},
   hazards:[{clear:'shutter',out:['breach','harm']}],
@@ -114,7 +118,8 @@ const mirror={
     when('=admit','사람이 웃으며 나간다. 여권을 든 손이 반대다. 유리 속에서 누군가 이쪽 유리를 두드린다. 소리는 나지 않는다.','A smiling figure walks out, passport in the wrong hand. Inside the glass, someone is pounding on it. There’s no sound.'),
     when('','여행객이 유리에서 등을 돌리고 앉는다. 유리 속 사람은 돌아앉지 않았다.','The traveler sits down facing away from the glass. The one in the glass hasn’t turned around.')],
   sets:[{if:['=admit','!shutter'],flag:'mirrorOut'},{if:'shutter',flag:'shutter'}],
-  truth:[when('shutter','유리 속 모습은 좌우가 바뀌지 않았다. 비친 게 아니라 안에 있는 것이었다. 셔터를 내린 뒤 류하경만 통과시킨 것이 맞았다.','The figure in the glass wasn’t reversed. It wasn’t a reflection. It was inside. Lowering the shutter first and then admitting Ryu was right.'),
+  truth:[when(['shutter','!=admit'],'셔터를 내려 유리 안의 것을 막았지만 류하경은 통과하지 못했다.','The shutter stopped the figure inside the glass. Ryu Hagyeong did not get through.'),
+    when('shutter','유리 속 모습은 좌우가 바뀌지 않았다. 비친 게 아니라 안에 있는 것이었다. 셔터를 내린 뒤 류하경만 통과시킨 것이 맞았다.','The figure in the glass wasn’t reversed. It wasn’t a reflection. It was inside. Lowering the shutter first and then admitting Ryu was right.'),
     when('','류하경은 사람이었지만 유리 속 것이 자리를 바꾸려고 기다리고 있었다. 옆 통로 셔터를 내린 뒤 통과시켜야 했다.','Ryu was human, but the thing in the glass was waiting to trade places. The side corridor shutter had to come down before she went through.')]
 };
 
@@ -130,9 +135,9 @@ const survivor={
         when('','바람이 세서 배 대신 비행기 탄다는 할머니가 있었어요. 아들이 우산 들고 기다린대서. 저는 하루 늦게 가도 되는 사람이었고.','There was an old lady who’d switched from the ferry because of the wind. Her son was waiting with an umbrella. I was someone who could go a day later.')],undefined,'swap',true)
   ],
   files:[
-    doc('civil','신원 기록','Identity archive','성명 | 권태식 1950.08.15\n상태 | 2003.11.10 사망 처리 (HS 082)\n갱신 | 없음','Name | Kwon Taesik 1950.08.15\nState | recorded dead 2003.11.10 (HS 082)\nUpdated | never'),
-    doc('court','법원 정정 결정문','Court correction','성명 | 권태식 1950.08.15\n상태 | 생존 확인\n날짜 | 2004.02.17\n전송 | 공항 단말 누락','Name | Kwon Taesik 1950.08.15\nState | confirmed living\nDate | 2004.02.17\nSent to | airport terminal missed'),
-    doc('swap','HS 082 좌석 변경 전표','HS 082 seat change slip','좌석 | 08B\n바꾸기 전 | 권태식\n바꾼 뒤 | 윤금옥\n시각 | 2003.11.10 21:32','Seat | 08B\nBefore | Kwon Taesik\nAfter | Yun Geumok\nTime | 2003.11.10 21:32')
+    doc('civil','신원 기록','Identity archive','성명 | 권태식 1950.08.15\n발생일 | 2003.11.10 · HS 082 사망 처리\n단말 갱신 | 없음','Name | Kwon Taesik 1950.08.15\nState | recorded dead 2003.11.10 (HS 082)\nTerminal update | none'),
+    doc('court','법원 정정 결정문','Court correction','성명 | 권태식 1950.08.15\n상태 | 생존 확인\n결정일 | 2004.02.17\n단말 갱신 | 정정 결정 전송 누락','Name | Kwon Taesik 1950.08.15\nState | confirmed living\nDate | 2004.02.17\nTerminal update | correction never transmitted'),
+    doc('swap','HS 082 좌석 변경 전표','HS 082 seat change slip','변경 번호 | HS-082-2132\n좌석 | 08B\n바꾸기 전 | 권태식\n바꾼 뒤 | 윤금옥\n시각 | 2003.11.10 21:32','Change | HS-082-2132\nSeat | 08B\nBefore | Kwon Taesik\nAfter | Yun Geumok\nTime | 2003.11.10 21:32')
   ],
   cam:line('승객이 약통을 꺼내 물 없이 삼킨다. 유리에 김이 서린다.\n인원 | 1명\n감지선 | 1건','The traveler swallows a pill without water. His breath fogs the glass.\nCount | 1\nSensor | 1'),
   links:[
@@ -153,13 +158,14 @@ const manifest={
   slip:line('번호 | C-02\n시각 | 02:46\n인원 | 1명 (뒤에 열아홉)\n편명 | HS 082','No. | C-02\nTime | 02:46\nCount | 1 (nineteen behind)\nFlight | HS 082'),
   first:line('열아홉 분 모두 앉아 계십니다. 문만 열어 주시면 됩니다.','All nineteen are seated. We just need the door opened.'),
   handover:['manifest19','stampedfirst'],
+  checklist:[['manifest19',line('운항 기록 확인','Check flight papers')],['stampedfirst',line('당사자 설명 청취','Hear the traveler’s account')]],
   questions:[
     q('who','누구시죠?','Who are you?','해솔항공 객실 승무원입니다. 착륙 준비하겠습니다. …아직 착륙은 안 했고요.','Cabin crew, Haesol Air. Preparing for landing. …We haven’t landed yet.'),
     q('stampedfirst','도착도 안 했는데 도장이 먼저 찍혔네요.','The stamps came before the plane did.','네. 저희는 이미 입국했어요, 서류로는. 그래서 아무도 찾으러 안 와요.','Yes. On paper, we’ve already entered. That’s why nobody comes looking.','manifest19',true),
     q('nineteen','정말 열아홉 분이 맞아요?','Is it really nineteen?','제가 셀 때는 열아홉이었어요. 자리 바꾼 분까지 하면… (손가락이 멈춘다) 다시 셀게요.','It was nineteen when I counted. With the seat change… (her finger stops) Let me count again.','manifest19')
   ],
   files:[
-    doc('manifest19','HS 082 탑승 명단','HS 082 manifest','편명 | HS 082\n인원 | 19명\n입국 처리 | 2003.11.10 02:08, 19건 허가\n도장 | 06번 서문기','Flight | HS 082\nCount | 19\nEntry stamped | 2003.11.10 02:08, 19 admitted\nStamp | booth 06, Seomun Gi'),
+    doc('manifest19','HS 082 탑승 명단','HS 082 manifest','편명 | HS 082\n인원 | 19명\n입국 처리 | 2003.11.11 02:08, 19건 허가\n도장 | 06번 서문기','Flight | HS 082\nCount | 19\nEntry stamped | 2003.11.11 02:08, 19 admitted\nStamp | booth 06, Seomun Gi'),
     doc('arrive','운항 대장','Flight register','편명 | HS 082\n도착 | 기록 없음\n수색 | 2003.11.24 종료\n입국 처리 | 완료로 표시되어 실종 신고 반려됨','Flight | HS 082\nArrived | no record\nSearch | ended 2003.11.24\nEntry stamped | marked complete, missing-person reports rejected')
   ],
   acts:[deed('keepmanifest','명단 원본을 창구에 보관하기','Keep the original manifest at the booth','명단 원본 보관증','Manifest custody slip','문서 | HS 082 탑승 명단 원본\n보관 | 06번 창구 서랍\n사본 | 승무원에게 돌려줌\n비고 | 종이가 젖어 있음','Document | HS 082 manifest, original\nKept in | booth 06 drawer\nCopy | returned to the attendant\nNote | the paper is wet',{needs:'manifest19',on:'manifest19',src:'desk',sets:[{flag:'manifestKept'}]})],
@@ -187,12 +193,12 @@ const locker={
     q('gloves','장갑은 왜 두 켤레 끼세요?','Why two pairs of gloves?','손이 시려서요. 저 안에 손 넣으면 물이 차요. 매번 다른 데가 젖어요.','My hands get cold. It’s like reaching into water. It’s a different part that’s wet every time.')
   ],
   files:[
-    doc('transfer','구 해솔공항 이관 대장','Haesol transfer ledger','품목 | 보관함 19칸\n번호 | 082-01 ~ 082-19\n빠진 것 | 082-06, 열쇠 분실\n담당 | 배순임','Item | 19 lockers\nNo. | 082-01 to 082-19\nMissing | 082-06, key lost\nHandled by | Bae Sunim'),
-    doc('staff','인사 기록','Personnel file','성명 | 배순임\n경력 | 해솔공항 2001–2004\n가족 | 배순호, HS 082 부기장\n비고 | 유품 인수 거부함','Name | Bae Sunim\nHistory | Haesol Airport 2001–2004\nFamily | Bae Sunho, first officer of HS 082\nNote | declined to receive his effects'),
+    doc('transfer','구 해솔공항 이관 대장','Haesol transfer ledger',[when('@no08206','품목 | 보관함 19칸\n번호 | 082-01 ~ 082-19\n창구 메모 | 082-06\n담당 | 배순임','Item | 19 lockers\nNo. | 082-01 to 082-19\nBooth note | 082-06\nHandled by | Bae Sunim'),when('','품목 | 보관함 19칸\n번호 | 082-01 ~ 082-19\n빠진 것 | 082-06, 열쇠 분실\n담당 | 배순임','Item | 19 lockers\nNo. | 082-01 to 082-19\nMissing | 082-06, key lost\nHandled by | Bae Sunim')],undefined),
+    doc('staff','인사 기록','Personnel file','성명 | 배순임\n경력 | 해솔공항 2001–2004\n가족 | 배순호, HS 082 부기장\n예비 열쇠 인수 | 배순임 · 082-06\n비고 | 유품 인수 거부함','Name | Bae Sunim\nHistory | Haesol Airport 2001–2004\nFamily | Bae Sunho, first officer of HS 082\nSpare key | Bae Sunim · 082-06\nNote | declined to receive his effects'),
     doc('scrap','폐기 승인서','Scrap order','품목 | 보관함 19칸\n날짜 | 2008.11.14 09:00\n사유 | 누수\n내용물 | 확인 안 함','Item | 19 lockers\nDate | 2008.11.14 09:00\nReason | water damage\nContents | not checked')
   ],
   acts:[
-    deed('open06','082-06 보관함 열기','Open locker 082-06','보관함 082-06','Locker 082-06','모자 | 부기장 배순호\n녹음기 | 1대, 테이프 02:08에서 멈춤\n종이 | 06번 창구 퇴근부 사본 · 대리 서명\n바닥 | 물 2cm, 빗물이 아니라 바닷물','Cap | First Officer Bae Sunho\nRecorder | 1, tape stopped at 02:08\nPaper | copy of booth 06 sign-out, signed by proxy\nFloor | 2 cm of water, not rain but sea',{needs:'@no08206|staff',on:'transfer',src:'object',sets:[{flag:'box06'},{flag:'signoutCopy'}]})],
+    deed('open06','열쇠 번호와 보관함 대조','Match key to locker','082-06 · 퇴근부 사본 보관증','082-06 · sign-out copy receipt','모자 | 부기장 배순호\n녹음기 | 1대, 테이프 02:08에서 멈춤\n종이 | 06번 창구 퇴근부 사본 · 대리 서명\n바닥 | 물 2cm, 빗물이 아니라 바닷물','Cap | First Officer Bae Sunho\nRecorder | 1, tape stopped at 02:08\nPaper | copy of booth 06 sign-out, signed by proxy\nFloor | 2 cm of water, not rain but sea',{needs:'@no08206|staff',on:'transfer',from:['staff'],review:()=>({answer:'082-06',items:['082-04','082-06','082-16'].map(id=>[id,line(id,id)])}),src:'object',sets:[{flag:'box06'},{flag:'signoutCopy'}]})],
   cam:line('배순임이 보관함 하나를 등으로 막고 서 있다. 문틈으로 물이 샌다.\n인원 | 1명\n감지선 | 1건','Bae stands with her back against one locker. Water seeps from the gap.\nCount | 1\nSensor | 1'),
   links:[
     match('transfer','scrap','내용물 확인 안 함. 저 네 글자 때문에 제가 오 년을…','Contents not checked. Because of those three words I spent five years…'),

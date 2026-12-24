@@ -11,7 +11,8 @@ export const fresh=(level=0)=>({version:VERSION,content:CONTENT,level,nights:[],
 export function leave(s){
   const past={};
   s.history.forEach((r,at)=>{
-    past[r.id]={day:s.day,at,mode:r.mode,target:r.target,left:r.left,harm:r.harm,breach:r.breach,
+    const correction=r.notes.find(n=>n.keepReceipt);
+    past[r.id]={...(correction?{correction:correction.body}:{}),day:s.day,at,mode:r.mode,target:r.target,left:r.left,harm:r.harm,breach:r.breach,
       saw:r.notes.map(n=>n.id),asked:r.asked||[],skip:r.skip||null,name:r.name};
   });
   return {flags:s.flags,past};
