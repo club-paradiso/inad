@@ -18,7 +18,7 @@ export function investigate(s,{ask=true,look=true,deed=()=>false,call=(c)=>c.cho
     if(ask)for(const q of questions(s))s=act(s,'talk',{id:q.id});
     else if(!s.answers.length)s=act(s,'talk',{id:questions(s)[0].id});
     if(look)for(const f of availableFiles(s))s=act(s,'look',{id:f.id});
-    for(const d of deeds(s))if(deed(d,s)&&deedOpen(s,d))s=act(s,'do',{id:d.id});
+    for(const d of deeds(s))if(deed(d,s)&&deedOpen(s,d))s=act(s,'do',{id:d.id,b:d.review?.(s).answer});
     if(s===before)return s;
   }
 }
@@ -31,7 +31,7 @@ export const proofs=s=>s.links.filter(k=>citable(s,k));
 export function stamp(s,mode,target){
   const proof=proofs(s)[0];
   if(needsProof(s,mode)&&!proof)return s;
-  return act(s,'stamp',{mode,...(target?{target}:{}),...(needsProof(s,mode)?{proof}:{})});
+  return act(s,'stamp',{mode,...(mode==='split'&&s.level===2&&current(s).review?{b:current(s).review(s).answer}:{}),...(target?{target}:{}),...(needsProof(s,mode)?{proof}:{})});
 }
 export const options=s=>[...['admit','deny','hold'].filter(m=>permitted(s,m)).map(m=>[m]),
   ...(permitted(s,'split')?seats(s).map(x=>['split',x]):[])];
@@ -42,6 +42,10 @@ export function outcomes(s,pickCall){
   const base=current(s), found=[];
   for(const chosen of subsets((base.acts||[]).map(d=>d.id))){
     let x=investigate(s,{deed:d=>chosen.includes(d.id),...(pickCall?{call:pickCall}:{})});
+    // A comparison may unlock another action in a document already inspected.
+    x=compareAll(x);
+    for(const d of deeds(x))if(chosen.includes(d.id)&&deedOpen(x,d))
+      x=act(x,'do',{id:d.id,b:d.review?.(x).answer});
     if(!chosen.every(id=>x.files.some(f=>f.id===id)))continue;
     x=compareAll(x);
     for(const [mode,target] of options(x)){

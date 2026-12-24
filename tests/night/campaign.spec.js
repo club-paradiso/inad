@@ -153,3 +153,24 @@ test('a second tab cannot be overwritten by the first',async({context})=>{
   await hit(a,'tab:file','file:sales');await expect(button(a,'saveInfo')).toBeVisible();
   expect(await a.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);
 });
+
+test('expert last shift needs the conflicting journal row, with a retry before commitment',async({page:p})=>{
+  const errors=listen(p), week=plan(2), last=week.nights.at(-1);
+  const stamp=last.events.find(e=>e.index===7&&e.type==='stamp');
+  expect(stamp.proof).toBe('journal7+tape7');
+  const save={...week.save,nights:week.save.nights.slice(0,6),endings:[],
+    run:{day:7,level:2,events:last.events.slice(0,last.events.indexOf(stamp))}};
+  await p.setViewportSize({width:375,height:667});
+  await comfort(p,{lang:1,reduced:true,sound:false});
+  await p.goto('./');
+  await p.evaluate(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[slot,save]);
+  await p.reload();await hit(p,'campaign','tab:stamp','choose:split','seat:'+stamp.target,'proof:'+stamp.proof);
+  await expect(button(p,'ink')).toHaveCount(0);
+  await hit(p,'mark:'+(stamp.b==='1'?'2':'1'),'ink','stamp');
+  await expect(button(p,'ink')).toHaveCount(0);
+  expect((await read(p)).run.events).toEqual(save.run.events);
+  await hit(p,'mark:'+stamp.b,'ink','stamp');
+  await expect(button(p,'next')).toBeVisible({timeout:12000});
+  expect((await read(p)).run.events.at(-1)).toEqual(stamp);
+  expect(errors).toEqual([]);
+});

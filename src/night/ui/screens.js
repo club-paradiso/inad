@@ -9,7 +9,7 @@ import {current,caseAt,rosterOf,nightOf,words,ending} from '../engines/shift.js'
 import {LAST_NIGHT,nextDay,finished} from '../engines/campaign.js';
 
 export function title(){
-  const short=app.short.value, save=app.week.value;
+  const short=app.short.value?.phase&&app.short.value, save=app.week.value;
   const day=save?.run?.day||(save?nextDay(save):1), over=save&&finished(save);
   const going=save&&(save.nights.length||save.run);
   const main=over?t('근무 기록 보기','Read your record'):going?t(`${day}일차 이어하기`,`Continue night ${day}`):t('첫 근무 시작','Start your first shift');
@@ -40,8 +40,7 @@ export function waiting(){
 }
 
 export function consequence(s,r) {
-  const at=s.history.indexOf(r), c=caseAt(s,at<0?s.history.length:at);
-  if(s.level!==null&&c.after)return words(c.after,s,r);
+  if(r.echo)return r.echo;
   if(r.move)return line('다음 줄의 프린터가 한 장을 더 뱉었다.','The printer in the next line fed an extra slip.');
   if(r.escaped)return line('27B가 옆 창구의 명단에 붙었다. 그쪽 출구에서 신호가 울린다.','27B attached to the next line. Its gate chimed.');
   if(r.transfer)return line('야간 인계선에서 차 한 대가 도착했다.','A car arrived from the night escort desk.');
@@ -90,8 +89,8 @@ export function epilogue(){
   ${btn('report',t('창구 일지 열기','Read journal')+arrow(),'gold')}</div></section>`;
 }
 const truth=(s,r,i)=>{
-  const c=caseAt(s,i);
-  return tr(typeof c.truth==='function'?c.truth(r):words(c.truth,{...s,answers:r.notes.map(n=>n.id),files:r.notes,links:r.links,history:s.history.slice(0,i)},r));
+  const value=r.story||caseAt(s,i).truth;
+  return tr(typeof value==='function'?value(r):value);
 };
 export function report(){
   const s=app.s?.trial&&app.s.phase==='end'?app.s:app.book, story=s.level===null, finish=ending(s);
@@ -108,6 +107,9 @@ export function report(){
       const c=caseAt(s,i);
       const cited=r.proof?.split('+').map(id=>tr(r.notes.find(x=>x.id===id).title)).join(' × ');
       return `<div class="entry"><div class="between"><b>${num(i+1)}　${tr(c.name)}</b><b>${stampLabel(r.mode)} ${r.target||''}</b></div>
+      ${r.notes.filter(x=>x.label).map(x=>`<small class="filing">✓ ${tr(x.title)}${x.chosen?' · '+x.chosen:''}</small>`).join('')}
+      ${r.review?`<small class="filing">${t('인용한 행','Cited row')} ${r.review}</small>`:''}
+      ${r.cell||r.transfer?`<small class="filing">${r.cell?t('격리실 1자리','One holding space'):t('인계차 1대','One escort car')}</small>`:''}
       ${cited?`<small>${cited}</small>`:''}
       <p>${tr(consequence(s,r))} · ${t('통과','Passed')} ${r.exits} ${r.harm?t(' / 피해',' / Harm'):''} ${r.breach?t(' / 침투',' / Breach'):''}</p>
       <details><summary>${t('확인한 기록과 놓친 단서','Inspected records and clues')}</summary>

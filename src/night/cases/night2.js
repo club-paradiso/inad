@@ -21,14 +21,14 @@ const umbrella={
       '082-06? The name is mine, but not that. Maybe she noted it when she checked a bag.','grip06')
   ],
   files:[
-    doc('claim','수하물 인수증','Claim receipt','품목 | 노란 장우산 1개\n번호 | 06-1\n시각 | 02:08\n재발행 | 02:08','Item | 1 yellow umbrella\nNo. | 06-1\nTime | 02:08\nReissued | 02:08'),
+    doc('claim','수하물 인수증','Claim receipt','품목 | 노란 장우산 1개\n번호 | 06-1\n시각 | 11.10 02:08\n재발행 | 02:08','Item | 1 yellow umbrella\nNo. | 06-1\nTime | Nov 10, 02:08\nReissued | 02:08'),
     doc('reprint','프린터 전송 기록','Printer log','시각 | 02:08:11 · 용지 걸림\n재전송 | 02:08:40 · 같은 번호 06-1\n발행 | 1건, 종이 2장','Time | 02:08:11 · paper jam\nResent | 02:08:40 · same no. 06-1\nIssued | 1 receipt on 2 sheets'),
     doc('door','보관소 출입문 원장','Storage door log','시각 | 01:09\n열림 | 1회\n인원 | 1명\n비고 | 녹화기가 01:05~01:15 구간을 두 번 저장함','Time | 01:09\nOpened | once\nCount | 1\nNote | recorder saved 01:05–01:15 twice'),
-    doc('shelf','유실물 선반','Lost property shelf','품목 | 노란 장우산\n들어온 시각 | 11.11 02:31\n맡긴 사람 | 배순임 (수하물)\n장소 | 06번 창구 앞 의자, 젖어 있었음','Item | yellow umbrella\nReceived | Nov 11, 02:31\nLeft by | Bae Sunim (baggage)\nPlace | chair facing booth 06, wet'),
+    doc('shelf','유실물 선반','Lost property shelf','품목 | 노란 장우산\n들어온 시각 | 11.10 02:31\n맡긴 사람 | 배순임 (수하물)\n장소 | 06번 창구 앞 의자, 젖어 있었음','Item | yellow umbrella\nReceived | Nov 10, 02:31\nLeft by | Bae Sunim (baggage)\nPlace | chair facing booth 06, wet'),
     doc('yesterday','06번 근무 일지','Booth 06 journal',
-      [when('^returnee=hold','시각 | 11.11 02:08\n성명 | 윤금옥 08B\n처리 | 격리·인계\n인계받은 사람 | 정재호 (아들)','Time | Nov 11, 02:08\nName | Yun Geumok 08B\nRuling | Referred\nReceived by | Jeong Jaeho (son)'),
-        when('^returnee=deny','시각 | 11.11 02:08\n성명 | 윤금옥 08B\n처리 | 불허\n인계받은 사람 | 없음','Time | Nov 11, 02:08\nName | Yun Geumok 08B\nRuling | Denied\nReceived by | no one'),
-        when('','시각 | 11.11 02:08\n성명 | 윤금옥 08B\n처리 | 통과\n인계받은 사람 | 없음. 버스 정류장에서도 못 봤다고 함','Time | Nov 11, 02:08\nName | Yun Geumok 08B\nRuling | Passed\nReceived by | no one. Never reached the bus stop')],undefined,{src:'journal'})
+      [when('^returnee=hold','시각 | 11.10 02:08\n성명 | 윤금옥 08B\n처리 | 격리·인계\n인계받은 사람 | 정재호 (아들)','Time | Nov 10, 02:08\nName | Yun Geumok 08B\nRuling | Referred\nReceived by | Jeong Jaeho (son)'),
+        when('^returnee=deny','시각 | 11.10 02:08\n성명 | 윤금옥 08B\n처리 | 불허\n인계받은 사람 | 없음','Time | Nov 10, 02:08\nName | Yun Geumok 08B\nRuling | Denied\nReceived by | no one'),
+        when('','시각 | 11.10 02:08\n성명 | 윤금옥 08B\n처리 | 통과\n인계받은 사람 | 없음. 버스 정류장에서도 못 봤다고 함','Time | Nov 10, 02:08\nName | Yun Geumok 08B\nRuling | Passed\nReceived by | no one. Never reached the bus stop')],undefined,{src:'journal'})
   ],
   acts:[deed('grip06','우산 손잡이 살펴보기','Examine the handle','우산 손잡이','Umbrella handle',
     '바깥쪽 | ‘재호’ · 오래된 칼자국\n안쪽 | 082-06 · 볼펜으로 덧쓴 숫자\n꼬리표 | 해솔공항 보관함 양식','Outside | “Jaeho”, an old knife mark\nInside | 082-06, inked over twice\nTag | Haesol Airport locker form',
@@ -65,12 +65,12 @@ const grip={
       '뒤에요? …벨트에서부터 바퀴 소리가 났어요. 제가 서면 같이 서길래, 누가 제 뒤에 있는 줄 알았어요.','Behind me? …I heard wheels all the way from the belt. They stopped when I stopped. I thought someone was there.','cam',true)
   ],
   files:[
-    doc('tag','수하물 표','Baggage tag','번호 | KP 26C-06\n품목 | 남색 하드케이스\n상태 | 봉인됨\n무게 | 12kg','No. | KP 26C-06\nItem | navy hard case\nState | sealed\nWeight | 12 kg'),
+    doc('tag','수하물 표','Baggage tag','번호 | KP 26C-06\n품목 | 남색 하드케이스\n출발지 봉인 | 완료\n무게 | 12kg','No. | KP 26C-06\nItem | navy hard case\nDeparture seal | applied\nWeight | 12 kg'),
     doc('scale','계근대 기록','Weighbridge log','01:20 | 0kg\n01:21 | 18kg\n01:22 | 0kg\n올려놓은 사람 | 기록 없음','01:20 | 0 kg\n01:21 | 18 kg\n01:22 | 0 kg\nPlaced by | not recorded'),
     doc('belt','컨베이어 정비 기록','Conveyor service log','시각 | 00:40\n상태 | 2번 벨트 모터 정지\n전원 | 차단, 잠금표 부착\n재가동 | 없음','Time | 00:40\nState | belt 2 motor stopped\nPower | locked out\nRestarted | no')
   ],
-  acts:[deed('sealbag','가방에 봉인끈을 둘러 따로 넘기기','Strap the bag and hand it over separately','수하물 별도 인계','Separate baggage transfer',
-    '시각 | 01:27\n번호 | KP 26C-06\n받은 사람 | 배순임\n무게 | 저울 위 0kg · 손으로 들면 18kg','Time | 01:27\nNo. | KP 26C-06\nReceived by | Bae Sunim\nWeight | 0 kg on the scale · 18 in the hand',{needs:['scale','cam|belt|tag'],on:'scale',src:'baggage'})],
+  acts:[deed('sealbag','가방에 봉인끈을 둘러 따로 넘기기','Strap the bag and hand it over separately','도착지 별도 인계','Separate transfer on arrival',
+    '시각 | 01:27\n번호 | KP 26C-06\n받은 사람 | 배순임\n무게 | 저울 위 0kg · 손으로 들면 18kg','Time | 01:27\nNo. | KP 26C-06\nReceived by | Bae Sunim\nWeight | 0 kg on the scale · 18 in the hand',{needs:['scale','cam|belt|tag'],on:'scale',from:['cam','tag','belt'],src:'baggage'})],
   cam:line('승객은 두 손을 판독기 위에 올려놓고 있다. 세 걸음 뒤에 가방이 서 있다.\n인원 | 1명\n감지선 | 2건','Both of the traveler’s hands are on the reader. A bag stands three steps behind.\nCount | 1\nSensor | 2'),
   view:{seen:1,hits:2,thing:'bag'},
   hazards:[{clear:'sealbag',out:['breach'],thing:'bag'}],
@@ -107,9 +107,9 @@ const proxy={
       '받긴 받았는데 언니 동생이 동시에 떠들어서 직원분이 고생했다던데요.','She did. Both sisters talked at once. I hear the clerk had a rough time.','phonelog')
   ],
   files:[
-    doc('claim','수하물 인수증','Claim receipt','성명 | 표복순\n품목 | 스티로폼 상자 1개\n무게 | 9kg\n대리인 | 조영배','Name | Pyo Boksun\nItem | 1 styrofoam box\nWeight | 9 kg\nProxy | Jo Yeongbae'),
+    doc('claim','수하물 인수증','Claim receipt','접수 | 11.11 01:41\n성명 | 표복순\n품목 | 스티로폼 상자 1개\n무게 | 9kg\n대리인 | 조영배','Received | Nov 11, 01:41\nName | Pyo Boksun\nItem | 1 styrofoam box\nWeight | 9 kg\nProxy | Jo Yeongbae'),
     doc('phonelog','전화 확인 기록','Confirmation call log','성명 | 표복순 본인\n시각 | 11.10 17:20\n대리인 | 조영배, 생선 가게\n비고 | 통화 중 두 사람 목소리. 옆에 동생','Name | Pyo Boksun, in person\nTime | Nov 10, 17:20\nProxy | Jo Yeongbae, fishmonger\nNote | two people on the line. Her sister was there'),
-    doc('xray','엑스선 판독','X-ray reading','품목 | 배추, 무, 유리병 2\n금속 | 없음\n생물 | 없음\n상태 | 상자 모서리 깨짐','Item | cabbage, radish, 2 jars\nMetal | none\nLiving | none\nState | one corner cracked')
+    doc('xray','엑스선 판독','X-ray reading','파손 | 상자 아래쪽 모서리, 같은 쪽에 붉은 액체\n품목 | 배추, 무, 유리병 2\n금속 | 없음\n생물 | 없음','Damage | broken lower corner, red liquid along that edge\nItem | cabbage, radish, 2 jars\nMetal | none\nLiving | none')
   ],
   cam:line('상자 모서리에서 붉은 액체가 떨어진다. 창구까지 점이 이어진다.\n인원 | 1명\n감지선 | 1건','Red liquid drips from a corner of the box. A dotted trail leads to the booth.\nCount | 1\nSensor | 1'),
   links:[
@@ -142,7 +142,7 @@ const dog={
     doc('vet','동물병원 기록','Vet record','종류 | 개 · 보리\n시각 | 11.09 19:40\n상태 | 사망 확인\n비고 | 보호자에게 담요와 방울을 돌려줌','Kind | dog, Bori\nTime | Nov 9, 19:40\nState | death confirmed\nNote | blanket and bell returned to owner'),
     doc('scale','계근대 기록','Weighbridge log','품목 | 이동장\n무게 | 2.1kg\n감지 | 움직임 없음','Item | pet carrier\nWeight | 2.1 kg\nMotion | none')
   ],
-  acts:[deed('carrier','이동장을 열어 보기','Open the carrier','이동장 안','Inside the carrier','담요 | 1장, 접혀 있음\n방울 | 1개\n녹음기 | 1대, 재생 중\n생물 | 없음','Blanket | 1, folded\nBell | 1\nRecorder | 1, playing\nLiving | none',{needs:['permit|vet|scale'],on:'permit',src:'object'})],
+  acts:[deed('carrier','이동장을 열어 보기','Open the carrier','이동장 안','Inside the carrier','담요 | 1장, 접혀 있음\n방울 | 1개\n녹음기 | 1대, 재생 중\n생물 | 없음','Blanket | 1, folded\nBell | 1\nRecorder | 1, playing\nLiving | none',{needs:['permit|vet|scale'],on:'permit',from:['vet','scale'],src:'object'})],
   cam:line('이동장 안쪽이 비어 보인다. 숨소리가 규칙적으로 들린다.\n인원 | 1명\n감지선 | 1건','The carrier looks empty. Something inside breathes steadily.\nCount | 1\nSensor | 1'),
   links:[
     match('permit','vet','취소 전화할 때, 상담원분이 저보다 먼저 우셨어요.','When I called to cancel, the agent cried before I did.'),
@@ -152,7 +152,8 @@ const dog={
   after:[when('=admit','방울 소리가 출구까지 간다. 감지선은 한 번만 울린다.','A small bell goes all the way to the exit. The sensor chimes once.'),
     when('','숨소리가 뚝 끊긴다. 테이프가 다 돌았다.','The breathing cuts off. The tape has run out.')],
   sets:[{if:'=admit',flag:'bori'}],
-  truth:line('빈 이동장에서 난 숨소리는 녹음이었다. 병원 기록과 이동장 안의 녹음기가 서로 맞는다. 신다은은 혼자 온 사람이고 허가하면 됐다.','The breathing in the empty carrier was a recording. The vet’s record and the recorder agree. Daeun was one person, alone, and could be admitted.')
+  truth:[when('carrier','열어 본 이동장에는 담요와 녹음기가 있었다. 숨소리는 녹음이고 신다은은 혼자 왔다.','The open carrier held a blanket and a recorder. The breathing was on tape. Shin traveled alone.'),
+    when('','심사 종료 후 확인된 물품은 담요, 방울, 녹음기였다. 심사 중에는 취소된 신고서와 병원 기록으로 혼자 왔음을 확인할 수 있었다.','After inspection the blanket, bell and recorder were logged. The cancelled form and vet record had already accounted for a solo traveler.')]
 };
 
 const greeter={
@@ -170,12 +171,12 @@ const greeter={
       '이름판은 보여요. 사람 키쯤에 떠 있는데, 드는 손이 안 보이네.','I see the sign. It’s up at head height. I don’t see the hand.','cam')
   ],
   files:[
-    doc('pickup','마중 서명부','Pickup ledger','성명 | 남기철\n관계 | 가족\n시각 | 02:41\n서명 | 완료\n짐 | 더플백 1개 인수','Name | Nam Gicheol\nRelation | family\nTime | 02:41\nSignature | complete\nBags | 1 duffel collected'),
+    doc('pickup','마중 서명부','Pickup ledger','성명 | 남기철\n관계 | 가족\n시각 | 02:41\n인수 조건 | 인수 완료 시 마중인에게 인계\n서명 | 완료\n짐 | 더플백 1개 인수','Name | Nam Gicheol\nRelation | family\nTime | 02:41\nCondition | release to greeter on collection\nSignature | complete\nBags | 1 duffel collected'),
     doc('crew','선원 수첩','Seafarer’s book','성명 | 남기철\n관계 | 가족 칸 비어 있음 (1998년 정정)\n하선 | 11.11 18:30','Name | Nam Gicheol\nRelation | next of kin left blank (amended 1998)\nSigned off | Nov 11, 18:30'),
     doc('clock','창구 시계','Booth clock','시각 | 02:29\n확인 | 교환 시보와 일치','Time | 02:29\nChecked | matches the exchange time signal')
   ],
   acts:[deed('void','마중 서명을 무효로 돌리기','Void the pickup signature','마중 서명 정정','Pickup correction',
-    '성명 | 남기철\n처리 | 본인 확인 전 서명 무효\n짐 | 더플백 회수\n이름판 | 문구가 지워짐','Name | Nam Gicheol\nRuling | signed before confirmation, void\nBags | duffel recovered\nSign | the lettering has gone blank',{needs:'pickup',on:'pickup',src:'desk'})],
+    '성명 | 남기철\n처리 | 본인 확인 전 서명 무효\n짐 | 더플백 회수\n이름판 | 글자가 먼저 사라짐. 줄에는 여전히 한 사람','Name | Nam Gicheol\nRuling | signed before confirmation, void\nBags | duffel recovered\nSign | the name fades first. One traveler still waits',{needs:'pickup',on:'pickup',src:'desk'})],
   cam:line('대기선에 한 명. 마중 구역에는 이름판이 눈높이에 떠 있다. 드는 사람은 없다.\n인원 | 1명\n감지선 | 1건','One person in lane. In the arrivals hall a name board hangs at eye level. No one holds it.\nCount | 1\nSensor | 1'),
   view:{seen:1,hits:1,thing:'board'},
   hazards:[{clear:'void',out:['harm']}],
@@ -214,13 +215,13 @@ const cleaner={
       [when('^red>27A','성명 | 한소라\n장소 | 27A\n품목 | 갈색 가방\n현금 | 20,000원\n비고 | 통화됨. 내일 찾으러 온다고 함','Name | Han Sora\nPlace | 27A\nItem | brown bag\nCash | 20,000 won\nNote | reached by phone. Coming tomorrow'),
         when('','성명 | 한소라\n장소 | 27A\n품목 | 갈색 가방\n현금 | 20,000원\n비고 | 연락 안 됨','Name | Han Sora\nPlace | 27A\nItem | brown bag\nCash | 20,000 won\nNote | could not be reached')],undefined),
     doc('cart','청소 카트 계근','Cart weight',
-      [when('@bagLeft','출발 | 31kg\n도착 | 49kg\n차이 | 18kg','Out | 31 kg\nBack | 49 kg\nChange | 18 kg'),
-        when('','출발 | 31kg\n도착 | 31kg\n차이 | 없음','Out | 31 kg\nBack | 31 kg\nChange | none')],undefined)
+      [when('@bagLeft','출발 | 31kg\n도착 | 49kg\n차이 | +18kg','Out | 31 kg\nBack | 49 kg\nChange | +18 kg'),
+        when('','출발 | 31kg\n도착 | 31kg\n차이 | 0kg','Out | 31 kg\nBack | 31 kg\nChange | 0 kg')],undefined)
   ],
   acts:[
-    deed('stub','표 조각을 봉투에 보관하기','Keep the ticket scrap in an envelope','표 조각 원본','Ticket scrap, original','좌석 | 27B\n판매 | 이력 없음\n글씨 | 인쇄가 아니라 볼펜으로 눌러쓴 숫자\n보관 | 06번 창구','Seat | 27B\nSale | none on record\nWriting | not printed, pressed in with a pen\nKept at | booth 06',{needs:'ticket',on:'found',src:'object',sets:[{flag:'stub27'}]}),
-    deed('payback','변상 약속을 메모로 받기','Take a note promising repayment','변상 메모','Repayment note','성명 | 고말순\n현금 | 20,000원, 월급날 갚음\n글씨 | “미안합니다. 손자한테는 말하지 말아 주세요.”','Name | Go Malsun\nCash | 20,000 won, repaid on payday\nWritten | “I’m sorry. Please don’t tell my grandson.”',{needs:'money',on:'owner',src:'desk',sets:[{flag:'payback'}]}),
-    deed('cartout','카트를 세워 두고 사람만 지나가게 하기','Leave the cart. Let only the person through','카트 분리','Cart left behind',[when('@bagLeft','시각 | 03:24\n카트 | 창구 앞에 고정\n무게 | 혼자 18kg이 늘었다 줄었다 함\n받은 사람 | 배순임','Time | 03:24\nCart | locked at the booth\nWeight | gaining and losing 18 kg by itself\nReceived by | Bae Sunim'),
+    deed('stub','표 조각을 봉투에 보관하기','Keep the ticket scrap in an envelope','증거 보관 · 표 조각 원본','Evidence · ticket scrap','좌석 | 27B\n판매 | 이력 없음\n글씨 | 인쇄가 아니라 볼펜으로 눌러쓴 숫자\n보관 | 06번 창구','Seat | 27B\nSale | none on record\nWriting | not printed, pressed in with a pen\nKept at | booth 06',{needs:'ticket',on:'found',src:'object',sets:[{flag:'stub27'}]}),
+    deed('payback','변상 약속을 메모로 받기','Take a note promising repayment','민원 메모 · 변상','Service note · repayment','성명 | 고말순\n현금 | 20,000원, 월급날 갚음\n글씨 | “미안합니다. 손자한테는 말하지 말아 주세요.”','Name | Go Malsun\nCash | 20,000 won, repaid on payday\nWritten | “I’m sorry. Please don’t tell my grandson.”',{needs:'money',on:'owner',src:'desk',sets:[{flag:'payback'}]}),
+    deed('cartout','카트를 세워 두고 사람만 지나가게 하기','Leave the cart. Let only the person through','통과 대상 변경 · 카트 제외','Gate list · cart excluded',[when('@bagLeft','시각 | 03:24\n카트 | 창구 앞에 고정\n무게 | 혼자 18kg이 늘었다 줄었다 함\n받은 사람 | 배순임','Time | 03:24\nCart | locked at the booth\nWeight | gaining and losing 18 kg by itself\nReceived by | Bae Sunim'),
       when('','시각 | 03:24\n카트 | 창구 앞에 고정\n무게 | 31kg 그대로\n비고 | 고말순이 걸레만 챙김','Time | 03:24\nCart | locked at the booth\nWeight | still 31 kg\nNote | Go took only the mop')],undefined,{needs:'cart',on:'cart',src:'baggage'})
   ],
   cam:[when('@bagLeft','사람 한 명과 카트 한 대. 카트 뒤에 남색 가방이 붙어 서 있다.\n인원 | 1명\n감지선 | 2건','One person, one cart. A navy bag stands close behind it.\nCount | 1\nSensor | 2'),

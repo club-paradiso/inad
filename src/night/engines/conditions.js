@@ -35,7 +35,7 @@ function atom(token,s,r){
   if(token[0]==='^')return past(token.slice(1),s);
   if(token[0]==='=')return r?.mode===token.slice(1);
   if(token[0]==='>')return !!r?.left?.includes(token.slice(1));
-  if(token==='+harm')return !!r?.harm;
+  if(['+cell','+transfer','+escaped','+harm'].includes(token))return !!r?.[token.slice(1)];
   if(token==='+breach')return !!r?.breach;
   if(token.includes('+'))return s.links.includes(linkKey(...token.split('+')));
   return token==='first'||(token==='paper'&&s.scanned)||s.answers.includes(token)||s.files.some(f=>f.id===token);
