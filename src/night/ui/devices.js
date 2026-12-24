@@ -45,7 +45,7 @@ export function idPhoto(s){
   return `<span class="idphoto">${head(other||c.face)}</span>`;
 }
 // Corners of the camera's focus box, in a 70 by 90 frame: where the lens decided to look.
-const boxes={back:[46,18,22,28],empty:[28,42,34,40],low:[17,54,36,34],glass:[36,14,30,42]};
+const boxes={back:[46,18,22,28],empty:[12,34,34,38],low:[14,46,38,28],glass:[36,14,30,42]};
 const corners=([x,y,w,h])=>`<path d="M${x} ${y+9}v-9h9M${x+w-9} ${y}h9v9M${x+w} ${y+h-9}v9h-9M${x+9} ${y+h}h-9v-9"/>`;
 const drawn={seam:'<path stroke="#0a1c1e" d="M23 33C23 49 28 54 35 54S47 49 47 33"/>'};
 const overlay=(focus,n)=>`<svg viewBox="0 0 70 90" fill="none" stroke="#bfeeddcc" stroke-width="1.4" aria-hidden="true">${drawn[focus]||''}${focus==='swap'?'':corners(boxes[focus]||(n>1?[5,14,60,46]:[17,14,36,42]))}</svg>`;

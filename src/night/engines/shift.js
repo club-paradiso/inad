@@ -63,7 +63,8 @@ export const volunteered = s => words(current(s).first,s);
 export const observed = s => words(current(s).look,s);
 
 // The two devices. A case says only what is unusual about a reading; the rest is routine.
-// A second reading is written beside the first one, never over it.
+// A second reading is written beside the first one, never over it, and says the same unless the case
+// has something else to show (`again`).
 export const readings={
   ok:line('등록 완료','Registered'), again:line('다시 등록 필요','Read again'), blank:line('판독 불가','Unreadable'),
   differ:line('기록 불일치','Does not match'), prior:line('이전 기록 확인 필요','Earlier record found')
@@ -71,7 +72,7 @@ export const readings={
 const pickOne=(v,s)=>(Array.isArray(v)?v.find(x=>met(x.if,s)):v)||{};
 function reading(s,id) {
   const device=id.replace('2',''), second=id!==device, c=current(s), base=pickOne(c.bio?.[device],s);
-  const r={state:'ok',time:c.time,...(second?pickOne(base.again,s):base)}, count=baseRows(s);
+  const r={state:'ok',time:c.time,...(second&&base.again?pickOne(base.again,s):base)}, count=baseRows(s);
   const rest=words(r.body,s)||(device==='finger'?line('이전 기록 | 없음','Earlier record | none'):
     line('인원 | '+count+'명\n시각 | '+r.time,'Count | '+count+'\nTime | '+r.time));
   const [ko,en]=device==='finger'?['지문 기록','Fingerprint']:['얼굴 촬영','Face capture'], state=readings[r.state];

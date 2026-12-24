@@ -278,6 +278,52 @@ test('seven ways to work a week, and none of them gets stuck',()=>{
   // Approving everyone without looking lets them in. Looking without asking is enough not to.
   assert.equal(playWeek(styles['approves at once'],1).end.id,'second');
 });
+test('a second reading never tidies up what the first one found',()=>{
+  // Only a case that has something else to show changes its mind. A trait of the hand or the face stays.
+  for(const [day,id,device] of [[1,'copy','finger'],[1,'returnee','finger'],[2,'grip','finger'],[3,'choir','finger'],[4,'mirror','shot'],
+    [5,'greeter2','finger'],[5,'molt','shot'],[7,'operator','finger'],[7,'seo','finger']]){
+    const s=act(scan(enterFast(day,id)),'retake',{id:device}), [one,two]=[device,device+'2'].map(k=>s.reads.find(r=>r.id===k));
+    assert.deepEqual([two.state,two.focus],[one.state,one.focus],id);assert.match(two.body[0],/\n./,id);
+  }
+});
+test('a print or a photograph can be laid beside another record and cited, on every difficulty',()=>{
+  const seen=[];
+  for(const level of [0,1,2])for(const n of nights)for(const c of n.roster){
+    const s=quiet(enterFast(n.day,c.id,level));
+    for(const l of current(s).links){
+      const reads=[l.a,l.b].filter(k=>/^(finger|shot)2?$/.test(k));
+      if(!reads.length||![l.a,l.b].every(k=>evidence(s).some(e=>e.id===k)))continue;
+      const y=act(s,'pair',{id:l.a,b:l.b});
+      assert.equal(y.links.length,s.links.length+1,c.id);assert.ok(y.speaking.includes('+'),c.id+' says nothing');
+      if(level)assert.ok(citable(y,y.links.at(-1)),`${c.id} ${l.a}+${l.b} at level ${level}`);
+      if(level===2)seen.push(c.id);
+    }
+  }
+  assert.ok(new Set(seen).size>=20,String(seen));
+});
+test('a letter can be handed back without a word, and it matters the night after',()=>{
+  let s=quiet(enterFast(6,'quitting'));
+  assert.ok(!s.files.some(f=>f.id==='giveback'));
+  s=act(s,'do',{id:'giveback'});assert.ok(s.files.some(f=>f.id==='giveback'));
+  const r=stamp(compareAll(s),'admit').result;
+  assert.deepEqual(r.asked,[]);assert.equal(r.flags.doyunComes,true);
+  assert.notEqual(stamp(compareAll(quiet(enterFast(6,'quitting'))),'admit').result.flags.doyunComes,true);
+});
+test('the thing that learned 11C knows about the eggs only if 11C spoke of them',()=>{
+  // Both nights let 16A in. Only on one of them was 11C ever asked where he would be staying.
+  const lines=[false,true].map(asked=>{
+    let save=fresh(1);
+    while(nextDay(save)<7)[save]=playNight(save,s=>{
+      const id=current(s).id, s0=quiet(s,asked&&id==='father'?{ask:q=>q.id==='where'}:{});
+      return id==='copy'?stamp(compareAll(s0),'admit'):silentOutcomes(s).find(y=>clean(y.result))&&id!=='father'?silentOutcomes(s).find(y=>clean(y.result)):stamp(compareAll(s0),'admit');
+    });
+    let s=openNight(save);while(current(s).id!=='eggs')s=act(best(s),'next');
+    s=act(scan(s),'talk',{id:'why'});
+    return s.answers.length?body(s,'why'):'';
+  });
+  assert.doesNotMatch(lines[0],/사놓기로 했어요/);assert.match(lines[0],/보관증/);
+  assert.match(lines[1],/사놓기로 했어요/);
+});
 test('the passport reader prints details for everyone, and the same ones every time',()=>{
   nights.forEach(n=>n.roster.forEach(c=>{
     const s=scan(enterFast(n.day,c.id)), a=passport(s);
