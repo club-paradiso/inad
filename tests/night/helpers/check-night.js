@@ -17,7 +17,7 @@ export function checkNight(night,world){
   };
   const cond=(where,value,ids,rows)=>{
     for(const token of tokens(value)){
-      if(token[0]==='@'){const f=token.slice(1).split('>')[0];if(!world.flags.has(f))say(where,`flag ${f} is never set`);}
+      if(token[0]==='@'){const f=token.slice(token.startsWith('@@')?2:1).split('>')[0];if(!world.flags.has(f))say(where,`flag ${f} is never set`);}
       else if(token[0]==='^'){
         const [,id,op,arg]=/^\^([\w-]+)([=>?+])?(.*)$/.exec(token)||[];
         const c=world.cases.get(id);
@@ -64,6 +64,14 @@ export function checkNight(night,world){
       for(const m of x.sets||[])conds.push([`${w}.${x.id}.sets`,m.if]);
       if(x.on&&x.on!=='phone'&&!c.files.some(f=>f.id===x.on))say(`${w}.${x.id}`,`belongs to unknown record ${x.on}`);
     }
+    for(const f of c.files){
+      if(f.jumpTo){
+        if(!c.questions.some(q=>q.id===f.jumpTo))say(w,'link to unknown question '+f.jumpTo);
+        text(w+'.jump',f.jump);
+      }
+      if(f.analysis)text(w+'.analysis',f.analysis);
+    }
+    if(c.notices)text(w+'.notices',c.notices,conds);
     for(const l of [...c.links,...(c.linksPlus||[])]){
       for(const id of [l.a,l.b])if(!ids.includes(id))say(w,`comparison with unknown record ${id}`);
       text(`${w} ${l.a}+${l.b}`,l.body,conds);

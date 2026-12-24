@@ -35,7 +35,8 @@ export function body(v){
   return `<dl>${fields(text).map(([k,x])=>k?`<div><dt>${k}</dt><dd>${x}</dd></div>`:`<div class="plain"><dd>${x}</dd></div>`).join('')}</dl>`;
 }
 export function note(n,canPin=true,more=''){
-  return `<article class="note"><div><small>${tr(n.title)}</small>${canPin?pin(n.id):''}</div>${body(n.body)}${more}</article>`;
+  const analysis=n.analysis?`<details><summary>${t('분석 결과 펼치기','Show analysis')}</summary><p>${tr(n.analysis)}</p></details>`:'';
+  return `<article class="note"><div><small>${tr(n.title)}</small>${canPin?pin(n.id):''}</div>${body(n.body)}${analysis}${more}</article>`;
 }
 export function paper(c){
   const own=week()&&c.slip, list=own?fields(tr(noteFor('paper').body)):null;

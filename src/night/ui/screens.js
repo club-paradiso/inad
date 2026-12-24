@@ -107,6 +107,8 @@ export function report(){
       const c=caseAt(s,i);
       const cited=r.proof?.split('+').map(id=>tr(r.notes.find(x=>x.id===id).title)).join(' × ');
       return `<div class="entry"><div class="between"><b>${num(i+1)}　${tr(c.name)}</b><b>${stampLabel(r.mode)} ${r.target||''}</b></div>
+      ${!story&&c.group?`<small class="filing">${t('처리 1건 · 대상 '+c.group+'명','One entry · '+c.group+' people')}</small>`:''}
+      ${!story&&r.mode==='split'?`<small class="filing">${t('남음 ','Stayed ')}${r.target} · ${t('통과 ','Passed ')}${r.left.join(', ')}</small>`:''}
       ${r.notes.filter(x=>x.label).map(x=>`<small class="filing">✓ ${tr(x.title)}${x.chosen?' · '+x.chosen:''}</small>`).join('')}
       ${r.review?`<small class="filing">${t('인용한 행','Cited row')} ${r.review}</small>`:''}
       ${r.cell||r.transfer?`<small class="filing">${r.cell?t('격리실 1자리','One holding space'):t('인계차 1대','One escort car')}</small>`:''}
@@ -114,14 +116,14 @@ export function report(){
       <p>${tr(consequence(s,r))} · ${t('통과','Passed')} ${r.exits} ${r.harm?t(' / 피해',' / Harm'):''} ${r.breach?t(' / 침투',' / Breach'):''}</p>
       <details><summary>${t('확인한 기록과 놓친 단서','Inspected records and clues')}</summary>
       ${r.notes.map(x=>note(x,false)).join('')}
-      ${story?'':missed(c,r)}
+      ${story?'':missed(r)}
       <b>${t('사건의 전말','What happened')}</b><p>${truth(s,r,i)}</p></details>
       ${!s.trial?btn('trial:'+i,t('이 사건만 다시 연습','Practice this case'),'ghost'):''}</div>`;
     }).join('')}
     <div class="row">${s.trial?btn('back',t('본편 일지','Main journal'),'gold'):story?btn('reset',t('새 근무','New shift'),'gold'):btn('leave',t('일지 덮기','Close journal'),'gold')}${btn('home',t('제목 화면','Title'),'ghost')}</div></section></div>`;
 }
 // Records that existed but were never opened, by title only.
-function missed(c,r){
-  const left=c.files.filter(f=>!r.notes.some(n=>n.id===f.id));
-  return left.length?`<b>${t('펼치지 않은 자료','Never opened')}</b><p>${left.map(f=>tr(f.title)).join(' · ')}</p>`:'';
+function missed(r){
+  const left=r.unread;
+  return left.length?`<b>${t('펼치지 않은 자료','Never opened')}</b><p>${left.map(tr).join(' · ')}</p>`:'';
 }
