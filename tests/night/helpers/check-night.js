@@ -2,7 +2,9 @@
 import {tokens,linkKey} from '../../../src/night/engines/conditions.js';
 import {roles} from '../../../src/night/engines/entity-rules.js';
 const bilingual=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.trim());
-const built=['paper','first','live','live2','cam','cam2'];
+import {readings} from '../../../src/night/engines/shift.js';
+const built=['paper','first','pass','finger','shot','finger2','shot2','live','live2','cam','cam2'];
+const moments=['~ask','~ink','~quiet','~expert'];
 
 export function checkNight(night,world){
   const bad=[], say=(where,what)=>bad.push(`N${night.day} ${where}: ${what}`);
@@ -29,6 +31,7 @@ export function checkNight(night,world){
       }
       else if(token[0]==='='){if(!['=admit','=deny','=hold','=split'].includes(token))say(where,`ruling ${token}`);}
       else if(token[0]==='>'){if(!rows.includes(token.slice(1)))say(where,`row ${token}`);}
+      else if(token[0]==='~'){if(!moments.includes(token))say(where,`moment ${token}`);}
       else if(token==='+harm'||token==='+breach')continue;
       else for(const id of token.split('+'))if(!ids.includes(id))say(where,`record ${id} does not exist`);
     }
@@ -52,7 +55,20 @@ export function checkNight(night,world){
     const own=[...c.questions,...c.files,...(c.acts||[])].map(x=>x.id);
     if(new Set(own).size!==own.length)say(w,'duplicate record id '+own.filter((x,i)=>own.indexOf(x)!==i));
     const conds=[];
-    for(const key of ['name','first','truth','cam'])text(w+'.'+key,c[key],conds);
+    for(const key of ['name','look','truth','cam'])text(w+'.'+key,c[key],conds);
+    if(c.first)text(w+'.first',c.first,conds);
+    if(!'ABCD'.includes(c.pace||'?'))say(w,'pace '+c.pace);
+    for(const [device,v] of Object.entries(c.bio||{})){
+      if(!['finger','shot'].includes(device))say(w,'device '+device);
+      const all=x=>(Array.isArray(x)?x:[x]).flatMap(y=>[y,...(y.again?all(y.again):[])]);
+      for(const x of all(v)){
+        conds.push([`${w}.${device}`,x.if]);
+        if(x.state&&!readings[x.state])say(w,`${device} state ${x.state}`);
+        if(x.body)text(`${w}.${device}`,x.body,conds);
+        if(x.state&&!x.body)say(w,`${device}: ${x.state} without a record to read`);
+      }
+      for(const list of [v,...all(v).map(x=>x.again)])if(Array.isArray(list)&&list.at(-1).if)say(w,device+' may read nothing');
+    }
     if(night.day>1)text(w+'.after',c.after,conds);
     if(c.slip)text(w+'.slip',c.slip,conds);
     if(c.cam2)text(w+'.cam2',c.cam2,conds);
@@ -76,15 +92,23 @@ export function checkNight(night,world){
     for(const h of c.hazards||[]){conds.push([w+'.hazard',h.if]);conds.push([w+'.hazard',h.clear]);}
     for(const m of c.sets||[])conds.push([w+'.sets',m.if]);
     for(const v of c.variants||[]){conds.push([w+'.variant',v.if]);if(v.name)text(w+'.variant',v.name);}
-    if(Array.isArray(c.rows))for(const r of c.rows){conds.push([w+'.row',r.if]);if(!roles[r.role])say(w,'role '+r.role);}
+    if(Array.isArray(c.rows))for(const r of c.rows){conds.push([w+'.row',r.if]);if(r.any&&r.any!==true)conds.push([w+'.row',r.any]);if(!roles[r.role])say(w,'role '+r.role);}
     if(c.role&&!roles[c.role])say(w,'role '+c.role);
-    for(const [where,value] of conds)cond(where,value,ids,rows);
+    for(const [where,value] of conds){
+      cond(where,value,ids,rows);
+      // Difficulty may trouble a device. It may never decide who someone is or what a stamp does.
+      if(tokens(value).includes('~expert')&&!/\.(finger|shot)$/.test(where))say(where,'difficulty changes the case itself');
+    }
     // Unlocks must be reachable: repeat until nothing new opens. Flags and past cases are taken as possible.
-    const open=new Set(['paper','first','live','live2','cam','cam2',...(night.calls||[]).map(k=>k.id)]);
+    const open=new Set([...built,...(night.calls||[]).map(k=>k.id)]);
     const can=v=>!v||!v.length||(Array.isArray(v)?v.every(can):v.split('|').some(t=>{t=t.trim();
-      return t[0]==='!'||'@^=>'.includes(t[0])||t.split('+').every(id=>open.has(id));}));
-    for(let grew=true;grew;){grew=false;
-      for(const x of [...c.questions,...c.files,...(c.acts||[])])if(!open.has(x.id)&&can(x.needs)){open.add(x.id);grew=true;}}
+      return t[0]==='!'||'@^=>~'.includes(t[0])||t.split('+').every(id=>open.has(id));}));
+    const grow=list=>{for(let grew=true;grew;){grew=false;for(const x of list)if(!open.has(x.id)&&can(x.needs)){open.add(x.id);grew=true;}}};
+    // Questions are optional: every record, every deed and the escort must open without one.
+    grow([...c.files,...(c.acts||[])]);
+    for(const x of [...c.files,...(c.acts||[])])if(!open.has(x.id))say(w,`${x.id} cannot be reached without a question`);
+    if(!can(c.handover))say(w,'the escort cannot be arranged without a question');
+    grow([...c.questions,...c.files,...(c.acts||[])]);
     for(const x of [...c.questions,...c.files,...(c.acts||[])])if(!open.has(x.id))say(w,`${x.id} can never be opened`);
   });
   for(const k of night.calls||[]){

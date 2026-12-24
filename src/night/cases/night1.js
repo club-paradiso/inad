@@ -1,8 +1,9 @@
 // The first night as part of the week: everything around the six inspections. The cases themselves
 // live in cases.js and are shared with the short episode.
 import {line,when} from '../lines.js';
+import {firstNight} from '../cases.js';
 export default {
-  day:1,
+  ...firstNight,
   open:line('해진공항 국제선. 자정이 넘으면 06번 창구만 열어 둔다. 오늘부터 당신 자리다. 의자 등받이에 누가 만든 허리 받침이 묶여 있다.',
     'Haejin Airport, international arrivals. After midnight only booth 06 stays open. As of tonight it’s yours. Someone has tied a homemade cushion to the back of the chair.'),
   openMore:line('안내방송이 승객 이름을 부른다. 실제보다 한 명 많이.','The PA is calling passengers. It keeps calling one too many.'),

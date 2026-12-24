@@ -5,6 +5,8 @@ import {fresh,openNight,closeNight,nextDay,hold,finale} from '../../../src/night
 
 export function rng(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
 
+// What the desk does by itself once the passport is down.
+export const register=s=>act(act(s,'enroll',{id:'finger'}),'enroll',{id:'shot'});
 // Open everything there is to open. Deeds are left alone unless asked for.
 export function investigate(s,{ask=true,look=true,deed=()=>false,call=(c)=>c.choices.find(o=>o)}={}){
   for(;;){
@@ -14,9 +16,8 @@ export function investigate(s,{ask=true,look=true,deed=()=>false,call=(c)=>c.cho
       const open=openCall(s);
       if(open){const o=call(open,s);if(o)s=act(s,'reply',{id:c.id,b:o.id});}
     }
-    s=act(s,'scan');
-    if(ask)for(const q of questions(s))s=act(s,'talk',{id:q.id});
-    else if(!s.answers.length)s=act(s,'talk',{id:questions(s)[0].id});
+    s=register(act(s,'scan'));
+    if(ask)for(const q of questions(s))if(ask===true||ask(q,s))s=act(s,'talk',{id:q.id});
     if(look)for(const f of availableFiles(s))s=act(s,'look',{id:f.id});
     for(const d of deeds(s))if(deed(d,s)&&deedOpen(s,d))s=act(s,'do',{id:d.id});
     if(s===before)return s;
@@ -29,6 +30,7 @@ export function compareAll(s){
 }
 export const proofs=s=>s.links.filter(k=>citable(s,k));
 export function stamp(s,mode,target){
+  s=act(s,'ink');
   const proof=proofs(s)[0];
   if(needsProof(s,mode)&&!proof)return s;
   return act(s,'stamp',{mode,...(target?{target}:{}),...(needsProof(s,mode)?{proof}:{})});
@@ -38,11 +40,14 @@ export const options=s=>[...['admit','deny','hold'].filter(m=>permitted(s,m)).ma
 
 // Look one ruling ahead for the outcome with no harm and no breach. Resources break ties.
 const subsets=list=>list.reduce((all,x)=>[...all,...all.map(a=>[...a,x])],[[]]);
-export function outcomes(s,pickCall){
+export function outcomes(s,pickCall,ask=true){
   const base=current(s), found=[];
   for(const chosen of subsets((base.acts||[]).map(d=>d.id))){
-    let x=investigate(s,{deed:d=>chosen.includes(d.id),...(pickCall?{call:pickCall}:{})});
+    let x=investigate(s,{ask,deed:d=>chosen.includes(d.id),...(pickCall?{call:pickCall}:{})});
     if(!chosen.every(id=>x.files.some(f=>f.id===id)))continue;
+    // Opening the ink may bring someone onto the list. Then there is more to read.
+    const wet=act(x,'ink');
+    if(wet!==x)x=investigate(wet,{ask,deed:d=>chosen.includes(d.id),...(pickCall?{call:pickCall}:{})});
     x=compareAll(x);
     for(const [mode,target] of options(x)){
       const y=stamp(x,mode,target);

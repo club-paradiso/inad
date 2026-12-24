@@ -124,7 +124,7 @@ test('the short episode becomes night 1 only when its record replays to the end'
   assert.equal(save.nights[0].out.past.red.mode,'split');
   assert.equal(save.nights[0].out.flags.momHome,true);
   const next=openNight(save);
-  assert.match(words(current(next).first,next)[0],/어머니는 어제 제가 모시고/);
+  assert.match(words(current(next).questions.find(q=>q.id==='mother').body,next)[0],/첫 정류장까지 같이 걸었어요/);
   assert.equal(adopt(s.events.slice(0,-3),1),null);
   assert.equal(adopt([{type:'stamp',index:0,mode:'admit'}],1),null);
   assert.ok(readable(JSON.parse(JSON.stringify(save))));
@@ -201,7 +201,7 @@ test('the last inspection quotes only what was really asked, and the copy gives 
       const rec=Object.values(past).find(p=>who.endsWith(p.name[0])&&who.startsWith(p.day+'일차'));
       assert.ok(rec,who);
       assert.ok(what.startsWith(rulings[rec.mode][0]),what);
-      const honest=rec.asked.some(q=>what.includes('“'+q[0]+'”'));
+      const honest=rec.asked.length?rec.asked.some(q=>what.includes('“'+q[0]+'”')):what.endsWith('아무것도 묻지 않음');
       if(!honest){slips++;assert.notEqual(seat,real);assert.ok(!journal.split('\n').some(j=>j.startsWith(who)&&j.includes(what.split(' · ')[1])));}
     }
     assert.equal(slips,1);

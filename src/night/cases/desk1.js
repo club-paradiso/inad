@@ -1,0 +1,42 @@
+// Night 1, seen from the booth: what is noticed without asking, and the three everyday answers.
+// pace: A no question needed, B one or two may help, C worth a proper look, D the story itself.
+import {line,when,as} from '../lines.js';
+const behind=(time,ko='인원 | 1명',en='Count | 1')=>({state:'again',focus:'back',
+  body:line(ko+'\n시각 | '+time+'\n초점 | 승객 뒤쪽',en+'\nTime | '+time+'\nFocus | behind the traveler'),
+  again:{state:'again',focus:'back',body:line(ko+'\n시각 | '+time+'\n초점 | 승객 뒤쪽, 한 걸음 더 가까이',en+'\nTime | '+time+'\nFocus | behind the traveler, one step closer')}});
+export default {
+  father:{pace:'A',
+    first:line('이거 여기 올려놓으면 돼요?','Do I put this down here?'),
+    look:line('여권 옆에 보관증 한 장을 같이 올려놓는다. 자꾸 옆줄을 돌아본다.','A claim slip goes down beside the passport. Keeps looking over at the next line.'),
+    basic:[as('why','딸 졸업식 보고 왔어요.','My daughter’s graduation.'),line('여기 살아요.','I live here.'),line('집이요. 소금밭 쪽.','Home. Out by the salt pans.')]},
+  clerk:{pace:'A',
+    look:line('여권과 회사 봉투를 한 손에 내민다. 하품을 참는다.','Holds out a passport and a company envelope in one hand, swallowing a yawn.'),
+    basic:[as('office','출장이요. 냉동창고에 온도계 달러요.','Work. Fitting thermometers at the cold storage.'),line('모레까지요.','Until the day after tomorrow.'),line('은하장이요. 회사에서 잡아 줬어요.','Eunha Inn. The company booked it.')]},
+  red:{pace:'B',
+    look:line('가방을 앞으로 돌려 멘다. 유리에 비친 제 뒤쪽을 한 번 본다.','Swings her bag round to the front. Glances once at the space behind her in the glass.'),
+    basic:[as('visit','아버지 생신이요.','My dad’s birthday.'),line('이틀이요.','Two days.'),line('아버지 댁이요. 첫 배로 들어가요.','My dad’s. I’m taking the first ferry.')],
+    bio:{shot:behind('01:42')}},
+  returnee:{pace:'B',until:'2005.05.04',
+    first:line('얘, 버스 아직 있니?','Dear, are the buses still running?'),
+    look:line('여권 사이에 누렇게 바랜 종이 표가 끼어 있다. 외투 어깨가 젖어 있다.','A yellowed paper ticket is tucked into the passport. The shoulders of her coat are wet.'),
+    basic:[line('집에 가지.','I’m going home.'),line('나 여기 살아.','I live here, dear.'),as('bus','소금밭 지난 첫 정류장. 아들이 나온댔어.','First stop past the salt pans. My son’s coming.')],
+    bio:{finger:{state:'prior',body:line('이전 기록 | 2003.11.10 출국 1건\n이후 | 기록 말소','Earlier record | 1 departure, Nov 10, 2003\nSince then | record closed')}}},
+  family:{pace:'A',
+    first:[when('^father>11C','아빠 먼저 갔죠?','Did my dad go through?'),when('','아빠가 전화를 안 받아요.','My dad’s not picking up.')],
+    look:line('수하물 인계증을 여권 밑에 겹쳐 낸다. 휴대폰을 뒤집어 놓는다.','Slides a bag transfer under her passport and turns her phone face down.'),
+    basic:[line('졸업하고 들어왔어요.','I graduated. I’m back.'),line('이제 여기 살아요.','For good.'),line('집이요. 아빠랑 같이요.','Home, with my dad.')],
+    bio:{shot:[{if:'@moved27',...behind('02:31')},{if:''}]}},
+  copy:{pace:'C',
+    first:[when(['^red=split','^red>27B'],'아무도 안 지나갔는데, 문이 열렸죠?','The gate opened for nobody, didn’t it?'),
+      when('^red>27B','두 번 울렸죠? 한 번 더 열어 주시면 됩니다.','Two chimes, right? Just open it once more.'),
+      when('^red=split','제 여권은요? …아, 제가 먼저 드려야죠.','What about my passport? …Oh, I have to give it to you first.'),
+      when('~quiet','이번에도 질문 안 하시네요.','No questions this time either.'),
+      when('','이거 여기 올려놓으면 돼요?','Do I put this down here?')],
+    look:line('여권을 내밀기 전에, 여권을 내미는 시늉부터 한다.','Mimes handing over a passport before actually doing it.'),
+    basic:[as('reason',[when(['^clerk?office','^red?visit'],'출장이요. 냉동창고에 온도계 달러요. …아버지 생신이요.','Work. Fitting thermometers at the cold storage. …My dad’s birthday.'),
+        when('^clerk?office','출장이요. 냉동창고에 온도계 달러요.','Work. Fitting thermometers at the cold storage.'),
+        when('^red?visit','아버지 생신이요.','My dad’s birthday.'),
+        when('','얘, 버스 아직 있니? …아니, 출장입니다.','Dear, are the buses still… no. Work.')]),
+      line('여기 살아요.','I live here.'),line('집이요. 집이요.','Home. Home.')],
+    bio:{finger:{state:'prior',same:'H 258711',body:line('이전 기록 | 오늘 01:17 등록분과 겹침\n등록자 | 11C 오명수','Earlier record | overlaps a print from 01:17 tonight\nRegistered to | 11C Oh Myeongsu')}}}
+};

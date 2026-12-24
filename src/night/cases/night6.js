@@ -1,5 +1,6 @@
 // Night 6 · 2008.11.15 · The relief
-import {line,q,doc,match,when,deed} from '../lines.js';
+import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import desk from './desk6.js';
 import {records,pick,label,table,rulingName,ask,seed} from './records.js';
 
 const was=(s,id)=>s.carry?.past?.[id];
@@ -9,10 +10,6 @@ const badge={
   variants:[{if:'^red>27A',face:2,name:line('한소라','Han Sora'),born:'1980.11.09'}],
   rows:[{seat:'S-06',role:'threat',if:'@moltloose'},{seat:'S-06',role:'human',if:'!@moltloose'}],
   slip:line('번호 | S-06\n시각 | 01:07\n인원 | 1명\n용무 | 06번 심사관 출근','No. | S-06\nTime | 01:07\nCount | 1\nPurpose | Officer, booth 06, reporting for duty'),
-  first:[when(['@moltloose','^witness=admit'],'어제 들여보내 주셔서 감사합니다. 오늘부터 제가 06번입니다.','Thank you for letting me in yesterday. As of tonight, I’m booth 06.'),
-    when('@moltloose','어제는 돌려보내셨죠. 괜찮습니다. 오늘부터 제가 06번입니다.','You turned me away yesterday. That’s all right. As of tonight, I’m booth 06.'),
-    when('^witness=admit','어제 들여보내 주신 사람인데요. 문틈으로 출입증이 들어왔어요. 저더러 06번이래요. 도장도 같이요.','You let me in yesterday. Someone slid a staff pass under my door. It says I’m booth 06. There was a stamp with it.'),
-    when('','어제 못 들어간 사람인데요. 숙소 문틈으로 출입증이 들어왔어요. 저더러 06번이래요. 도장도 같이요.','You didn’t let me in yesterday. Someone slid a staff pass under my door. It says I’m booth 06. There was a stamp with it.')],
   questions:[
     q('yesterday','어제 제가 뭘 물어봤죠?','What did I ask you yesterday?',s=>{
       if(s.carry?.flags?.moltloose)return line('도장을 찍으셨죠. 소리를 들었습니다. 저는 그 소리가 좋습니다.','You stamped. I heard the sound. I like that sound.');
@@ -34,7 +31,7 @@ const badge={
       [when('@moltloose','지문 | 어제 심사 기록과 다름\n일치 | 신지훈 (실종)\n상태 | 손끝이 덜 말라 있음','Fingerprint | differs from yesterday’s record\nMatches | Shin Jihun (missing)\nState | fingertips not quite dry'),
         when('','지문 | 어제 심사 기록과 같음\n일치 | 여권 본인\n상태 | 정상','Fingerprint | same as yesterday’s record\nMatches | passport holder\nState | normal')],undefined,{src:'prints'})
   ],
-  acts:[deed('seize','두 번째 도장을 회수하기','Take the second stamp','도장 회수증','Stamp receipt','번호 | 06번\n품목 | 도장 1점\n흠집 | 오른쪽 아래. 서랍 안의 것은 왼쪽 아래\n상태 | 인주를 묻히지 않아도 젖어 있음','No. | 06\nItem | 1 stamp\nNick | lower right. The one in the drawer: lower left\nState | wet without ink',{needs:'stamp',on:'stampreg',src:'object',sets:[{flag:'seized'}]})],
+  acts:[deed('seize','두 번째 도장을 회수하기','Take the second stamp','도장 회수증','Stamp receipt','번호 | 06번\n품목 | 도장 1점\n흠집 | 오른쪽 아래. 서랍 안의 것은 왼쪽 아래\n상태 | 인주를 묻히지 않아도 젖어 있음','No. | 06\nItem | 1 stamp\nNick | lower right. The one in the drawer: lower left\nState | wet without ink',{needs:'stamp|stampreg',on:'stampreg',src:'object',sets:[{flag:'seized'}]})],
   cam:[when('@moltloose','출근한 사람이 창구를 들여다본다. 숨을 쉴 때 옷깃 안쪽이 먼저 부푼다.\n인원 | 1명\n감지선 | 1건','The new arrival peers into your booth. When it breathes, the collar swells before the chest.\nCount | 1\nSensor | 1'),
     when('','출입증을 두 손으로 든 사람이 서 있다. 도장이 든 가방을 멀찍이 내려놓았다.\n인원 | 1명\n감지선 | 1건','Someone holds out a staff pass with both hands. The bag with the stamp sits well away from her feet.\nCount | 1\nSensor | 1')],
   links:[
@@ -61,7 +58,6 @@ const auditor={
   id:'auditor',face:'gyeongran',time:'01:29',seat:'A-01',booking:'감사',
   name:line('노경란','No Gyeongran'),passport:'감사실 0017',born:'1961.08.20',
   slip:line('번호 | A-01\n시각 | 01:29\n인원 | 1명\n용무 | 06번 결재 기록 감사','No. | A-01\nTime | 01:29\nCount | 1\nPurpose | Audit of booth 06 rulings'),
-  first:line('감사실 노경란입니다. 본인이 찍은 기록, 확인하겠습니다. 틀린 게 있으면 지금 말씀하세요.','No Gyeongran, Audit. I’m checking the rulings you stamped. If anything is wrong, say so now.'),
   questions:[
     q('why','왜 이 시간에 감사를 하시죠?','Why an audit at this hour?','낮에 읽으면 숫자가 맞아요. 밤에 읽으면 한 줄이 달라지고요. 그래서 밤에 왔습니다.','In daylight the numbers agree. At night one line is different. So I came at night.'),
     q('wrong','이 중에 한 줄이 제 기록과 다릅니다.','One of these lines isn’t mine.','어느 줄입니까? …정정하시겠어요? 저는 숫자만 봅니다. 본 사람은 심사관님이고요.','Which one? …Do you want it corrected? I only see numbers. You’re the one who saw them.','ledger6',true),
@@ -95,8 +91,7 @@ const couple={
   name:line('강태오','Kang Taeo'),passport:'H 781104',born:'1978.11.04',
   // A signature left standing on night 5 finds another couple to stand behind.
   rows:[{seat:'10A',role:'human'},{seat:'10B',role:'human',name:line('윤세미','Yun Semi'),face:'semi'},
-    {seat:'27B',role:'cling',any:true,if:'@proxy27',name:line('성명 미입력','No name')}],
-  first:line('여권이요? 아까 드렸는데. …아, 그건 제 거고, 이건. 아니, 잠깐만요.','Passports? I gave you those. …Oh, that’s mine, and this is. No, wait.'),
+    {seat:'27B',role:'cling',any:'~ink|~ask',if:'@proxy27',name:line('성명 미입력','No name')}],
   questions:[
     q('swap','여권 사진이 서로 바뀌었는데요.','Your passport photos are swapped.','(윤세미) 봐, 내가 자기 가방에 넣지 말랬지. (강태오) 자기가 넣었잖아. (둘 다 웃음을 참는다)','(Semi) See, I told you not to put them in your bag. (Taeo) You put them there. (Both are trying not to laugh.)','slipscan',true),
     q('where','어디 다녀오세요?','Where have you been?','신혼여행이요. 사흘 내내 싸웠어요. 비 와서. 근데 재밌었어요.','Honeymoon. We fought for three days because it rained. It was fun, though.'),
@@ -108,7 +103,7 @@ const couple={
     doc('prints','지문 대조','Fingerprint comparison','10A | 강태오 본인\n10B | 윤세미 본인\n여권 | 둘 다 진본','10A | Kang Taeo, confirmed\n10B | Yun Semi, confirmed\nPassports | both genuine',{src:'prints'}),
     doc('lost','유실물 접수','Lost property entry','품목 | 반지 1개\n장소 | 비행기 세면대\n새긴 글자 | T♥S\n시각 | 01:33','Item | 1 ring\nPlace | aircraft washroom\nEngraved | T♥S\nTime | 01:33')
   ],
-  acts:[deed('ringback','반지를 찾아 돌려주기','Give the ring back','반지 인계','Ring returned','품목 | 반지 1개\n받은 사람 | 강태오\n비고 | 끼우다가 떨어뜨려서 셋이 같이 찾음','Item | 1 ring\nReceived by | Kang Taeo\nNote | dropped it putting it on. All three of you looked for it',{needs:['lost','ring'],on:'lost',src:'object',sets:[{flag:'ring'}]})],
+  acts:[deed('ringback','반지를 찾아 돌려주기','Give the ring back','반지 인계','Ring returned','품목 | 반지 1개\n받은 사람 | 강태오\n비고 | 끼우다가 떨어뜨려서 셋이 같이 찾음','Item | 1 ring\nReceived by | Kang Taeo\nNote | dropped it putting it on. All three of you looked for it',{needs:'lost',on:'lost',src:'object',sets:[{flag:'ring'}]})],
   cam:line('두 사람이 여권 두 개를 서로에게 건네고, 다시 건넨다.\n인원 | 2명\n감지선 | 2건','Two people pass two passports back and forth, and back again.\nCount | 2\nSensor | 2'),
   cam2:line('두 사람이 여권 두 개를 건네고, 다시 건넨다. 세 번째 손이 받으려고 기다리는 것처럼 매번 한 박자 비운다.\n인원 | 2명\n감지선 | 3건','The two of them pass the passports back and forth. Each time there’s a pause, as if for a third hand.\nCount | 2\nSensor | 3'),
   links:[
@@ -133,8 +128,7 @@ const seomungi={
   name:line('서문기','Seomun Gi'),passport:'직원 0006',born:'1955.01.06',
   rows:[{seat:'06',role:'spirit'}],
   slip:line('번호 | 06\n시각 | 02:08\n인원 | 1명\n용무 | 06번 심사관 교대','No. | 06\nTime | 02:08\nCount | 1\nPurpose | Relieving officer, booth 06'),
-  first:line('수고하십니다. 06번 교대하러 왔습니다. …벌써 앉아 계시네.','Good evening. I’m here to relieve booth 06. …Oh. You’re already sitting there.'),
-  handover:['duty03','lastseal'],
+  handover:['duty03','lastseal|seal19'],
   questions:[
     q('lastseal','마지막으로 찍은 도장이 뭡니까?','What was the last thing you stamped?','열아홉 장이요. 비가 너무 와서, 줄 세우기 미안해서 미리 찍어 뒀어요. 오면 바로 들어가시라고. …안 오시더라고.','Nineteen slips. It was pouring. I didn’t want them to queue, so I stamped them ahead of time. So they could walk right in. …They never came.','',true),
     q('where','그러고 어디로 가셨어요?','Where did you go then?','마중이요. 우산 하나 들고 활주로 끝까지. 거기 아무도 없으면 돌아오려고 했는데, 아직 덜 갔나 봐요.','To meet them. I took an umbrella and walked to the end of the runway. I meant to turn back if no one was there. I guess I haven’t got to the end yet.'),
@@ -161,7 +155,6 @@ const seomungi={
 const seal={
   id:'seal',face:'jinu',time:'02:30',seat:'13E',booking:'C0PY6',role:'threat',
   name:line('목진우','Mok Jinu'),passport:'H 060606',born:'1968.06.06',
-  first:line('허가는 이미 받았는데요. 여기요. 당신 도장으로요.','I’ve already been admitted. Look. It’s your stamp.'),
   questions:[
     q('when','언제 받으셨어요?','When did you get this?','조금 이따가요. 두 시 사십일 분에. 그때 찍어 주셨잖아요. 찍어 주실 거잖아요.','A little later. At 2:41. You stamped it then. You’re going to stamp it.','visa6',true),
     q('who','도장을 찍은 사람 얼굴이 기억나요?','Do you remember the face of whoever stamped it?','네. 지금 그 표정이었어요.','Yes. It had that same expression.'),
@@ -192,12 +185,13 @@ const seal={
 const journalist={
   id:'journalist',face:'jihunpyo',time:'02:49',seat:'05C',booking:'P8Q8R',
   name:line('표지훈','Pyo Jihun'),passport:'H 730718',born:'1973.07.18',
-  first:line('이 창구를 지나간 사람들 얘기를 모으고 있어요. 얼굴은 기억 못 해도, 뭘 물어봤는지는 다들 기억하더라고요.','I’m collecting stories from people who came through this booth. None of them remember your face. They all remember what you asked.'),
   questions:[
     q('quote','누구를 만나셨어요?','Who have you talked to?',s=>{
-      const met=pick(s,2,r=>r.left.length&&r.asked.length&&!r.breach&&!r.harm);
+      const out=r=>r.left.length&&!r.breach&&!r.harm, met=pick(s,2,r=>out(r)&&r.asked.length), saw=pick(s,2,out);
       return met.length?line(met.map(r=>r.name[0]+' 씨요. “‘'+r.asked[0][0]+'’ 하고 묻더라고요.” 그러시던데요.').join('\n'),
         met.map(r=>r.name[1]+'. “They asked me, ‘'+r.asked[0][1]+'’” was how it went.').join('\n')):
+        saw.length?line(saw.map(r=>r.name[0]+' 씨요. “아무것도 안 물어보고 여권만 돌려주더라고요.” 그러시던데요.').join('\n'),
+          saw.map(r=>r.name[1]+'. “They didn’t ask me a thing. Just handed back my passport.”').join('\n')):
         line('아무도 못 만났어요. 이 창구로 나온 사람을 찾을 수가 없었거든요. 그래서 왔습니다.','No one. I couldn’t find a single person who’d come out through this booth. That’s why I’m here.');
     },undefined,'',true),
     q('voices','녹음기에 여러 사람 목소리가 있네요.','There are a lot of voices on that recorder.','취재 테이프예요. 다 허락받은 거고요. 틀어 드릴까요? 제 목소리가 제일 별로예요.','Interview tapes. I have consent for all of them. Want to hear? Mine’s the worst voice on there.','tapes'),
@@ -227,7 +221,6 @@ const quitting={
   id:'quitting',face:'doyun',time:'03:24',seat:'S-05',booking:'직원',
   name:line('강도윤','Kang Doyun'),passport:'직원 0205',born:'1973.10.10',
   slip:line('번호 | S-05\n시각 | 03:24\n인원 | 1명\n용무 | 직원 통로 · 퇴직','No. | S-05\nTime | 03:24\nCount | 1\nPurpose | Staff passage, resigning'),
-  first:line('그만두려고요. 이거 놓고 가겠습니다. …확인 안 해 주셔도 됩니다.','I’m quitting. I’ll leave this here. …You don’t have to confirm.'),
   questions:[
     q('sheet','이 종이, 뭡니까?','What is this paper?','2003년 퇴근부 원본이요. 서 선배 퇴근 도장, 제가 찍었습니다. 잠깐 나간 줄 알고요. 혼날까 봐요. 그래서 아무도 안 찾았습니다.','The original sign-out sheet from 2003. I stamped him out. I thought he’d just stepped away. I didn’t want him in trouble. So no one ever looked.','',true),
     q('harin','하린이한테는 뭐라고 하실 거예요?','What will you tell Harin?',[when('@harin','어제 전화했다면서요. …걔가 그러더라고요. 아빠, 미안한 거 있으면 확인하지 말고 말을 하라고.','I heard she called you. …She told me, Dad, if you’re sorry about something, don’t confirm it. Say it.'),
@@ -283,7 +276,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:3,cue:'lamp',level:1},{at:5,cue:'knock',level:2}],
-  roster:[badge,auditor,couple,seomungi,seal,journalist,quitting],
+  roster:sit([badge,auditor,couple,seomungi,seal,journalist,quitting],desk),
   close:[
     when('^seal+breach','서랍 속 도장이 말라 있다. 오늘 일곱 번 찍었는데, 인주를 묻힌 자국이 없다.','The stamp in your drawer is dry. You used it seven times tonight, but there’s no trace of ink.'),
     when('@sealCopy','근무 일지에 내일 날짜가 벌써 적혀 있다. 당신 글씨다.','Tomorrow’s date is already in the journal. In your handwriting.'),

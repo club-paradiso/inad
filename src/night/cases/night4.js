@@ -1,10 +1,10 @@
 // Night 4 · 2008.11.13 · The leaking terminal
-import {line,q,doc,match,when,deed} from '../lines.js';
+import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import desk from './desk4.js';
 
 const exam={
   id:'exam',face:'junseo',time:'01:05',seat:'22D',booking:'X1M08',
   name:line('하준서','Ha Junseo'),passport:'H 920611',born:'1990.06.11',
-  first:line('여덟 시 십 분까지 고사장에 들어가야 돼요. 저 여기서 자면 안 돼요?','I have to be in the exam hall by 8:10. Can’t I just sleep here?'),
   questions:[
     q('late','왜 이 시간에 왔어요?','Why so late?','섬에는 고사장이 없어서요. 어제 낮 비행기였는데 바람 때문에 계속 밀렸어요. 공항에서 모의고사 두 회 풀었어요.','There’s no exam hall on our island. My flight was yesterday noon, but the wind kept pushing it. I did two mock tests at the gate.'),
     q('bag','뭐 챙겨 왔어요?','What did you bring?','수험표, 컴퓨터용 사인펜, 초콜릿 네 개. 엿은 할머니가 주셨는데 이 빠질까 봐 안 먹었어요.','Admission slip, marker pen, four chocolates. Gran gave me sticky taffy for luck, but I’m scared it’ll pull a tooth.','',true),
@@ -31,7 +31,6 @@ const late={
   id:'late',face:'jiho',time:'01:26',seat:'11F',booking:'S0301',
   name:line('맹지호','Maeng Jiho'),passport:'H 610225',born:'1964.02.25',
   rows:[{seat:'11F',role:'spirit'}],
-  first:line('연착이 좀 심했네요. 지금 열 시 오십 분쯤 됐죠?','That was quite a delay. It’s about ten to eleven, isn’t it?'),
   handover:['basedate'],
   questions:[
     q('bus','밖에서는 뭘 타고 가세요?','How are you getting home?','막차가 열한 시 이십 분이에요. 뛰면 돼요. 저 다리는 빨라요.','Last bus is at 11:20. I can make it if I run. I’m quick.'),
@@ -43,7 +42,7 @@ const late={
     doc('flight','운항 대장','Flight register','편명 | HS 080\n예정 | 2003.11.10 22:50\n도착 | 2008.11.13 01:19\n날씨 | 도착 시각 비 없음, 기체는 젖음','Flight | HS 080\nDue | 2003.11.10 22:50\nArrived | 2008.11.13 01:19\nWeather | no rain at arrival, aircraft wet'),
     doc('fare','종이 표','Paper ticket','편명 | HS 080\n날짜 | 2003.11.10\n운임 | 41,000원\n항공사 | 해솔항공, 2004년 폐업','Flight | HS 080\nDate | 2003.11.10\nFare | 41,000 won\nAirline | Haesol Air, closed 2004')
   ],
-  acts:[deed('basedate','접수표의 기준일을 본인과 함께 고치기','Correct the base date with him','기준일 정정서','Base date correction','고치기 전 | 2003.11.10\n고친 뒤 | 2008.11.13\n서명 | 맹지호, 서명에 4분 걸림\n비고 | 시계를 풀어 창구에 맡김','Before | 2003.11.10\nAfter | 2008.11.13\nSignature | Maeng Jiho, took four minutes\nNote | took off his watch and left it at the booth',{needs:['today','flight'],on:'flight',src:'desk'})],
+  acts:[deed('basedate','접수표의 기준일을 본인과 함께 고치기','Correct the base date with him','기준일 정정서','Base date correction','고치기 전 | 2003.11.10\n고친 뒤 | 2008.11.13\n서명 | 맹지호, 서명에 4분 걸림\n비고 | 시계를 풀어 창구에 맡김','Before | 2003.11.10\nAfter | 2008.11.13\nSignature | Maeng Jiho, took four minutes\nNote | took off his watch and left it at the booth',{needs:['flight','today|fare'],on:'flight',src:'desk'})],
   cam:line('승객의 어깨에서 물이 떨어진다. 발밑은 말라 있다.\n인원 | 1명\n감지선 | 1건','Water runs off his shoulders. The floor beneath him is dry.\nCount | 1\nSensor | 1'),
   hazards:[{if:'!basedate',held:['harm']}],
   links:[
@@ -64,7 +63,6 @@ const clock={
   id:'clock',face:'jeongho',time:'01:48',seat:'S-41',booking:'작업',
   name:line('탁정호','Tak Jeongho'),passport:'N 411130',born:'1941.11.30',
   slip:line('번호 | S-41\n시각 | 01:48\n인원 | 1명\n용무 | 작업자 출입 · 중앙 시계','No. | S-41\nTime | 01:48\nCount | 1\nPurpose | Contractor, main clock'),
-  first:line('이 공항 시계가 전부 두 시 팔 분에 서요. 내 탓은 아니고, 나는 고치는 사람이오.','Every clock in this airport stops at 2:08. Not my doing. I’m the one who fixes them.'),
   questions:[
     q('since','언제부터 멈췄어요?','Since when?','2003년 11월 10일. 그날 처음 섰어요. 부품은 멀쩡해. 시계가 고장 난 게 아니라 그 시간이 고장 난 거지.','November 10, 2003. That was the first time. The parts are fine. It isn’t the clock that’s broken, it’s the hour.'),
     q('three','가방 속 시계 세 개는요?','What about the three clocks in your bag?','증거요. 말로 하면 다들 나를 고치려고 들거든.','Proof. When I just tell people, they try to fix me instead.','',true),
@@ -90,7 +88,6 @@ const clock={
 const mirror={
   id:'mirror',face:'hagyeong',time:'02:05',seat:'07F',booking:'R4R4R',
   name:line('류하경','Ryu Hagyeong'),passport:'H 833007',born:'1979.10.07',
-  first:line('유리에 비친 제가, 방금 저보다 먼저 고개를 돌렸어요.','My reflection just turned its head before I did.'),
   questions:[
     q('hand','여권을 왼손으로 옮겨 보시겠어요?','Would you move the passport to your left hand?','(여행객이 손을 바꾼다. 유리 속에서는 이미 바꿔 들고 있다)','(The traveler switches hands. In the glass, it’s already been switched.)','',true),
     q('since','언제부터 그랬어요?','When did it start?','이 옆 통로로 들어오면서요. 화장실 거울에서는 멀쩡했는데, 여기 유리만요.','When I came in along that side corridor. The washroom mirror was fine. It’s only this glass.'),
@@ -121,7 +118,6 @@ const mirror={
 const survivor={
   id:'survivor',face:'taesik',time:'02:24',seat:'15C',booking:'N0V10',
   name:line('권태식','Kwon Taesik'),passport:'H 500815',born:'1950.08.15',
-  first:line('제가 죽은 걸로 나오죠? 압니다. 올 때마다 그래요.','It says I’m dead, doesn’t it? I know. Happens every time.'),
   questions:[
     q('alive','그럼 어떻게 여기 계시죠?','Then how are you here?','법원까지 가서 살려 놨는데 여기 기계만 몰라요. 혈압약 먹는 귀신 봤어요?','I went to court to get my life back, but your machine never heard. Ever seen a ghost on blood pressure pills?','',true),
     q('why','왜 해마다 오세요?','Why do you come every year?','자리 값 하러요. 여기 바다에 대고 고맙다고 한마디 하고 갑니다. 그분이 들으실까 싶어서.','To pay for my seat. I go say thank you to the sea. In case she can hear it.'),
@@ -151,8 +147,7 @@ const manifest={
   name:line('오세라','Oh Sera'),passport:'HS 0412',born:'1976.04.12',
   rows:[{seat:'C-02',role:'spirit'}],
   slip:line('번호 | C-02\n시각 | 02:46\n인원 | 1명 (뒤에 열아홉)\n편명 | HS 082','No. | C-02\nTime | 02:46\nCount | 1 (nineteen behind)\nFlight | HS 082'),
-  first:line('열아홉 분 모두 앉아 계십니다. 문만 열어 주시면 됩니다.','All nineteen are seated. We just need the door opened.'),
-  handover:['manifest19','stampedfirst'],
+  handover:['manifest19','stampedfirst|arrive'],
   questions:[
     q('who','누구시죠?','Who are you?','해솔항공 객실 승무원입니다. 착륙 준비하겠습니다. …아직 착륙은 안 했고요.','Cabin crew, Haesol Air. Preparing for landing. …We haven’t landed yet.'),
     q('stampedfirst','도착도 안 했는데 도장이 먼저 찍혔네요.','The stamps came before the plane did.','네. 저희는 이미 입국했어요, 서류로는. 그래서 아무도 찾으러 안 와요.','Yes. On paper, we’ve already entered. That’s why nobody comes looking.','manifest19',true),
@@ -180,7 +175,6 @@ const locker={
   id:'locker',face:'sunim',time:'03:18',seat:'S-02',booking:'직원',
   name:line('배순임','Bae Sunim'),passport:'직원 0102',born:'1954.09.17',
   slip:line('번호 | S-02\n시각 | 03:18\n인원 | 1명\n용무 | 직원 통로 · 보관함 이동','No. | S-02\nTime | 03:18\nCount | 1\nPurpose | Staff passage, moving lockers'),
-  first:line('선생님. 짐은 거짓말 안 해요. …제가 했어요.','Bags don’t lie, officer. …I did.'),
   questions:[
     q('what','뭘 숨기셨어요?','What did you hide?','해솔에서 가져온 보관함이요. 내일 폐기라 오늘 옮기려고요. 주인들한테 돌려준 적이 없어요. 돌려줄 사람이 없어서.','The lockers from Haesol. They’re being scrapped tomorrow, so I’m moving them tonight. I never gave them back. There was no one to give them to.'),
     q('brother','배순호 씨가 누구죠?','Who is Bae Sunho?','…동생이요. 082편 부기장. 걔 모자가 저 안에 있어요. 그걸 신고하면 폐기장으로 간대서.','…My brother. First officer on 082. His cap is in there. If I report it, it goes to the scrapyard.','staff',true),
@@ -247,7 +241,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:3,cue:'lamp',level:1},{at:6,cue:'knock',level:2}],
-  roster:[exam,late,clock,mirror,survivor,manifest,locker],
+  roster:sit([exam,late,clock,mirror,survivor,manifest,locker],desk),
   close:[
     when(['@box06'],'모자 안쪽에 이름이 두 개 적혀 있다. 배순호. 그 옆에 작게, 누나 것 아님.','Two lines are written inside the cap. Bae Sunho. And smaller, beside it: not my sister’s.'),
     when('^locker=admit','아침, 폐기 트럭이 빈 채로 돌아간다. 기사가 서류를 두 번 본다.','In the morning the scrap truck leaves empty. The driver reads the paperwork twice.'),

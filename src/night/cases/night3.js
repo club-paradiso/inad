@@ -1,10 +1,10 @@
 // Night 3 · 2008.11.12 · Calls before arrival
-import {line,q,doc,match,when,deed} from '../lines.js';
+import {line,q,doc,match,when,deed,sit} from '../lines.js';
+import desk from './desk3.js';
 
 const interp={
   id:'interp',face:'lan',time:'01:08',seat:'09A',booking:'K3M77',
   name:line('응우옌 티 란','Nguyen Thi Lan'),passport:'B 4471902',born:'1980.08.14',
-  first:line('저는 한국어 통역 필요 없습니다. 저는 한국어 통역 필요 없습니다.','I do not need a Korean interpreter. I do not need a Korean interpreter.'),
   questions:[
     q('why','무슨 일로 오셨어요?','What brings you here?','해진김 가공. 김 말립니다. 아침 여섯 시. 잘 부탁드립니다.','Haejin Seaweed. I dry seaweed. Six in the morning. I am in your care.'),
     q('again','방금 하신 말, 다시 해 주시겠어요?','Could you say that once more?','저는 한국어 통역 필요 없습니다. (손에 쥔 카드를 슬쩍 뒤집는다)','I do not need a Korean interpreter. (She sneaks a look at the back of a card.)','',true),
@@ -33,7 +33,6 @@ const interp={
 const courier={
   id:'courier',face:'yujeong',time:'01:22',seat:'04C',booking:'긴급',
   name:line('권유정','Kwon Yujeong'),passport:'H 550318',born:'1975.12.01',
-  first:line('이 상자, 네 시간 남았어요. 오래 안 걸리죠?','This box has four hours left. This won’t take long, will it?'),
   questions:[
     q('what','상자 안에 뭐가 들었죠?','What’s in the box?','각막 두 개요. 한 분 게 두 분한테 가요. 흔들면 안 되니까 저도 뛰면 안 되고요. 그게 제일 힘들어요.','Two corneas. One donor, two patients. I can’t shake it, so I can’t run. That’s the hardest part.'),
     q('who','누가 기다리고 있어요?','Who’s waiting for you?','해진의료원 안과요. 아이가 먼저예요. 아침에 눈 뜨면 엄마 얼굴부터 볼 거예요.','Ophthalmology at Haejin Medical. The child goes first. In the morning, the first thing they see will be their mother.'),
@@ -61,7 +60,6 @@ const double05={
   id:'double05',face:'doyun',time:'01:50',seat:'S-05',booking:'직원',
   name:line('강도윤','Kang Doyun'),passport:'직원 0205',born:'1973.10.10',
   slip:line('번호 | S-05\n시각 | 01:50\n인원 | 1명\n용무 | 직원 통로 · 휴식','No. | S-05\nTime | 01:50\nCount | 1\nPurpose | Staff passage, break'),
-  first:line('05번 강도윤입니다. 잠깐 바람 좀 쐬려고요. …왜 그렇게 보십니까.','Booth 05, Kang Doyun. Just stepping out for air. …Why are you looking at me like that?'),
   questions:[
     q('coffee','커피믹스 몇 봉 넣으세요?','How many coffee sticks do you use?','두 봉이요. 하린이가 하나만 넣으라고 하는데, 하나면 안 깹니다. 확인.','Two. My daughter says one. One doesn’t wake me up. Confirm.','',true),
     q('radio','방금 무전하셨어요?','Did you just radio me?','무전기는 05번 책상에 두고 왔는데요. …저 목소리, 저예요?','I left my radio on the desk. …That voice. Is that me?','voicelog|imposter',true),
@@ -93,7 +91,6 @@ const choir={
   id:'choir',face:'minu',time:'02:14',seat:'40A',booking:'G0G0G',
   name:line('도민우','Do Minu'),passport:'H 400001',born:'1970.01.01',
   rows:[{seat:'40A',role:'threat'},{seat:'40B',role:'threat',name:line('도민지','Do Minji')},{seat:'40C',role:'threat',name:line('도민서','Do Minseo')}],
-  first:line('저희는 / 합창단 / 이에요. (세 사람이 한 마디씩 나눠 말한다)','We are / the / choir. (The three of them share one sentence.)'),
   questions:[
     q('names','각자 성함을 말해 주세요.','Say your names, one at a time.','도민우. 도민지. 도민서. …맞죠? 맞죠? 맞죠?','Do Minu. Do Minji. Do Minseo. …Correct? Correct? Correct?'),
     q('sing','한 소절 불러 보시겠어요?','Would you sing me a line?','(화음이 없다. 세 목소리가 같은 음을 내고, 같은 숨에서 멈춘다)','(No harmony. Three voices hold one note and stop on one breath.)','',true),
@@ -104,7 +101,7 @@ const choir={
     doc('breath','대기선 생체 감지','Lane vital signs','인원 | 3명\n심박 | 1개\n들숨 | 4초마다 1회, 셋이 동시에','Count | 3\nHeartbeats | 1\nBreaths | once every 4 s, all three together',{src:'vitals'}),
     doc('sales','출발지 판매 원장','Departure ledger','좌석 | 40A · 40B · 40C\n상태 | 11.11 환불 완료\n탑승 | 게이트 기록 1건','Seat | 40A · 40B · 40C\nState | refunded Nov 11\nBoarded | 1 gate record')
   ],
-  acts:[deed('apart','셋을 떼어 놓고 같은 질문하기','Separate them and ask the same thing','분리 문답 기록','Separate interviews','40A | “물이 찼어요”\n40B | “물이 찼어요”\n40C | “물이 찼어요”\n시각 | 02:16:08, 세 칸 모두 같음\n방음 | 서로 들을 수 없음','40A | “The water came in”\n40B | “The water came in”\n40C | “The water came in”\nTime | 02:16:08 in all three rooms\nSoundproofing | they cannot hear each other',{needs:'names|sing',on:'breath',src:'interview'})],
+  acts:[deed('apart','셋을 떼어 놓고 같은 질문하기','Separate them and ask the same thing','분리 문답 기록','Separate interviews','40A | “물이 찼어요”\n40B | “물이 찼어요”\n40C | “물이 찼어요”\n시각 | 02:16:08, 세 칸 모두 같음\n방음 | 서로 들을 수 없음','40A | “The water came in”\n40B | “The water came in”\n40C | “The water came in”\nTime | 02:16:08 in all three rooms\nSoundproofing | they cannot hear each other',{needs:'names|sing|breath',on:'breath',src:'interview'})],
   cam:line('세 사람이 서 있다. 바닥 그림자는 가운데 하나뿐이다.\n인원 | 3명\n감지선 | 1건','Three people stand in line. Only the middle one has a shadow.\nCount | 3\nSensor | 1'),
   view:{seen:3,hits:1,shadows:[1]},
   links:[
@@ -124,8 +121,6 @@ const sisters={
   id:'sisters',face:'boksun',time:'02:35',seat:'12A',booking:'P5Y05',
   name:line('표복순','Pyo Boksun'),passport:'H 119340',born:'1938.04.17',
   rows:[{seat:'12A',role:'human'},{seat:'12B',role:'human',name:line('표복희','Pyo Bokhui'),face:'bokhui'}],
-  first:[when('@kimchi','동생 몫까지 제가 말해요. 얘는 손으로 하고요. 아, 김치 받았어요. 국물이 좀 비었더라.','I do the talking for us both. My sister uses her hands. Oh, we got the kimchi. Short on juice, though.'),
-    when('','동생 몫까지 제가 말해요. 얘는 손으로 하고요. 그나저나 여기가 김치 안 내준 창구죠?','I do the talking for us both. My sister uses her hands. By the way, isn’t this the booth that kept our kimchi?')],
   questions:[
     q('where','어디 다녀오세요?','Where have you been?','뭍에 시집간 막내네요. 얘가 이모할머니 된 기념으로다가.','Our youngest’s place on the mainland. My sister’s a great-aunt now.'),
     q('direct','동생분께 직접 여쭤봐도 될까요?','May I ask your sister directly?','(표복희가 종이에 쓴다) “언니는 말이 길어요. 저한테 물으면 빨라요.”','(Bokhui writes on paper) “My sister talks too much. Ask me, it’s faster.”','',true),
@@ -154,7 +149,6 @@ const sisters={
 const mother={
   id:'mother',face:'seoyeong',time:'02:52',seat:'08D',booking:'C1V44',
   name:line('민서영','Min Seoyeong'),passport:'H 727205',born:'1974.07.08',
-  first:line('우리 애가 왜 저기서 저를 불러요? 걔 지금 집에 있는데.','Why is my son calling me over the speakers? He’s at home.'),
   questions:[
     q('voice','아드님 목소리가 맞아요?','Is it really his voice?','똑같아요. 똑같은데… 얘는 지난주에 앞니가 빠졌거든요. 바람이 새야 되는데 안 새요.','Exactly his. Except… he lost his front teeth last week. It should whistle. It doesn’t.','pa',true),
     q('kid','아드님은 누구랑 있어요?','Who’s with him now?','애 아빠요. 자고 있을 거예요. 여섯 살이라 한번 자면 업어 가도 몰라요.','His father. He’ll be asleep. He’s six. You could carry him off and he’d never wake.'),
@@ -187,7 +181,6 @@ const repair={
   id:'repair',face:'boseok',time:'03:21',seat:'S-30',booking:'작업',
   name:line('황보석','Hwang Boseok'),passport:'N 560929',born:'1956.09.29',
   slip:line('번호 | S-30\n시각 | 03:21\n인원 | 1명\n용무 | 작업자 출입 · 통신','No. | S-30\nTime | 03:21\nCount | 1\nPurpose | Contractor, phone lines'),
-  first:line('전화선 보러 왔어요. 신고한 분이 구영선 씨라는데… 이분 이름이 왜 여기 있지.','I’m here about the phone line. The request is from Gu Yeongseon… Why would her name be on this?'),
   questions:[
     q('who','구영선 씨를 아세요?','You know Gu Yeongseon?','교환실 누님이요. 하루에 백 번을 “연결합니다” 하고, 꼭 한 박자 쉬었어요. 상대가 받았나 들어 보느라고.','She ran the exchange. A hundred times a day she’d say “Connecting you,” then wait a beat, to hear if they’d picked up.','',true),
     q('room','교환실이 어디 있죠?','Where is the exchange room?','없어요. 2004년에 제가 뜯었는데. 누님 의자까지 제 손으로 내렸어요. …누가 받아요, 그럼. 지금 그 전화를.','There isn’t one. I tore it out in 2004. I carried her chair down myself. …So who answers it now?','plan',true),
@@ -254,7 +247,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:2,cue:'lamp',level:2},{at:5,cue:'lamp',level:1}],
-  roster:[interp,courier,double05,choir,sisters,mother,repair],
+  roster:sit([interp,courier,double05,choir,sisters,mother,repair],desk),
   close:[
     when('^courier=admit','해진의료원에서 팩스가 왔다. “아이, 눈 떴습니다.” 보낸 시각 05:31.','A fax from Haejin Medical. “The child’s eyes are open.” Sent 05:31.'),
     when('','해진의료원에서 팩스가 왔다. “상자 받지 못함.” 그 아래 칸은 비어 있다.','A fax from Haejin Medical. “Box not received.” The next line is blank.')],

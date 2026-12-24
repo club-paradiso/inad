@@ -3,12 +3,17 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {nights} from '../tests/night/helpers/nights.js';
 import {investigate,compareAll,stamp,outcomes,endgame,playNight} from '../tests/night/helpers/players.js';
-import {current,met,permitted,seats,words} from '../src/night/engines/shift.js';
+import {current,met,permitted,readings,seats,words} from '../src/night/engines/shift.js';
 import {fresh,openNight,closeNight,nextDay} from '../src/night/engines/campaign.js';
 
 const flat=x=>String(x??'—').replace(/\s*\n\s*/g,' / ').replaceAll('|','·');
 const ko=v=>flat(Array.isArray(v)?v[0]:v);
 const names={admit:'허가',deny:'불허',hold:'격리·인계',split:'분리'};
+// How much a first-time officer is expected to need, for the design table only. The game never says.
+const pace={A:'없음',B:'한두 개면 충분',C:'자세히 볼 사건',D:'핵심 사건'};
+const states=Object.fromEntries(Object.entries(readings).map(([k,v])=>[k,v[0]]));
+const devices=c=>Object.entries(c.bio).flatMap(([id,v])=>(Array.isArray(v)?v:[v]).filter(x=>x.state||x.body).map(x=>
+  `${id==='finger'?'지문':'얼굴'} ${states[x.state||'ok']}${x.if?' ('+ko(list(x.if).join(', '))+')':''} — ${x.body?ko(Array.isArray(x.body[0])||typeof x.body[0]==='string'?x.body:x.body.at(-1).text):''}`));
 const list=v=>v===undefined?[]:Array.isArray(v)?v:[v];
 // `^id=mode` reads an earlier passenger, `@flag` an earlier night or case.
 const conditions=c=>JSON.stringify(c,(k,v)=>typeof v==='function'?v.toString():v);
@@ -40,8 +45,12 @@ while(nextDay(save)<=7){
     total++;
     out.push(`### ${order.get(c.id)} ${ko(c.name)} \`${c.id}\``,'',
       `- 진실: ${truth}`,
-      `- 첫 대사: ${ko(words(c.first,s))}`,
-      `- 질문: ${c.questions.map(q=>ko(q.title)+(q.needs?` (${ko(list(q.needs).join(', '))} 확인 후)`:'')).join(' / ')}`,
+      `- 면담: ${pace[c.pace]}`,
+      `- 묻지 않아도 보이는 것: ${ko(words(c.look,s))}`,
+      `- 먼저 하는 말: ${ko(words(c.first,s))}`,
+      `- 기본 질문의 답: ${c.questions.filter(q=>q.basic).map(q=>ko(words(q.body,s))).join(' · ')}`,
+      ...(c.bio?[`- 지문·얼굴: ${devices(c).join(' / ')}`]:[]),
+      `- 더 물을 수 있는 것: ${c.questions.filter(q=>!q.basic).map(q=>ko(q.title)+(q.needs?` (${ko(list(q.needs).join(', '))} 확인 후)`:'')).join(' / ')}`,
       `- 자료: ${(c.files||[]).map(f=>ko(f.title)).join(' / ')||'접수표·명단·영상'}`,
       ...(c.acts?.length?[`- 조치: ${c.acts.map(a=>ko(a.label)).join(' / ')}`]:[]),
       `- 서로 맞대면 말이 바뀌는 기록: ${[...c.links,...(c.linksPlus||[])].map(l=>l.a+'×'+l.b).join(', ')}`,
