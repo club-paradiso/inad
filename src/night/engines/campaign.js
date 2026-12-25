@@ -20,7 +20,11 @@ export function leave(s){
 // Everything remembered at the start of a night. Later nights win.
 export function carryInto(save,day){
   const flags={}, past={};
-  for(const n of save.nights)if(n.day<day){Object.assign(flags,n.out.flags);Object.assign(past,n.out.past);}
+  for(const n of save.nights)if(n.day<day){
+    Object.assign(flags,n.out.flags);Object.assign(past,n.out.past);
+    // A choice on the way home cannot alter the night that just ended.
+    if(n.stayed===true)flags['wait'+n.day]=true;
+  }
   return {flags,past,revised:day>=save.revisedFrom};
 }
 export const nextDay=save=>Math.min(LAST_NIGHT+1,save.nights.length+1);
@@ -40,15 +44,20 @@ export function hold(save,s){
   if(s.trial)return save;
   return {...save,run:{day:s.day,level:s.start.level,events:s.events}};
 }
-export function closeNight(save,s){
+export function closeNight(save,s,interactive=false){
   if(s.trial||s.phase!=='end'||save.nights.some(n=>n.day===s.day))return save;
   const night={day:s.day,level:s.start.level,events:s.events,out:leave(s)};
   const end=finale(s);
-  return {...save,nights:[...save.nights,night],run:null,
+  return {...save,nights:[...save.nights,night],run:null,pending:interactive&&nightOf(s).fork?s.day:0,
     endings:end&&!save.endings.includes(end.id)?[...save.endings,end.id]:save.endings};
 }
+// No new event in the shift stream. Reloading at the stop still offers both choices.
+export function depart(save,stayed){
+  if(!save.pending||save.run||save.pending!==save.nights.length)return save;
+  return {...save,pending:0,nights:save.nights.map(n=>n.day===save.pending?{...n,stayed}:n)};
+}
 // Start one night over. Every later night depended on it, so those go too.
-export const rewind=(save,day)=>({...save,revisedFrom:Math.min(day,save.revisedFrom??day),nights:save.nights.filter(n=>n.day<day),run:null});
+export const rewind=(save,day)=>({...save,pending:0,revisedFrom:Math.min(day,save.revisedFrom??day),nights:save.nights.filter(n=>n.day<day),run:null});
 
 // A finished night, rebuilt for reading or practice. Null when its content has changed since.
 export function recall(save,day){
@@ -94,5 +103,6 @@ export function readable(v){
   // Freeze the transcript rule for nights already started under the original v1 rules.
   const revisedFrom=v.revisedFrom??(v.run?.day??v.nights.length)+1;
   if(!Number.isInteger(revisedFrom)||revisedFrom<1||revisedFrom>LAST_NIGHT+1)return null;
+  if(v.pending&&(v.run||v.pending!==v.nights.length||v.pending>=LAST_NIGHT))return null;
   return ok&&run?{...v,revisedFrom,endings:Array.isArray(v.endings)?v.endings:[]}:null;
 }

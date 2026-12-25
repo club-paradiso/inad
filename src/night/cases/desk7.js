@@ -47,7 +47,7 @@ export default {
     basic:[line('퇴근이요. 할 수 있으면요.','To go home. If I can.'),line('다섯 해 걸렸네요.','It’s taken five years.'),line('집이요. 길은 기억나요.','Home. I still know the way.')],
     bio:{finger:{state:'prior',body:line('이전 기록 | 06번 서문기, 근무 중\n근무 시간 | 43,877시간','Earlier record | Seomun Gi, booth 06, on duty\nHours worked | 43,877')}}},
   self:{pace:'D',staff:true,
-    first:line('수고하셨습니다. 이제 저만 나가면 됩니다.\n(두 사람이 같은 목소리로 동시에 말한다)','Good work tonight. I’m the last one out.\n(Two people say it at once, in the same voice.)'),
+    first:line("“기사님한테 저 혼자라고 하세요.”\\n두 사람이 동시에 내 목소리로 말한다.","“Tell the driver it’s just me.”\\nBoth speak in my voice."),
     look:line('두 사람이 같은 직원증을 내민다. 둘 다 이번 주에 만난 사람들 이름을 낮게 외우고 있다.','Two people hold out the same staff card. Both are murmuring the names of everyone from this week.'),
     basic:[as('why','A “집에 가려고요.”\nB “집에 가려고요.”\n(한 박자 뒤, 둘 다 당신을 본다)','A: “To go home.”\nB: “To go home.”\n(A beat later, both of them look at you.)')],
     bio:{finger:{state:'prior',focus:'same',body:line('등록 | 2명\n이전 기록 | 둘 다 06번 심사관','Registered | 2 people\nEarlier record | both match the officer at booth 06')},

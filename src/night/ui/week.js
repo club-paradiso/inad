@@ -22,19 +22,22 @@ function opening(){
 function closing(){
   const s=app.book, n=nightOf(s), r=s.history.at(-1);
   return `${hall()}${head()}<section class="between-nights dawn"><div class="sheet">
+    ${n.fork?`<h1 style="display:flex;align-items:center;background:#ead298;border:1px solid;padding-left:4%;font:700 1.2rem var(--mono)">
+      <b><span>${dayName(n.day)} · HJX</span>05:48　${t('직원 통근','Staff bus')}</b>
+      <b style="margin-left:auto;border-left:2px dashed;padding:12px 5%;font-size:2rem">06</b></h1>`:`
     <small>${n.date} &nbsp; 05:48　·　${t('근무 종료','End of shift')}</small>
-    <h1><span>${dayName(n.day)}</span>${tr(n.title)}</h1>
+    <h1><span>${dayName(n.day)}</span>${tr(n.title)}</h1>`}
     ${n.receipt?`<p class="custody">${tr(words(n.receipt,s,r))}</p>`:''}
     <p>${tr(words(n.close,s,r))}</p><p>${tr(words(n.closeMore,s,r))}</p>
-    <div class="row">${btn('tomorrow',t('다음 밤으로','To the next night')+arrow(),'gold primary')}${btn('journal',t('오늘 일지 읽기','Read tonight’s journal'),'ghost')}</div>
-    <div class="choice">${btn('home',t('제목 화면','Title screen'),'ghost')}</div>
+    <div class="row">${n.fork?btn('tomorrow',tr(n.fork[0]),'ghost')+btn('tomorrow:wait',tr(n.fork[1]),'ghost'):btn('tomorrow',t('다음 밤으로','To the next night')+arrow(),'gold primary')}</div>
+    <div class="choice">${btn('journal',t('오늘 일지','Journal'),'ghost')}${btn('home',t('제목 화면','Title screen'),'ghost')}</div>
   </div></section>`;
 }
 // The seventh morning. The last thing the player does is one plain action, then the week answers.
 function last(){
   const s=app.book, end=finale(s);
   return `${hall()}<section class="epilogue week ${app.ui?.acted?"acted":""}"><div class="final-art" style="background-image:url(art/end/${end.art}.webp)"></div><div class="close-text"><small>05:48 &nbsp; / &nbsp; HJX</small><h1>${tr(end.title)}</h1><p>${tr(end.body)}</p>
-  ${app.ui?.acted?`<p class="after-act">${tr(end.reply)}</p><p>${t('남은 피해','Unresolved harm')} ${s.flags.harms??s.carry.flags.harms??0} · ${t('남은 침투','Unresolved breaches')} ${s.flags.breachs??s.carry.flags.breachs??0}</p><ul class="coda">${coda(s).map(l=>`<li>${tr(l)}</li>`).join('')}</ul>
+  ${app.ui?.acted?`<p class="after-act">${tr(end.reply)}</p><ul class="coda">${coda(s).map(l=>`<li>${tr(l)}</li>`).join('')}</ul>
     <div class="row">${btn('journal',t('마지막 일지','Last journal'),'ghost')}${btn('records',t('근무 기록','Records')+arrow(),'gold')}</div>`:btn('final',tr(end.act)+arrow(),'gold')}</div></section>`;
 }
 

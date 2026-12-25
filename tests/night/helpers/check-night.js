@@ -40,6 +40,7 @@ export function checkNight(night,world){
   if(!night.date?.match(/^2008\.11\.\d\d$/)||Number(night.date.slice(-2))!==night.day+9)say('date',night.date);
   for(const key of ['title','open','openMore'])text(key,night[key]);
   if(!night.final){text('close',night.close);text('closeMore',night.closeMore);}
+  night.fork?.forEach((v,i)=>text('departure '+i,v));
   night.memo.forEach((m,i)=>text('memo '+i,m));
   for(const m of night.moments||[]){
     cond('moment '+m.at,m.if,[],[]);
@@ -142,6 +143,7 @@ export function worldOf(nights){
   const flags=new Set(['harms','breachs']), cases=new Map();
   const collect=list=>{for(const m of list||[]){if(m.flag)flags.add(m.flag);if(m.add)flags.add(m.add[0]);}};
   for(const n of nights){
+    if(n.fork)flags.add('wait'+n.day);
     for(const c of n.roster){
       const rows=typeof c.rows==='function'?c.rows({carry:{past:{},flags:{}},flags:{}}):c.rows;
       if(cases.has(c.id))cases.set('duplicate:'+c.id,{});

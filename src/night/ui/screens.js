@@ -11,7 +11,7 @@ import {LAST_NIGHT,nextDay,finished} from '../engines/campaign.js';
 
 export function title(){
   const short=app.short.value, save=app.week.value;
-  const day=save?.run?.day||(save?nextDay(save):1), over=save&&finished(save);
+  const day=save?.pending||save?.run?.day||(save?nextDay(save):1), over=save&&finished(save);
   const going=save&&(save.nights.length||save.run);
   const main=over?t('근무 기록 보기','Read your record'):going?t(`${day}일차 이어하기`,`Continue night ${day}`):t('첫 근무 시작','Start your first shift');
   const adoptable=!going&&short?.phase==='end';
@@ -20,7 +20,7 @@ export function title(){
       ${logo}<div class="subtitle">NIGHT SHIFT</div>
       <div class="episode">${going&&!over?dayName(day)+' &nbsp; / &nbsp; '+tr(titles[day-1]):t('일곱 밤, 마흔여덟 건의 심사','SEVEN NIGHTS, 48 CASES')}</div>
     </div>
-    <div class="slogan">${t('어제 내가 입국시킨 사람이','The person I let in yesterday')}<br>${t('오늘 내 도장을 들고 출근했다.','came to work today with my stamp.')}</div>
+    <div class="slogan">${t('“06번, 두 분 다 타셨어요?”','“Both of you from booth 06 aboard?”')}<br>${t('오늘 06번 근무는 나 혼자다.','I worked that booth alone.')}</div>
     <div class="menu">
       <div class="launch">${btn(over?'records':'campaign',main+arrow(),'gold primary')}</div>
       <div class="launch minor">

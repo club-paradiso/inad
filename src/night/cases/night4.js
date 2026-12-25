@@ -216,7 +216,9 @@ export default {
     when('@kidTook','민서영의 남편이 아이 손을 잡고 도착장에 앉아 있다. 아이가 스피커를 올려다보며 웃는다.','Min Seoyeong’s husband sits in arrivals holding their son’s hand. The boy looks up at the speaker and smiles.'),
     when('@choirIn','안내방송 뒤에 짧은 합창이 붙는다. 기계실에서는 원래 그랬다고 한다.','A few bars of singing now follow every announcement. The machine room says it was always like that.'),
     when('','비 예보는 없었다. 그런데 중앙 시계 밑에 양동이가 세 개 놓여 있다.','No rain was forecast. There are three buckets under the main clock anyway.')],
-  openMore:line('이 공항은 물이 새지 않는다. 물이 새던 곳은 오 년 전에 문 닫은 해솔공항이다. 오늘은 날짜를 볼 것. 날짜가 다른 사람과 날짜가 틀린 사람은 다르다.','This airport doesn’t leak. The one that leaked was Haesol, which closed years ago. Tonight, watch the dates. A person with two dates and a person with the wrong one are not the same.'),
+  openMore:[
+    when("@wait3","어제 열아홉까지 셌을 때 서문기 씨가 물었다. “그 사람들한테 뭐라고 해요? 제가 다 도착했다고 해 놨는데.”","When I got to nineteen, Seomun asked, “What do I tell them? I said everyone had arrived.”"),
+    when("","인사과에 서문기 씨를 찾는다고 했더니 팩스가 왔다. 2003년 11월 당직표. 06번 서문기.","Personnel faxed me an old duty roster when I asked about Seomun. November 2003. Booth 06, Seomun Gi.")],
   memo:[
     line('자정을 넘긴 승객은 날짜가 둘일 수 있다. 운항 기록으로 확인할 것.','Anyone who crossed midnight in line may carry two dates. Check the flight record.'),
     line('사망 기록만으로 귀환자라고 단정하지 말 것. 기록도 틀린다.','A death record alone doesn’t make someone a returnee. Records can be wrong.'),
@@ -254,7 +256,7 @@ export default {
     when('^locker=admit','아침, 폐기 트럭이 빈 채로 돌아간다. 기사가 서류를 두 번 본다.','In the morning the scrap truck leaves empty. The driver reads the paperwork twice.'),
     when('','아침 아홉 시, 보관함 열아홉 칸이 눌려서 한 덩어리가 된다. 틈에서 물이 오래 나온다.','At nine, nineteen lockers are crushed into one block. Water runs from it for a long time.')],
   closeMore:[
-    when('@exam','하준서가 두고 간 초콜릿은 진짜였다. 강도윤이 반을 먹었다. 확인.','The chocolate Junseo left was real. Doyun ate half. Confirm.'),
-    when('@seoName','옛 근무표에서 이름 하나를 찾았다. 서문기. 출근 도장은 있고 퇴근 도장은 글씨가 다르다.','You find a name on an old roster. Seomun Gi. He clocked in. The handwriting on the clock-out isn’t his.'),
-    when('','양동이 세 개가 아침까지 가득 찼다. 비는 끝내 오지 않았다.','By morning all three buckets are full. It never did rain.')]
+    when("^survivor?swap","좌석 변경 전표를 다시 읽었다. 권태식 씨가 양보한 08B. 그날 비행기를 탄 사람은 윤금옥 씨였다.","I read the seat change again. Kwon gave up 08B. It was Yun Geumok who boarded that night."),
+    when("^manifest?arrive","실종 신고 반려 사유에 밑줄을 그었다. ‘이미 입국한 사람.’ 나는 오늘 그 사람들 중 한 명을 심사했다.","I underline the reason the missing person report was refused. “Already admitted.” I saw one of them tonight."),
+    when("","공항에 남은 가족들이 써 둔 쪽지를 받았다. ‘오늘도 못 만나시면, 만나실 때까지 이 번호로 연락 주세요.’ 날짜는 오 년 전이다.","A family left a note at Arrivals five years ago. “If you miss them again today, please keep this number until you find them.”")]
 };

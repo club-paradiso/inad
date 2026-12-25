@@ -341,7 +341,9 @@ export default {
     when('@copyIn','시계 밑 의자에 봉지가 두 개 놓여 있다. 둘 다 아직 따뜻하다.','Two bags on the seat under the clock. Both still warm.'),
     when('@article','해진일보 1면 아래쪽에 작은 기사가 실렸다. 제목은 “어디로 가십니까”.','A small piece ran at the bottom of the Haejin Daily’s front page. The headline: “Where are you headed?”'),
     when('','일요일 새벽. 항공편은 하나뿐이다. 다섯 해 전에 뜬 비행기다.','Sunday, before dawn. There’s only one flight tonight. It took off five years ago.')],
-  openMore:line('오늘은 전부 돌아온다. 네가 보낸 사람도, 막은 사람도. 끝까지 앉아 있으면 마지막 접수표에 아는 이름이 찍힌다.','Tonight they all come back, the ones you let through and the ones you stopped. Stay until the end and a name you know will print on the last slip.'),
+  openMore:[
+    when("@wait6","마지막 근무다. 퇴근할 때 서문기 씨를 모시러 가기로 했다. 버스 기사님이 맡겨 둔 두 장의 승차권에 오늘은 내가 직접 이름을 썼다.","Last shift. I promised to bring Seomun to the shuttle. Tonight I wrote both names on the tickets myself."),
+    when("","마지막 근무다. 아침에 새 직원이 온다. 그 사람한테 내 자리를 넘기려면, 먼저 서문기 씨가 왜 퇴근하지 못했는지 알아야 한다.","Last shift. A new officer starts in the morning. Before I hand over my desk I need to know what kept Seomun from going home.")],
   memo:[
     line('와 있는 사람에게만 찍을 것.','Only stamp people who are here.'),
     line('도장은 무엇을 찍었는지만 안다. 무엇을 물었는지는 일지에 있다.','The stamp knows what it stamped. Your journal knows what you asked.'),

@@ -218,7 +218,7 @@ export default {
     when('@bagIn','국내선 벤치 밑에서 남색 가방을 봤다는 신고가 세 건 들어왔다. 신고 시각이 전부 같다.','Three people reported a navy bag under a bench in the domestic terminal. All three calls came in at the same minute.'),
     when('@greeterTook','남기철의 가족이라는 사람이 숙박비를 냈다. 영수증 이름 칸에 남기철의 글씨로 남기철이라고 적혀 있다.','Someone calling himself family paid for Nam’s room. The receipt says “Nam Gicheol,” in Nam Gicheol’s handwriting.'),
     when('','창구에 새 전화번호부가 와 있다. 09번 칸만 줄을 그었다가 다시 썼다.','A new phone list is waiting at the booth. Extension 09 has been crossed out, then written in again.')],
-  openMore:line('오늘은 승객보다 전화가 먼저 온다. 전화로 들은 말과 눈앞에 있는 사람의 말이 다르면, 둘 중 하나는 여기 없는 것이다.','Tonight the calls come before the passengers. When the voice on the line and the person in front of you disagree, one of them isn’t here.'),
+  openMore:line("어제 버스 기사님이 내선 번호를 하나 적어 줬다. “그 자리 쓰던 양반한테 전화해 봐.” 내 전화기 밑에 붙은 번호다.","The driver wrote down an extension for me. “Try the fellow who used to sit there.” The same number is taped to the underside of my phone."),
   memo:[
     line('전화한 곳을 먼저 확인할 것. 내선 목록에 없는 번호도 울린다.','Check where a call came from. Numbers that aren’t on the list can still ring.'),
     line('여러 명이 함께 오면 생체 감지를 볼 것. 인원과 심박은 같은 숫자여야 한다.','For groups, check vital signs. The head count and the heartbeats should match.'),
@@ -254,11 +254,9 @@ export default {
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:2,cue:'lamp',level:2},{at:5,cue:'lamp',level:1}],
   desk,roster:[interp,courier,double05,choir,sisters,mother,repair],
+  fork:[line("“잘못 거셨어요.”","“Wrong number.”"),line("“제가 세어 볼게요.”","“Let me count.”")],
   close:[
     when('^courier=admit','해진의료원에서 팩스가 왔다. “아이, 눈 떴습니다.” 보낸 시각 05:31.','A fax from Haejin Medical. “The child’s eyes are open.” Sent 05:31.'),
     when('','해진의료원에서 팩스가 왔다. “상자 받지 못함.” 그 아래 칸은 비어 있다.','A fax from Haejin Medical. “Box not received.” The next line is blank.')],
-  closeMore:[
-    when('@pbx','퇴근 전에 교환 번호를 눌러 봤다. 두 번 울리고, 한 박자 쉬고, 끊긴다.','Before leaving, you dial the exchange. Two rings, a beat, then nothing.'),
-    when('@kidTook','도착장 분실물 칸에 여자 구두 한 켤레가 있다. 방송실 쪽을 보고 놓여 있다.','A pair of women’s shoes in lost property. They point toward the PA room.'),
-    when('','강도윤이 공중전화 앞에 동전 탑을 쌓아 놨다. 삼십 초짜리 다섯 개.','Doyun has stacked coins by the pay phone. Five calls of thirty seconds each.')]
+  closeMore:line("내선 06에서 전화가 왔다. “저 서문긴데요. 도착장에 마중 나온 분들 아직 몇 분 남았어요?” 유리 너머로 밤새 같은 자리에 앉아 있던 사람들이 보인다.","A call from 06. “Seomun Gi here. How many people are still waiting at Arrivals?” Through the glass I can see them in the same seats they’ve been in all night.")
 };
