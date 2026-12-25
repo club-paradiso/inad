@@ -3,9 +3,9 @@
 // entry bundle's own modules, so both files share one state.
 export default kit=>{
 const {app,t,tr,num,dayName,levels,titles,btn,hall,head,note,noteFor,fields,icon,arrow,ask,deedButtons,actionOf,
-  current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows,registered,ready}=kit;
+  current,deeds,seats,exchange,handover,busy,linesLeft,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows,registered,ready}=kit;
 
-const weekday=day=>t('월화수목금토일'[day-1]+'요일',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day-1]);
+const weekday=day=>t('월화수목금토일'[(day-1)%7]+'요일',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(day-1)%7]);
 
 // Before the shift: a duty sheet. After it: what the night left behind.
 function opening(){
@@ -43,7 +43,8 @@ function records(){
   const seen=new Set(save.nights.flatMap(n=>Object.keys(n.out.past)));
   const endings=page?.endings||[], beings=page?.beings||[];
   return `${hall()}<div class="end"><section class="journal records"><small>HJX &nbsp; / &nbsp; 06</small><h1>${t('근무 기록','Records')}</h1>
-    ${save.nights.map(n=>`<div class="entry"><div class="between"><b>${dayName(n.day)}　${tr(titles[n.day-1])}</b><b>${Object.keys(n.out.past).length}${t('명','')}</b></div>
+    ${save.nights.length===7?btn('overtime',t('재근무 · 야간 모의 심사 7건','Overtime · 7 alternate cases'),'gold primary'):''}
+    ${save.nights.map(n=>`<div class="entry"><div class="between"><b>${dayName(n.day)}　${tr(titles[n.day-1])}</b><b>${Object.keys(n.out.past).length}${t('건',' cases')}</b></div>
       <div class="row">${btn('night:'+n.day,t('일지와 재연습','Journal and practice'),'ghost')}${btn('redo:'+n.day,t('이 밤부터 다시','Redo from here'),'ghost')}</div></div>`).join('')||`<p>${t('아직 끝낸 밤이 없다.','No finished nights yet.')}</p>`}
     <div class="entry"><b>${t('아침','Mornings')}</b><ul class="found">${endings.map(e=>`<li>${save.endings.includes(e.id)?tr(e.title):'———'}</li>`).join('')}</ul></div>
     <div class="entry"><b>${t('창구에 온 것들','What has come to the booth')}</b>${beings.map(b=>b.cases.some(id=>seen.has(id))?`<details><summary>${tr(b.name)}</summary><p>${tr(b.note)}</p></details>`:'<p class="vacant">———</p>').join('')}</div>
@@ -64,6 +65,11 @@ function hint(){
   const {s,ui}=app;
   if(s.level!==0||s.trial)return '';
   const say=(text,action,label)=>`<div class="hint"><span>${text}</span>${action&&action!=='tab:'+ui.tab?btn(action,label+icon('arrow')):''}</div>`;
+  if(ui.tab==='stamp'){
+    const pending=deeds(s).find(d=>d.on!=='phone');
+    if(pending)return say(t('자료에 추가 조치가 있습니다.','An action is available in Files.'),'file:'+pending.on,t('확인','View'));
+    if(deeds(s).length)return say(t('연결 가능한 전화가 있습니다.','An outgoing call is available.'),'tab:phone',t('전화','Phone'));
+  }
   const first=s.day===1?s.history.length:9, records=s.files.length;
   if(ringing(s).length&&ui.tab!=='phone')return say(t('전화가 울린다.','The phone is ringing.'),'tab:phone',t('전화','Phone'));
   if(openCall(s)&&ui.tab==='phone')return say(t('대답을 고르면 통화가 끝난다.','Pick an answer to end the call.'));
@@ -84,13 +90,22 @@ function transcript(k){
 function phone(){
   const {s}=app, wait=ringing(s), live=openCall(s);
   const past=(nightOf(s).calls||[]).filter(c=>c.at<s.history.length&&met(c.if,s)&&!s.calls.some(k=>k.id===c.id));
-  const outside=deedButtons('phone');
+  const left=linesLeft(s);
+  const search=s.day<=1||!registered(s)?'':s.referral?
+    '<div class="subhead">'+t('관제실 회신 · 대조할 자료','Control · suggested records')+'</div>'+
+    s.referral.map(id=>{
+      const file=current(s).files.find(f=>f.id===id);
+      return btn((file.feed?'feed:f-':'file:')+id,tr(file.title)+icon('arrow'),'list');
+    }).join(''):
+    btn('consult',t('관제실에 대조 자료 문의','Ask control where to look')+
+      (left<Infinity?t(' · 1회 사용 / 남음 ',' · costs 1 / left ')+left:''),'deed',left?'':'disabled');
+  const outside=deedButtons('phone')+search;
   const got=s.files.filter(f=>actionOf(f.id)?.on==='phone'||isCall(f.id));
   return `${wait.length||live?'<div class="subhead">'+t('걸려 온 전화','Incoming')+'</div>':''}${wait.map(c=>`<div class="ring"><small>${t('울리는 중','Ringing')}</small><b>${tr(c.title)}</b>
       <p>${t('이 승객 심사가 끝나면 끊긴다.','It stops when this inspection ends.')}</p>${btn('pick:'+c.id,icon('phone')+t('받기','Answer'),'gold')}</div>`).join('')}
     ${live?`<div class="ring live"><small>${t('통화 중','On the line')}</small><b>${tr(live.title)}</b>${transcript(s.calls.at(-1))}
       <div class="choices">${live.choices.filter(o=>met(o.if,s)).map(o=>btn(`say:${live.id}:${o.id}`,`<span>${tr(o.title)}</span>${icon('arrow')}`)).join('')}</div></div>`:''}
-    ${outside?`<div class="subhead">${t('직접 걸기','Outgoing')}</div>${outside}`:''}
+    ${outside?`<div class="subhead">${t('직접 걸기 · 구조와 인계는 조회 횟수 유지','Outgoing · assistance uses no tips')}</div>${outside}`:''}
     ${got.length?`<div class="subhead">${t('통화로 얻은 기록','Records from calls')}</div>${got.map(f=>note(noteFor(f.id))).join('')}`:''}
     ${s.calls.length||past.length?`<div class="subhead">${t('오늘 통화','Tonight’s calls')}</div>
       ${[...s.calls].reverse().filter(k=>k.id!==live?.id).map(k=>`<details><summary>${tr(k.title)}</summary>${transcript(k)}</details>`).join('')}
@@ -99,6 +114,16 @@ function phone(){
 }
 // Two records laid side by side, line by line. On a phone each line stacks A over B.
 function table(a,b){
+  const s=app.s, c=current(s);
+  // One diary entry can corroborate both speakers, even when it lists several questions.
+  if(c.recollections&&[a.id,b.id].sort().join('+')===c.expertPair){
+    return '<div class="versus memory">'+c.recollections(s).map(({name,entry,voices},i)=>
+      `<section class="note"><b>${i+1}　${tr(name)}</b><p>${t('일지','Journal')} · ${tr(entry)}</p>
+      ${voices.map((v,j)=>{
+        const symbol=s.level===2?'':v.agrees?'=':'≠';
+        return `<p class="${s.level===0&&!v.agrees?'off':''}"><b>06-${j?'B':'A'} ${symbol}</b>　${tr(v.text)}</p>`;
+      }).join('')}</section>`).join('')+'</div>';
+  }
   const [x,y]=[a,b].map(n=>fields(tr(n.body))), marks=app.s.level;
   const labels=[...new Set([...x,...y].map(([k])=>k).filter(Boolean))];
   const cell=(list,k)=>list.filter(r=>r[0]===k).map(r=>r[1]).join('\n');
@@ -107,7 +132,7 @@ function table(a,b){
   const other=v=>new Set(v.match(/[\d:.]+/g)||[]);
   const show=(v,w)=>marks!==0||!v||!w||v===w?v||'—':v.replace(/[\d:.]*\d/g,n=>other(w).has(n)?n:`<u>${n}</u>`);
   return `<div class="versus"><div class="vs head"><i></i><b>${tr(a.title)}</b><b>${tr(b.title)}</b></div>
-    ${loose(x)||loose(y)?`<div class="vs"><i></i><p>${loose(x)||'—'}</p><p>${loose(y)||'—'}</p></div>`:''}
+    ${loose(x)||loose(y)?`<div class="vs"><i></i><p data-of="${tr(a.title)}">${loose(x)||'—'}</p><p data-of="${tr(b.title)}">${loose(y)||'—'}</p></div>`:''}
     ${labels.map(k=>{
       const [p,q]=[cell(x,k),cell(y,k)], both=p&&q;
       const sign=both&&marks<2?(p===q?'=':'≠'):'';

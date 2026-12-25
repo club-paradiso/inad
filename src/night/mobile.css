@@ -30,7 +30,9 @@
   .start .hall:before{background:linear-gradient(0deg,#031115d9,transparent 25%,#02101409 80%,#020d12b8),linear-gradient(90deg,#051017b3,#070f162b)}
   .desk .hall{bottom:46%;background-position:47% center}
   .booth{display:flex;flex-flow:column;padding:0;height:calc(100% - var(--top))}
-  .person{flex:0 0 clamp(182px,34vh,380px);flex-basis:clamp(182px,34dvh,380px)}
+  .person{flex:0 0 clamp(182px,34dvh,380px)}
+  :is([data-panel=file],[data-panel=pair]):not(.asking) .person{flex-basis:max(128px,20dvh)}
+  :is([data-panel=file],[data-panel=pair]):not(.asking) .words{max-height:10dvh;min-height:0}
   .subject{width:min(39dvh,84vw);top:-2%;bottom:auto;mask-image:linear-gradient(#000 58%,transparent 93%)}
   .ledge,.hardware{display:none}
   .rail{inset:52% 0 0;background:linear-gradient(transparent,#041014f7)}
@@ -106,7 +108,7 @@ nav button:last-child{flex:1.2}
   .footage .echo{min-height:0;font-size:15px}
   .footage .memo{padding:3px 8px;font-size:12px;line-height:1.35}
   .footage .row>button{font-size:14px;padding:5px;gap:4px}
-  .footage .monitor time{font-size:10px}
+  .footage .monitor time{font-size:11px}
   .decision .sign{margin-top:7px}
   .rulings{gap:5px}
   .epilogue>section{padding:4dvh var(--gutter)}

@@ -223,6 +223,7 @@ const cleaner={
   ],
   cam:[when('@bagLeft','사람 한 명과 카트 한 대. 카트 뒤에 남색 가방이 붙어 서 있다.\n인원 | 1명\n감지선 | 2건','One person, one cart. A navy bag stands close behind it.\nCount | 1\nSensor | 2'),
     when('','사람 한 명과 카트 한 대. 걸레 자국이 창구까지 곧게 이어진다.\n인원 | 1명\n감지선 | 1건','One person, one cart. A straight mopped line runs up to the booth.\nCount | 1\nSensor | 1')],
+  view:{thing:'bag',if:'@bagLeft'},
   hazards:[{if:'@bagLeft',clear:'cartout',out:['breach'],thing:'bag'}],
   links:[
     match('found','owner','만 원짜리 두 장이요. …내가 먼저 말하려고 했어요. 진짜로.','Two bills. …I was going to say it first. Honestly.'),

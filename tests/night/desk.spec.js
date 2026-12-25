@@ -266,3 +266,85 @@ test('the hardest last ruling can be made without a word all week',async({page:p
   await hit(p,'next','final');await expect(p.locator('.coda li').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Remain playable with no sound or motion and no interview.
+for(const level of [0,1,2])test('one conflicting speaker, journal first or last, level '+level,async({page:p})=>{
+  const save=standing(7,'self',s=>outcomes(s,undefined,false)[0].s,level);
+  const errors=await arrive(p,save,[390,844],{...quick,lang:level%2});
+  await hit(p,'scan');await both(p);
+  await hit(p,'tab:file','file:journal7','file:tape7','tab:pair');
+  for(const pair of [['journal7','tape7'],['tape7','journal7']]){
+    await hit(p,...pair.map(k=>'pin:'+k));
+    const box=p.locator('.memory');
+    await expect(box.locator('section')).toHaveCount(3);
+    await expect(box.locator('.off')).toHaveCount(level===0?1:0);
+    expect((await box.innerText()).match(/≠/g)?.length||0).toBe(level===2?0:1);
+    expect(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await hit(p,'unpin');
+  }
+  expect(errors).toEqual([]);
+});
+test('a control tip opens a real file and the photo overlay uses the last shot',async({page:p})=>{
+  const errors=await arrive(p,standing(2,'umbrella',s=>best(s),2));
+  await hit(p,'scan');await both(p);
+  await hit(p,'tab:phone','consult');
+  await expect(button(p,'consult')).toHaveCount(0);
+  expect(await count(p,'look',slot)).toBe(0);
+  await hit(p,'file:claim');
+  expect(await count(p,'look',slot)).toBe(1);
+  await hit(p,'file:shelf','tab:stamp');
+  await expect(button(p,'tab:file')).toContainText('+');
+  await hit(p,'tab:file','file:shelf','do:grip06','tab:stamp');
+  await expect(p.locator('.review-note').first()).toContainText('우산 손잡이');
+  await hit(p,'tab:file','file:shot','retake:shot','overlay');
+  const slider=p.locator('#sheet input[type=range]');
+  await expect(slider).toBeVisible();
+  await slider.press('Home');await expect(p.locator('#sheet .lens')).toHaveCSS('opacity','0');
+  await slider.press('End');await expect(p.locator('#sheet .lens')).toHaveCSS('opacity','1');
+  await hit(p,'close');
+  expect(await count(p,'talk',slot)).toBe(0);
+  expect(errors).toEqual([]);
+});
+test('overtime unlocks on completion, resumes separately and plays a fresh reel',async({page:p})=>{
+  const errors=listen(p), key='inad-night-overtime-v1';
+  const read=k=>p.evaluate(k=>localStorage.getItem(k),k);
+  let save=fresh(0);
+  while(nextDay(save)<=7)[save]=playNight(save,best);
+  await p.setViewportSize({width:390,height:844});await comfort(p,quick);
+  await p.goto('./');await expect(button(p,'overtime')).toHaveCount(0);
+  await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[slot,save]);
+  await p.reload();
+  const original=await read(slot);
+  await hit(p,'records','overtime','options','level:1','level:0','close','enter');
+  const decide=async(...actions)=>{await hit(p,'tab:stamp',...actions,'ink','stamp');await next(p);await hit(p,'next');};
+  const readPair=async(a,b)=>hit(p,'tab:file','file:'+a,'file:'+b,'tab:pair','pin:'+a,'pin:'+b);
+  const scan=async()=>{await hit(p,'scan');await both(p);};
+  await scan();await readPair('seats','tear');
+  await decide('choose:split','seat:27B','proof:seats+tear');
+  await scan();await hit(p,'tab:file','file:tray','do:wrap');
+  await p.reload();await hit(p,'records','overtime');
+  await expect(p.locator('.speaker')).toContainText('정재호');
+  await decide('choose:admit');
+  await scan();await decide('choose:deny');
+  await scan();await decide('choose:admit');
+  await scan();await decide('choose:admit');
+  await scan();await hit(p,'tab:file','file:meter','tab:phone','do:isolate');await decide('choose:admit');
+  await scan();await readPair('carboncopy','voices');
+  await decide('choose:split','seat:06-B','proof:carboncopy+voices');
+  await expect(p.locator('.journal .entry')).toHaveCount(7);
+  await expect(p.locator('.journal')).not.toContainText('/ 침투');
+  const roll=JSON.parse(await read(key)).roll;
+  await hit(p,'leave','overtime','enter','scan');
+  expect(JSON.parse(await read(key)).roll).not.toBe(roll);
+  expect(await read(slot)).toBe(original);
+  expect(errors).toEqual([]);
+});
+test('a control tip can point straight to a remote camera',async({page:p})=>{
+  const errors=await arrive(p,standing(5,'child'));
+  await hit(p,'scan');await both(p);
+  await hit(p,'tab:phone','consult','feed:f-pillar');
+  await expect(p.locator('#stage')).toHaveAttribute('data-panel','camera');
+  await expect(p.locator('.monitor.still')).toBeVisible();
+  expect((await events(p,slot)).at(-1).id).toBe('pillar');
+  expect(errors).toEqual([]);
+});

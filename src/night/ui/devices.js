@@ -39,7 +39,7 @@ export function print(s,r){
     ${r&&!bare.includes(focus)?`<g fill="none" stroke="#a9d8c4" stroke-width="1.15" stroke-dasharray="${focus==='worn'?'3 4.5 1.5 6':'19 1.1 8 .8'}"><path d="${ridges(who)}"/>${focus==='double'?`<path opacity=".6" transform="translate(4 3)" d="${ridges(who)}"/>`:''}</g>`:''}${r&&marks[focus]||''}</svg>`).join('')}</span>`;
 }
 // The passport picture, and the frame the booth camera took. Both reuse the passenger's own portrait.
-const head=(face,pose,cls='')=>`<i class="bust ${cls}">${sprite(face,pose)}</i>`;
+const head=(face,pose,cls='',style='')=>`<i class="bust ${cls}" style="${style}">${sprite(face,pose)}</i>`;
 export function idPhoto(s){
   const c=current(s), other=latest(s,'shot')?.focus==='swap'&&shown(s)[1]?.face;
   return `<span class="idphoto">${head(other||c.face)}</span>`;
@@ -47,13 +47,15 @@ export function idPhoto(s){
 // Corners of the camera's focus box, in a 70 by 90 frame: where the lens decided to look.
 const boxes={back:[46,18,22,28],empty:[12,34,34,38],low:[14,46,38,28],glass:[36,14,30,42]};
 const corners=([x,y,w,h])=>`<path d="M${x} ${y+9}v-9h9M${x+w-9} ${y}h9v9M${x+w} ${y+h-9}v9h-9M${x+9} ${y+h}h-9v-9"/>`;
-const drawn={seam:'<path stroke="#0a1c1e" d="M23 33C23 49 28 54 35 54S47 49 47 33"/>'};
-const overlay=(focus,n)=>`<svg viewBox="0 0 70 90" fill="none" stroke="#bfeeddcc" stroke-width="1.4" aria-hidden="true">${drawn[focus]||''}${focus==='swap'?'':corners(boxes[focus]||(n>1?[5,14,60,46]:[17,14,36,42]))}</svg>`;
+const drawn={
+  choir:'<path stroke="#081416" stroke-width="3" d="M8 32h13M28 26h13M49 32h13"/>',
+  seam:'<path stroke="#0a1c1e" d="M23 33C23 49 28 54 35 54S47 49 47 33M21 38l5 2m-4 2 5 2m-4 2 5 1"/>'};
+const overlay=(focus,n,second)=>`<svg viewBox="0 0 70 90" fill="none" stroke="#bfeeddcc" stroke-width="1.4" aria-hidden="true"><g${second&&focus==='seam'?' transform="translate(70 0) scale(-1 1)"':''}>${drawn[focus]||''}</g>${focus==='swap'?'':corners(boxes[focus]||(n>1?[5,14,60,46]:[17,14,36,42]))}</svg>`;
 export function frame(s,r){
   const c=current(s), focus=r?.focus||'';
   const faces=focus==='empty'||!r||r.left?[]:focus==='officer'?shown(s).map(()=>'self'):shown(s).map(x=>x.face??c.face);
-  return `<span class="lens f-${focus} n${faces.length} ${r?'':'idle'}">${focus==='back'?head(c.face,true,'behind'):''}${faces.map((f,i)=>head(f,focus==='later','p'+i)).join('')}${focus==='glass'?head(faces[0],true,'mirrored'):''}
-    ${r?`${overlay(focus,faces.length)}<time>${r.time}</time>`:''}</span>`;
+  return `<span class="lens f-${focus} n${faces.length} ${r?'':'idle'}">${focus==='back'?head(c.face,true,'behind',r.id==='shot2'?'width:146%;top:0;left:12%':''):''}${faces.map((f,i)=>head(f,focus==='later','p'+i,focus==='officer'&&r.id==='shot2'?'transform:rotate(9deg)':'')).join('')}${focus==='glass'?head(faces[0],true,'mirrored',r.id==='shot2'?'transform:none':''):''}
+    ${r?`${overlay(focus,faces.length,r.id==='shot2')}<time>${r.time}</time>`:''}</span>`;
 }
 export const latest=(s,device)=>[...s.reads].reverse().find(r=>r.device===device);
 const waiting=(s,id)=>id==='finger'||s.reads.length?t('등록 중','Registering'):t('등록 대기','Waiting');
@@ -73,5 +75,5 @@ export function inspection(){
       <div class="facts"><strong>${tr(info[0][1])}</strong>${info.slice(1).map(([k,v])=>`<div><i>${tr(k)}</i><span>${tr(v)}</span></div>`).join('')}</div></div>
     <div class="readings" role="status">${cell('finger',t('지문','Fingerprint'),print(s,latest(s,'finger')))}${cell('shot',t('얼굴','Face'),frame(s,latest(s,'shot')))}</div>
     ${btn('file:'+live,`<span><small>${t('승인 명단','Clearance list')}</small>${list.map((r,i)=>`<b><i>${r.seat}</i>${tr(r.name)}</b>`).join('')}</span>
-      <em>${t('통과 예정','To pass')}<strong>${list.length}${t('명','')}</strong></em>`,'roll')}`;
+      <em>${t('통과 예정','To pass')}<strong>${current(s).group||list.length}${t('명','')}</strong></em>`,'roll')}`;
 }

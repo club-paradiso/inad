@@ -24,6 +24,10 @@ export default {
       body:line('05:48. 첫차가 온다. 빈자리가 하나 있다. 옆자리에 가방을 올려 둔 사람이 가방을 무릎으로 옮겨 준다.\n앉는다. 창밖으로 터미널이 멀어진다. 06번 창구의 불이 꺼져 있다. 꺼진 게 맞는지, 한 번 더 본다.','05:48. The first bus comes. There’s one empty seat. The passenger beside it lifts a bag onto their lap to make room.\nYou sit. The terminal falls away behind you. Booth 06 is dark. You look back once more to be sure.')}
   ],
   coda:[
+    {if:['!@harms','!@breachs'],text:line('분실물 창구에 당신 앞으로 종이봉투 하나가 왔다. 달걀 두 개가 아직 따뜻하다.','Someone left a bag for you at Lost Property. Both eggs are still warm.')},
+    {if:'@breachs>2',text:line('아침 근무자들이 유리문에 얼굴을 비춘다. 하나같이 당신 모자를 쓰고 있다.','The morning crew look at their reflections. Every one of them is wearing your cap.')},
+    {if:'@harms>5',text:line('유리 밑으로 민원 서류가 밀려온다. 맨 위에는 집에 보내 달라는 말만 여섯 번 적혀 있다.','A stack of petitions slips under the glass. The first reads “Let me go home” six times.')},
+    {if:['@doyun>2','@seoDone'],text:line('05번 창구가 다시 열린다. 강도윤이 퇴근부 빈칸을 손으로 가린다. “이번엔 직접 쓰세요.”','Booth 05 opens again. Doyun guards the empty line in the book. “Sign it yourself this time.”')},
     {if:'@seoDone',text:line('서문기의 구두는 유실물 선반에 없다. 신고 간 모양이다.','Seomun Gi’s shoes aren’t on the lost property shelf. He must be wearing them.')},
     {if:['@nineteenDone'],text:line('월요일 아침, 다섯 해 전 실종 신고 열아홉 건이 접수된다.','On Monday morning, nineteen missing-person reports from five years ago are accepted.')},
     {if:'@doyun>2',text:line('강도윤은 하린이에게 전화를 건다. 자동응답기가 아니라 하린이가 받는다. 그는 “확인”이라고 하지 않는다.','Doyun calls home. Harin answers, not the machine. He doesn’t say “confirm.”')},

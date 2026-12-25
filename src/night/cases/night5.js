@@ -18,7 +18,7 @@ const heart={
     doc('doctor','임신 확인서','Pregnancy certificate','성명 | 서유리\n주수 | 37주\n태아 심박 | 분당 140~150\n병원 | 해진의료원','Name | Seo Yuri\nWeeks | 37\nFetal rate | 140–150 per minute\nHospital | Haejin Medical'),
     doc('room','격리실 상태','Holding room status','상태 | 사용 중\n이름 | R-1\n넣은 사람 | 기록 없음\n시각 | 11.14 00:00부터','State | in use\nName | R-1\nPlaced by | no record\nTime | since Nov 14, 00:00')
   ],
-  acts:[deed('ems','구급대를 출구로 부르기','Call an ambulance to the exit','출구 구급대 요청','Exit medical dispatch','시각 | 01:14\n대기 | 도착장 출구\n동승 | 조산사 1명\n병원 | 해진의료원 준비됨','Time | 01:14\nWaiting | arrivals exit\nOn board | 1 midwife\nHospital | Haejin Medical, ready',{on:'phone',src:'hospital',cost:1})],
+  acts:[deed('ems','구급대를 출구로 부르기','Call an ambulance to the exit','출구 구급대 요청','Exit medical dispatch','시각 | 01:14\n대기 | 도착장 출구\n동승 | 조산사 1명\n병원 | 해진의료원 준비됨','Time | 01:14\nWaiting | arrivals exit\nOn board | 1 midwife\nHospital | Haejin Medical, ready',{on:'phone',src:'hospital'})],
   cam:line('승객이 창구 턱을 두 손으로 붙잡고 있다. 바닥에 물이 떨어진다. 천장은 새지 않는다.\n인원 | 1명\n감지선 | 1건','She grips the counter with both hands. Water falls to the floor. The ceiling isn’t leaking.\nCount | 1\nSensor | 1'),
   links:[
     match('vital','doctor','분당 백사십육. 얘 원래 성질이 급해요.','A hundred forty-six. This one’s always been impatient.'),
@@ -132,7 +132,7 @@ const child={
     doc('pillar','도착장 2번 기둥 카메라','Pillar 2 camera','시각 | 02:09\n인원 | 0명\n바닥 | 작은 신발 자국, 기둥 뒤에서 방송실까지','Time | 02:09\nCount | 0\nFloor | small shoe prints, from the pillar to the PA room',{feed:true,scene:'pillar',src:'cctv2'})
   ],
   acts:[
-    deed('guardian','할머니에게 전화하기','Phone the grandmother','하늘이 인계 장소','Haneul’s meeting point','성명 | 신옥분 (할머니)\n위치 | 버스가 늦어 02:20 도착\n비밀 말 | 감자떡\n만나는 곳 | 2번 기둥 말고 06번 앞으로 바꿈','Name | Shin Okbun (grandmother)\nLocation | bus delayed, here at 02:20\nSecret word | potato cake\nMeeting at | booth 06, not pillar 2',{needs:'minor',on:'phone',src:'home',cost:1}),
+    deed('guardian','할머니에게 전화하기','Phone the grandmother','하늘이 인계 장소','Haneul’s meeting point','성명 | 신옥분 (할머니)\n위치 | 버스가 늦어 02:20 도착\n비밀 말 | 감자떡\n만나는 곳 | 2번 기둥 말고 06번 앞으로 바꿈','Name | Shin Okbun (grandmother)\nLocation | bus delayed, here at 02:20\nSecret word | potato cake\nMeeting at | booth 06, not pillar 2',{needs:'minor',on:'phone',src:'home'}),
     deed('answer','제2방송실에 답해 주기','Answer PA room 2','방송실에 남긴 답','Reply left at PA room 2','시각 | 02:15\n문구 | “하늘이는 할머니랑 가. 네가 기다리는 사람도 내가 적어 둘게. 이름이 뭐야?”\n대답 | (오래 있다가) “…몰라. 엄마가 부르면 알아.”','Time | 02:15\nText | “Haneul’s going with her granny. I’ll write down who you’re waiting for too. What’s your name?”\nReply | (after a long time) “…Don’t know. I’ll know it when Mommy calls.”',{needs:'pa5',on:'pa5',src:'line',sets:[{flag:'kidHeard'}]})],
   cam:line('아이가 노란 선 위에 발끝을 맞추고 서 있다. 한 발도 넘지 않았다.\n인원 | 1명\n감지선 | 1건','The child stands with both toes on the yellow line. Not one step over.\nCount | 1\nSensor | 1'),
   links:[
@@ -154,7 +154,6 @@ const molt={
   id:'molt',face:'jihun',time:'02:31',seat:'21B',booking:'N3W0N',
   name:line('신지훈','Shin Jihun'),passport:'H 700913',born:'1970.09.13',role:'threat',
   questions:[
-    q('job','하시는 일이 뭐예요?','What do you do?','신지훈입니다. 항구에서 하역합니다. 신지훈이 하던 거, 다 할 수 있습니다.','I’m Shin Jihun. I unload ships. Whatever Shin Jihun did, I can do.'),
     q('photo','사진과 귀 모양이 다른데요.','Your ears don’t match the photo.','아직 안 말라서 그래요. 내일이면 맞을 겁니다.','They’re not dry yet. They’ll match by tomorrow.','idcard',true),
     q('yesterday','어제는 어디 계셨어요?','Where were you yesterday?','어제는 다른 사람이었어요. …농담입니다. 다들 그러잖아요, 어제의 나는 내가 아니라고.','Yesterday I was someone else. …A joke. People say that, don’t they? I’m not who I was yesterday.','missing',true)
   ],

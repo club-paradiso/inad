@@ -1,5 +1,5 @@
 // The controller: turns taps into events for the shift engine, saves, and puts a screen up.
-import {initial,act,current,availableFiles,exchange,seats,ending,practice,rosterOf,nightOf,ringing,openCall,deeds,met,replay,handover,busy,vansLeft,words,rows,registered} from './engines/shift.js';
+import {initial,register,act,current,availableFiles,exchange,seats,ending,practice,rosterOf,nightOf,ringing,openCall,deeds,met,replay,handover,busy,linesLeft,vansLeft,words,rows,registered} from './engines/shift.js';
 import {fresh,resume,hold,closeNight,openNight,nextDay,rewind,recall,adopt,readable,finale,coda,LAST_NIGHT} from './engines/campaign.js';
 import {app,t,tr,num,week,dayName,levels,saveOptions} from './ui/app.js';
 import {btn,hall,head,note,fields,arrow,noteFor,control} from './ui/parts.js';
@@ -10,6 +10,7 @@ import {guide,options,saveWarning,ask,askReset} from './ui/sheets.js';
 import {connectCamera,setFrame} from './ui/camera.js';
 import {power,room,clearCues,volume,play} from './ui/sound.js';
 import {sound,dread} from './ui/mood.js';
+import {idPhoto,frame,latest} from './ui/devices.js';
 import {slot,keepCopy,readCopy} from './services/saves.js';
 import {bring,ready,part,morning} from './services/nights.js';
 
@@ -18,15 +19,16 @@ const kept='inad-night-campaign-v1-before-retry';
 // Whether the short episode is finished can be told from its record. Reading it needs the first night.
 app.short=slot('inad-night-ep1-v1',v=>v?.version===1&&Array.isArray(v.events)?{events:v.events,phase:v.events.filter(e=>e?.type==='next').length>5?'end':'desk'}:null);
 app.week=slot('inad-night-campaign-v1',readable);
-app.blocked=()=>app.screen==='start'||app.screen==='records'?app.short.blocked||app.week.blocked:week()?app.week.blocked:app.short.blocked;
-app.level=()=>app.week.value?.level??app.wish??0;
+app.blocked=()=>app.screen==='start'||app.screen==='records'?app.short.blocked||app.week.blocked:week()?(nightOf(app.s).bonus?app.ot:app.week).blocked:app.short.blocked;
+const training=()=>week()&&nightOf(app.s).bonus;
+app.level=()=>training()?app.ot.level??app.s.level:app.week.value?.level??app.wish??0;
 app.hasCopy=()=>!!readable(readCopy(kept));
 // The week's screens get this bundle's own functions, so there is only ever one copy of the state.
 async function weekParts(){
   if(!app.kit){
     const make=await part('week');
     if(make&&!app.kit)app.kit=make({app,t,tr,num,dayName,levels,titles,btn,hall,head,note,noteFor,fields,icon,arrow,ask,deedButtons,actionOf,
-      current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows,registered,ready:readyLine});
+      current,deeds,seats,exchange,handover,busy,linesLeft,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows,registered,ready:readyLine});
   }
   return app.kit;
 }
@@ -39,6 +41,7 @@ function notify(txt) {
 function write(){
   const s=app.s;
   if(s.trial)return;
+  if(nightOf(s).bonus){app.ot.record(s);return;}
   if(week())app.week.write(hold(app.week.value,s));
   else app.short.write(s,x=>({version:1,events:x.events}));
 }
@@ -231,12 +234,13 @@ function switchOn(state) {
     else if(following<3)warm('east');
     cast.ahead(s,following);
     if(following===undefined&&(s.day===1&&!week()||s.day===LAST_NIGHT))warm('dawn');
-    if(week()&&!s.trial&&s.history.length>2)nightOf(s).final?morning(s):bring(s.day+1);
+    if(week()&&!s.trial&&!nightOf(s).bonus&&s.history.length>2)nightOf(s).final?morning(s):bring(s.day+1);
     // What slipped through last time is still in the building.
     if(week()&&!s.scanned&&!s.trial){
       const moment=(nightOf(s).moments||[]).find(m=>m.at===s.history.length&&met(m.if,s));
-      if(moment)later(1900,()=>dread(moment.cue,moment.level));
-      else if(s.history.at(-1)?.breach)later(1900,()=>dread('knock',2));
+      const delay=1050+(s.day*353+s.history.length*731)%2100;
+      if(moment)later(delay,()=>dread(moment.cue,moment.level));
+      else if(s.history.at(-1)?.breach)later(delay,()=>dread('knock',2));
     }
   }
   render('scan',true);
@@ -306,6 +310,18 @@ async function openRecords(){
   }
 }
 const slow=()=>t('자료를 불러오지 못했다. 연결을 확인하고 다시 눌러 주세요.','That didn’t load. Check your connection and try again.');
+async function overtime(){
+  if(app.week.value?.nights.length!==LAST_NIGHT)return;
+  const here=++generation, load=await part('overtime');
+  if(here!==generation)return;
+  if(!load){notify(slow());return;}
+  app.ot??=load({slot,register,initial,replay});
+  const s=app.ot.start(app.ot.level??app.level());
+  app.ot.level=s.level;
+  app.from='records';
+  if(s.events.length){switchOn(s);return;}
+  cancel();clearUI();app.s=s;app.screen='opening';render('enter',true);
+}
 async function openJournal(day){
   const save=app.week.value, here=++generation;
   const ok=await bring(day);
@@ -322,9 +338,14 @@ function setting(cmd,id){
   if(cmd==='volume')app.volume=app.volume%4+1;
   if(cmd==='fear')app.fear=Number(id);
   if(cmd==='level'){
-    app.wish=Number(id);
-    if(app.week.value)app.week.write({...app.week.value,level:app.wish});
-    if(app.screen==='opening')app.s=openNight(app.week.value||fresh(app.wish),app.s.day);
+    if(training()){
+      app.ot.level=Number(id);
+      if(app.screen==='opening')app.s=app.ot.start(app.ot.level);
+    }else{
+      app.wish=Number(id);
+      if(app.week.value)app.week.write({...app.week.value,level:app.wish});
+      if(app.screen==='opening')app.s=openNight(app.week.value||fresh(app.wish),app.s.day);
+    }
   }
   if(cmd==='audio'){power(app.sound);if(app.sound)play('gate');}
   if(cmd==='volume'){volume(app.volume);play('gate');}
@@ -365,6 +386,7 @@ function command(action) {
       if(app.from==='closing'){app.screen=nightOf(app.book).final?'last':'closing';if(!app.ui||app.s.trial)clearUI();if(app.screen==='last')app.ui.acted=true;app.s=null;render(undefined,true);}
       else openRecords();return;
     case 'records':openRecords();return;
+    case 'overtime':overtime();return;
     case 'night':openJournal(Number(id));return;
     case 'redo':dialog(app.kit.askRedo(Number(id)));return;
     case 'restart':dialog(app.kit.askRedo(1));return;
@@ -397,6 +419,17 @@ function command(action) {
     // Opens the questions over the record that raised one. Nothing is asked until the player asks it.
     case 'question':ui.asking=ui.more=true;render('ask:'+id);buttonByKey('ask:'+id)?.scrollIntoView({block:'nearest'});return;
     case 'file':show(id);return;
+    case 'overlay':{
+      const s=app.s, shot=latest(s,'shot');
+      if(!shot)return;
+      dialog([t('여권 사진 ↔ 촬영본','Passport ↔ camera'),
+        `<div style="display:grid;place-items:center">${idPhoto(s)}${frame(s,shot)}</div>
+        <label>${t('촬영본 비율','Camera opacity')}<input type="range" style="width:100%;height:44px"></label>`]);
+      for(const el of sheet.querySelectorAll('.idphoto,.lens'))el.style.cssText='grid-area:1/1;width:min(52vw,40vh,224px)';
+      const slider=sheet.querySelector('input'), lens=sheet.querySelector('.lens');
+      slider.oninput=()=>{lens.style.opacity=slider.value/100;};
+      slider.oninput();slider.focus();return;
+    }
     case 'talk':ui.asking=!ui.asking;render('talk');return;
     case 'more':ui.more=true;render('talk');return;
     case 'retake':if(move('retake',{id})){play(id==='finger'?'print':'shutter');render();toTop();}return;
@@ -423,6 +456,9 @@ function command(action) {
       if(deed.on==='phone'){render();toTop();}else{ui.item=id;tab('file');toRecord();}
       return;
     }
+    case 'consult':
+      if(move('consult')){play('line');render();stage.querySelector('.pane .list')?.focus();}
+      return;
     case 'pick':
       if(!move('pick',{id}))return;
       play('line');render();toTop();return;
@@ -433,7 +469,8 @@ function command(action) {
       ui.cam=id;ui.frame=1;
       if(id.startsWith('f-'))move('look',{id:id.slice(2)});
       if(id==='now')move('look',{id:availableFiles(app.s).at(-1).id});
-      render();toTop();return;
+      if(ui.tab!=='camera')tab('camera');else render();
+      toTop();return;
     case 'pin':
       if(ui.pins.includes(id)){ui.pins=ui.pins.filter(x=>x!==id);render();return;}
       if(ui.pins.length===2)ui.pins=[];
@@ -475,7 +512,7 @@ function command(action) {
     case 'next':{
       const s=app.s, wanted=app.level();
       if(!ui.done||!move('next',week()&&!s.trial&&wanted!==s.level?{level:wanted}:{}))return;
-      if(app.s.phase!=='end'||app.s.trial){switchOn(app.s);return;}
+      if(app.s.phase!=='end'||app.s.trial||nightOf(app.s).bonus){switchOn(app.s);return;}
       if(week()){endNight();return;}
       room(false);cancel();
       app.book=app.s;app.screen='epilogue';play(ending(app.s)==='inside'?'radio':'end');render('report');

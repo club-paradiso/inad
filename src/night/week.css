@@ -25,9 +25,7 @@ dt{color:var(--fog);font-size:.86rem}
 dd{margin:0;line-height:1.5}
 .entry dt{color:#56645d}
 .deed,.cite{width:100%;justify-content:flex-start;text-align:left;margin:2px 0 8px;border:1px solid #a88552;color:#ffdca8;background:#3a2f1f66;font-weight:600;min-height:48px;line-height:1.4}
-.deed small{margin-left:auto;color:var(--fog);white-space:nowrap}
 .deed .icon,.cite .icon{margin-left:auto}
-.deed small+.icon{margin-left:0}
 /* Two records, field by field. */
 .versus{margin:10px 0 14px;border-top:1px solid var(--wire)}
 .vs{display:grid;grid-template-columns:72px 1fr 1fr;border-bottom:1px solid #42505299}
@@ -37,7 +35,7 @@ dd{margin:0;line-height:1.5}
 .vs em{display:block;font:700 1rem var(--mono);color:var(--paper)}
 .vs b{color:var(--lit);font-size:.86rem;border-left:1px solid #42505299}
 .vs u{text-decoration:underline 2px;text-underline-offset:4px}
-.off{background:#dfe9e00d}
+.off{background:#fdbc681c;border-left:3px solid var(--gold)}
 /* Telephone. The call sits in its own panel and never covers another control. */
 nav .calling,.review .list[aria-pressed=true]{background:var(--gold);color:#201807}
 nav.five button{font-size:.9rem}
@@ -103,7 +101,7 @@ legend{padding:0;font-weight:700}
 .contrast :is(.pane,.console,.speech,.sheet,.hint,.reader){background-image:none}
 .contrast :is(.pane,.console,.reader){background-color:#050b0c}
 .contrast .speech{background:#020708}
-.contrast :is(.hall:after,.pane:after){display:none}
+.contrast .hall:after,.contrast .pane:after{display:none}
 .contrast :is(nav button,.rulings button,.choices button,.ghost){border-color:#c9d6cf}
 .large :is(.pane,.speech,.inside,.journal,.sheet,.footage .echo){zoom:1.14}
 @media(max-width:760px){
@@ -116,10 +114,7 @@ legend{padding:0;font-weight:700}
   .vs>*{padding:3px 2px}.vs p,.vs b{border-left:0}
   .vs i{display:flex;gap:8px;align-items:center}
   .vs i:empty{display:none}
-  .vs.head b:before{content:'가 '}.vs.head b+b:before{content:'나 '}
-  .vs p:before{content:'가';color:var(--lit);font-size:12px;margin-right:8px}
-  .vs p+p:before{content:'나'}
-  :lang(en) .vs.head b:before,:lang(en) .vs p:before{content:'A '}:lang(en) .vs.head b+b:before,:lang(en) .vs p+p:before{content:'B '}
+  .vs p:before{content:attr(data-of);color:var(--lit);font-size:12px;margin-right:8px}
   nav.five button{font-size:13.5px;padding:7px 1px}nav.five .icon{display:none}
   .sheet p{font-size:16px;line-height:1.65}.sheet h1{margin:8px 0 10px}
   .sheet .row{flex-wrap:wrap}.coda{font-size:15px}
