@@ -1,7 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {button,hit,ask,press} from './helpers/drive.js';
 const slot='inad-night-ep1-v1';
-const button=(p,k)=>p.locator('[data-do="'+k+'"]:visible').last();
-const hit=async (p,...keys)=>{for(const k of keys)await button(p,k).click({timeout:7000});};
 const next=async p=>{await button(p,'next').waitFor({timeout:9000});};
 async function shot(p,id){
   if(process.env.NIGHT_SHOTS)await p.screenshot({path:process.env.NIGHT_SHOTS+'/'+p.viewportSize().width+'-'+id+'.png',animations:'disabled'});
@@ -35,14 +34,15 @@ for (const [width,height,en] of [[1440,900,false],[390,844,true]]){
     await shot(p,'title');await check(p);
     await hit(p,'begin');
     await shot(p,'scan');await check(p);
-    await hit(p,'scan','ask:where');await shot(p,'meeting');
+    await hit(p,'scan');await ask(p,'where');await shot(p,'meeting');
     await stamp(p,'admit');await shot(p,'fax');await expect(p.locator('.memo')).toContainText('+1');
-    await hit(p,'next','scan','ask:hotel','tab:file','file:guest','pin:guest','file:voucher','pin:voucher');
+    await hit(p,'next','scan');await ask(p,'hotel');await hit(p,'tab:file','file:guest','pin:guest','file:voucher','pin:voucher');
     await expect(p.locator('.reply')).toBeVisible();
-    await hit(p,'tab:talk','ask:room');await stamp(p,'admit');
-    await hit(p,'next','scan','tab:file','file:live');
-    await expect(p.locator('.record')).not.toContainText('27B');
-    await hit(p,'tab:talk','ask:seat','tab:camera','tab:file','file:paper');
+    await ask(p,'room');await stamp(p,'admit');
+    // The list on the desk grows while the second device is still working. The printed slip does not.
+    await hit(p,'next','scan');await expect(p.locator('.roll')).not.toContainText('27B');
+    await expect(p.locator('.roll')).toContainText('27B');
+    await ask(p,'seat');await hit(p,'tab:camera','tab:file','file:paper');
     await expect(p.locator('.slip')).not.toContainText('27B');
     await hit(p,'file:sales','pin:sales','file:live2');
     await expect(p.locator('.record')).toContainText('27B');
@@ -50,19 +50,19 @@ for (const [width,height,en] of [[1440,900,false],[390,844,true]]){
     await stamp(p,'split');await shot(p,'pass');await expect(p.locator('.log span')).toHaveCount(1);
     await expect(p.locator('.monitor time')).toContainText('01:42:36');
     await p.reload();await hit(p,'begin');await next(p);await expect(p.locator('.log span')).toHaveCount(1);
-    await hit(p,'next','scan','ask:year','tab:file','file:civil','tab:talk','ask:old');
+    await hit(p,'next','scan');await ask(p,'year');await hit(p,'tab:file','file:civil');await ask(p,'old');
     await stamp(p,'hold');
-    await hit(p,'next','scan','ask:meeting','tab:file','file:familyFile');
+    await hit(p,'next','scan');await ask(p,'meeting');await hit(p,'tab:file','file:familyFile');
     await expect(p.locator('.record')).toContainText(en?'eggs':'달걀');
     await stamp(p,'admit');
-    await hit(p,'next','scan','ask:when','tab:file','file:timeline','pin:timeline','tab:talk','pin:when');
+    await hit(p,'next','scan');await ask(p,'when');await hit(p,'tab:file','file:timeline','pin:timeline','file:said','pin:when');
     await shot(p,'copy');await expect(p.locator('.reply')).toContainText(en?'seventeen':'십칠');
     await stamp(p,'deny');await hit(p,'next');await shot(p,'ending');
     await hit(p,'report');await expect(p.locator('.entry')).toHaveCount(6);
     await expect(p.locator('h1')).toContainText(en?'First light':'날이 밝는다');
     await shot(p,'journal');await check(p);
     const before=await p.evaluate(k=>localStorage.getItem(k),slot);
-    await hit(p,'trial:2','scan','ask:visit');
+    await hit(p,'trial:2','scan');await ask(p,'visit');
     await stamp(p,'admit');await expect(p.locator('.log span')).toHaveCount(2);
     await shot(p,'double');await expect(p.locator('.monitor time')).toContainText('01:42:38');
     await hit(p,'next','back');
@@ -74,10 +74,10 @@ for (const [width,height,en] of [[1440,900,false],[390,844,true]]){
 for(const [width,height] of [[320,568],[768,1024],[1024,768],[844,390]])test('touch targets and checkpoint '+width,async({page:p})=>{
   const errors=await prepare(p,width,height);
   await hit(p,'audio','begin');await check(p);await shot(p,'desk');
-  await hit(p,'scan','ask:where','tab:file','file:sales');
+  await hit(p,'scan');await ask(p,'where');await check(p);await hit(p,'tab:file','file:sales');
   await check(p);await shot(p,'ledger');
   await p.reload();await hit(p,'begin','tab:pair');
-  await expect(p.locator('.note')).toHaveCount(4);
+  await expect(p.locator('.pick')).toHaveCount(5);               // slip, print, photograph, one answer, one file
   await hit(p,'tab:camera');await check(p);await shot(p,'monitor');
   await hit(p,'tab:stamp','choose:admit','ink','undo');
   await expect(button(p,'stamp')).toHaveCount(0);
@@ -89,13 +89,14 @@ test('future and broken slots remain byte-for-byte; keyboard and Escape',async({
     await p.evaluate(([k,v])=>localStorage.setItem(k,v),[slot,data]);await p.reload();
     await button(p,'begin').press('Enter');await expect(p.locator('dialog')).toBeVisible();
     await p.keyboard.press('Escape');await button(p,'scan').press('Enter');
+    await button(p,'talk').press('Enter');await button(p,'more').press('Enter');
     await expect(button(p,'ask:where')).toBeVisible();
     expect(await p.evaluate(k=>localStorage.getItem(k),slot)).toBe(data);
   }
 });
 test('write failure keeps a playable session',async({page:p})=>{
   await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')}});
-  await p.goto('./');await hit(p,'begin','close','scan','ask:where');
+  await p.goto('./');await hit(p,'begin','close','scan');await ask(p,'where');
   await expect(button(p,'saveInfo')).toBeVisible();
   await stamp(p,'admit');
 });
@@ -105,7 +106,7 @@ for (const mode of ['admit','deny'])test('consequence of blanket '+mode,async({p
   const errors=await prepare(p,390,844);
   await hit(p,'options','motion','audio','close','begin');
   for (const id of ['where','office','seat','bus','meeting','when']){
-    await hit(p,'scan','ask:'+id);
+    await hit(p,'scan');await ask(p,id);
     if(id==='meeting'){
       await hit(p,'tab:file');
       await expect(button(p,mode==='deny'?'file:live2':'file:live')).toBeVisible();
@@ -123,16 +124,16 @@ test('collateral ending, repeated taps and remote escort',async({page:p})=>{
   const errors=await prepare(p,1440,900);
   await hit(p,'options','motion','audio','close','begin');
   for(const [id,mode] of [['where','hold'],['office','admit'],['seat','split'],['bus','hold'],['meeting','admit'],['when','deny']]){
-    await hit(p,'scan','ask:'+id);
+    await hit(p,'scan');await ask(p,id);
     if(id==='seat')await hit(p,'tab:file','file:sales','pin:sales','file:live2','pin:live2');
     if(id==='bus'){
       await hit(p,'tab:stamp');
       await expect(button(p,'choose:hold')).toBeDisabled();
-      await hit(p,'tab:file','file:civil','tab:talk','ask:old');
+      await hit(p,'tab:file','file:civil');await ask(p,'old');
     }
     if(id==='where'){
       await hit(p,'tab:stamp','choose:hold');
-      await button(p,'ink').dblclick();
+      await press(p,'ink','dblclick');
       await expect(button(p,'stamp')).toBeVisible();
       await hit(p,'stamp');await next(p);
     }else await stamp(p,mode);
@@ -165,7 +166,7 @@ test.describe('touch and sound',()=>{
       };
     });
     await p.goto('./');
-    const tap=async(...keys)=>{for(const k of keys)await button(p,k).tap({timeout:10000});};
+    const tap=async(...keys)=>{for(const k of keys)await press(p,k,'tap');};
     const cues=()=>p.evaluate(()=>[window.sounds.gate,window.sounds.rooms.length]);
     const visibility=hidden=>p.evaluate(value=>{
       Object.defineProperty(document,'hidden',{value,configurable:true});
@@ -173,7 +174,7 @@ test.describe('touch and sound',()=>{
     },hidden);
     await visibility(true);await visibility(false);
     expect(await cues()).toEqual([0,0]);
-    await tap('begin','scan','ask:where','tab:stamp','choose:admit','ink','stamp');
+    await tap('begin','scan','talk','more','ask:where','tab:stamp','choose:admit','ink','stamp');
     await next(p);
     expect(await cues()).toEqual([1,1]);
     await visibility(true);
@@ -194,9 +195,9 @@ test('short Safari viewport keeps the stamp legible and exit controls on screen 
     ...(browserName==='webkit'?{isMobile:true}:{})});
   try{
     await p.goto('./');
-    const tap=async(...keys)=>{for(const k of keys)await button(p,k).tap()};
+    const tap=async(...keys)=>{for(const k of keys)await press(p,k,'tap');};
     const gold=await button(p,'campaign').evaluate(el=>getComputedStyle(el).backgroundImage);
-    await tap('audio','begin','scan','ask:where','tab:stamp','choose:admit','ink');
+    await tap('audio','begin','scan','talk','more','ask:where','tab:stamp','choose:admit','ink');
     const stamp=button(p,'stamp');
     await expect(stamp).toBeEnabled();
     await expect(stamp).toBeInViewport({ratio:0.98});
@@ -227,7 +228,7 @@ test('cold camera starts loading on entry and waits for both images before the f
     await expect.poll(()=>requested.size).toBe(2);
     await hit(p,'audio','begin','scan');
     const scene=await p.locator('.hall').elementHandle();
-    await hit(p,'ask:where','tab:stamp','choose:admit','ink','stamp');
+    await ask(p,'where');await hit(p,'tab:stamp','choose:admit','ink','stamp');
     expect(await scene.evaluate(el=>el.isConnected)).toBe(true);
     const monitor=p.locator('.monitor');
     await expect(monitor).toHaveAttribute('data-state','pending');
@@ -245,7 +246,7 @@ test('cold camera starts loading on entry and waits for both images before the f
 test('a damaged feed still gives the log, and replay reconnects without a second ruling',async({page:p})=>{
   await p.route('**/art/gate.webp*',route=>route.fulfill({contentType:'image/webp',body:'bad'}));
   await p.goto('./');
-  await hit(p,'options','audio','motion','close','begin','scan','ask:where');
+  await hit(p,'options','audio','motion','close','begin','scan');await ask(p,'where');
   await stamp(p,'admit');
   await expect(p.locator('.feed-status')).toContainText('센서');
   const state=await p.evaluate(k=>localStorage.getItem(k),slot);

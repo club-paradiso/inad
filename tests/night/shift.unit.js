@@ -1,10 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {register,initial,act,replay,current,evidence,questions,availableFiles,practice,permitted,ending,seats,exchange} from '../../src/night/engines/shift.js';
-import {roster,firstNight} from '../../src/night/cases.js';
-
-// The browser now loads the episode on entry. Set up that same roster for isolated engine tests.
-register(firstNight);
+import {initial,act,replay,current,evidence,questions,availableFiles,practice,permitted,ending,seats,exchange} from '../../src/night/engines/shift.js';
+import {words} from '../../src/night/engines/conditions.js';
+import {nights} from './helpers/nights.js';
+const {shortRoster:roster}=nights[0];
 
 const ask=(s,id)=>act(s,'talk',{id});
 const look=(s,id)=>act(s,'look',{id});
@@ -31,7 +30,7 @@ test('IDs, translations, clue routes and their reactions are actually reachable'
    assert.equal(notes.length,new Set(notes.map(n=>n.id)).size);
    for(const n of notes)for(const v of [n.body,n.title])assert.ok(v.length===2&&v.every(x=>x.length>0));
    for(const p of c.links){
-     assert.equal(exchange(s,p.b,p.a),p.body);
+     assert.deepEqual(exchange(s,p.b,p.a),words(p.body,s));
      assert.notEqual(pair(s,p.a,p.b),s);
    }
    assert.equal(s.answers.length,c.questions.length);

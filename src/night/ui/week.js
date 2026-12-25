@@ -3,7 +3,7 @@
 // entry bundle's own modules, so both files share one state.
 export default kit=>{
 const {app,t,tr,num,dayName,levels,titles,btn,hall,head,note,noteFor,fields,icon,arrow,ask,deedButtons,actionOf,
-  current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows}=kit;
+  current,seats,exchange,handover,busy,vansLeft,ringing,openCall,nightOf,words,met,finale,coda,cast,rows,registered,ready}=kit;
 
 const weekday=day=>t('월화수목금토일'[day-1]+'요일',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day-1]);
 
@@ -46,7 +46,7 @@ function records(){
     ${save.nights.map(n=>`<div class="entry"><div class="between"><b>${dayName(n.day)}　${tr(titles[n.day-1])}</b><b>${Object.keys(n.out.past).length}${t('명','')}</b></div>
       <div class="row">${btn('night:'+n.day,t('일지와 재연습','Journal and practice'),'ghost')}${btn('redo:'+n.day,t('이 밤부터 다시','Redo from here'),'ghost')}</div></div>`).join('')||`<p>${t('아직 끝낸 밤이 없다.','No finished nights yet.')}</p>`}
     <div class="entry"><b>${t('아침','Mornings')}</b><ul class="found">${endings.map(e=>`<li>${save.endings.includes(e.id)?tr(e.title):'———'}</li>`).join('')}</ul></div>
-    <div class="entry"><b>${t('창구에 온 것들','What has come to the booth')}</b>${beings.map(b=>b.cases.some(id=>seen.has(id))?`<details><summary>${tr(b.name)}</summary><p>${tr(b.note)}</p></details>`:'<p class="blank">———</p>').join('')}</div>
+    <div class="entry"><b>${t('창구에 온 것들','What has come to the booth')}</b>${beings.map(b=>b.cases.some(id=>seen.has(id))?`<details><summary>${tr(b.name)}</summary><p>${tr(b.note)}</p></details>`:'<p class="vacant">———</p>').join('')}</div>
     ${app.hasCopy()?`<div class="entry"><p>${t('되돌리기 전의 기록이 보관돼 있다.','A copy from before you started over is kept here.')}</p>${btn('restore',t('되돌리기 전 기록으로','Bring back the earlier record'),'ghost')}</div>`:''}
     <div class="row">${save.nights.length?btn('restart',t('1일차부터 새로','Start over from night 1'),'ghost'):''}${btn('home',t('제목 화면','Title'),'gold')}</div></section></div>`;
 }
@@ -67,15 +67,14 @@ function hint(){
   const first=s.day===1?s.history.length:9, records=s.files.length;
   if(ringing(s).length&&ui.tab!=='phone')return say(t('전화가 울린다.','The phone is ringing.'),'tab:phone',t('전화','Phone'));
   if(openCall(s)&&ui.tab==='phone')return say(t('대답을 고르면 통화가 끝난다.','Pick an answer to end the call.'));
-  if(first===0&&s.answers.length&&!s.links.length&&ui.tab!=='stamp')return say(tr(current(s).example),'tab:file',t('자료','Files'));
-  if(!s.answers.length)return say(t('질문을 하나 골라 물어본다.','Pick a question to ask.'),'tab:talk',t('면담','Ask'));
+  if(!registered(s))return say(t('승객과 등록 자료를 확인하세요.','Look at the traveler and what was registered.'));
+  if(first===0&&records&&!s.links.length&&ui.tab==='file')return say(tr(current(s).example),'tab:pair',t('대조','Compare'));
   if(ui.tab==='stamp')return first<1?say(t('처분을 고르고, 인주를 묻히고, 도장을 찍는다.','Choose a ruling, ink the stamp, then press it.')):'';
-  if(!s.files.some(f=>!f.id.startsWith('cam')&&!f.id.startsWith('live')))return say(t('자료를 하나 펼쳐 본다.','Open a record.'),'tab:file',t('자료','Files'));
-  if(first&&!s.files.some(f=>f.id.startsWith('cam')))return say(t('카메라로 사람 수를 세어 본다.','Count the people on camera.'),'tab:camera',t('보안','CCTV'));
-  if(first&&!s.files.some(f=>f.id.startsWith('live')))return say(t('승인 명단의 줄 수를 본다.','Check how many lines the list has.'),'tab:file',t('자료','Files'));
-  if(first&&records&&!s.links.some(k=>exchange(s,...k.split('+'))))return say(t('기록 두 개에 핀을 꽂으면 나란히 볼 수 있다.','Pin two records to see them side by side.'),'tab:pair',t('대조','Compare'));
+  if(ui.tab==='pair'&&!s.links.some(k=>exchange(s,...k.split('+'))))return say(t('기록 두 개를 고르면 나란히 볼 수 있다.','Pick two records to see them side by side.'));
   if(seats(s).length>1&&first<3)return say(t('명단이 두 줄이다. 한 줄만 막으려면 ‘분리’를 쓴다.','The list has two lines. “Separate” holds back just one.'),'tab:stamp',t('결정','Decide'));
-  return say(t('더 확인해도 되고, 결정해도 된다.','Look further, or decide.'),'tab:stamp',t('결정','Decide'));
+  // From the second passenger on, a reminder that there is more to open for anyone who wants to look.
+  if(first<3&&first&&ui.tab==='desk'&&!records)return say(t('더 볼 기록은 자료와 보안에 있다. 바로 결정해도 된다.','There is more in Files and CCTV. You can also decide now.'),'tab:file',t('자료','Files'));
+  return say(ready());
 }
 const isCall=id=>(nightOf(app.s).calls||[]).some(k=>k.id===id);
 // Calls: who rang, what was said, what you answered. Everything stays readable for the night.

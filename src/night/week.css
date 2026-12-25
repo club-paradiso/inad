@@ -14,7 +14,7 @@
 .opening .hall:before,.closing .hall:before,.waiting .hall:before{background:#030b0ecc}
 .closing .hall{filter:sepia(.35) brightness(1.15)}
 /* One neutral line for the first shift. */
-.hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:4px 4px 4px 12px;border-left:3px solid var(--fog);background:#dfe9e010;color:#dbe6da;font-size:.92rem;min-height:44px}
+.hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:4px 4px 4px 12px;border-left:3px solid var(--fog);background:#dfe9e010;color:#dbe6da;font-size:.92rem;min-height:36px}
 .hint button{color:var(--gold);font-weight:700;font-size:.92rem;white-space:nowrap}
 .hint .icon{width:15px}
 /* Records written as label and value. */
@@ -22,7 +22,7 @@ dl{margin:4px 0 12px}
 dl div{display:grid;grid-template-columns:minmax(64px,28%) 1fr;gap:12px;padding:5px 0;border-bottom:1px dotted #6f828066}
 dl .plain{grid-template-columns:1fr}
 dt{color:var(--fog);font-size:.86rem}
-dd{margin:0;overflow-wrap:anywhere;line-height:1.5}
+dd{margin:0;line-height:1.5}
 .entry dt{color:#56645d}
 .deed,.cite{width:100%;justify-content:flex-start;text-align:left;margin:2px 0 8px;border:1px solid #a88552;color:#ffdca8;background:#3a2f1f66;font-weight:600;min-height:48px;line-height:1.4}
 .deed small{margin-left:auto;color:var(--fog);white-space:nowrap}
@@ -39,16 +39,16 @@ dd{margin:0;overflow-wrap:anywhere;line-height:1.5}
 .vs u{text-decoration:underline 2px;text-underline-offset:4px}
 .off{background:#dfe9e00d}
 /* Telephone. The call sits in its own panel and never covers another control. */
-nav .calling{background:var(--gold);color:#201807}
+nav .calling,.review .list[aria-pressed=true]{background:var(--gold);color:#201807}
 nav.five button{font-size:.9rem}
 .ring{border:1px solid var(--gold);padding:12px 14px 14px;margin-bottom:14px}
 .ring b{display:block;margin:2px 0 4px}
 .ring .gold{width:100%;min-height:50px}
 .live{border-color:var(--lit)}
 .said p{white-space:pre-line}
-.mine{padding-left:12px;border-left:2px solid var(--gold);color:var(--gold)}
+.mine,.after-act,.review-note{padding-left:12px;border-left:2px solid var(--gold)}
+.mine{color:var(--gold)}
 .pane details{border-top:1px dashed var(--wire)}
-.pane summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--lit)}
 .missed{color:var(--fog)}
 /* People met after the first night. */
 .cast{position:relative;overflow:hidden}
@@ -69,9 +69,7 @@ nav.five button{font-size:.9rem}
 .thing svg{width:100%;fill:#0d181b;stroke:#6d8f8b;stroke-width:4;stroke-linejoin:round}
 .thing.step1{width:11%;left:59%;bottom:24%}.thing.step2{width:7%;left:71%;bottom:40%}
 .still{background:#122526 50% 50%/cover;filter:grayscale(.35)}
-.choices b{flex:none}
 /* The seventh morning. */
-.after-act{border-left:3px solid var(--gold);padding-left:14px}
 .coda{list-style:none;padding:0;margin:14px 0 0;max-width:640px;font-size:.98rem;line-height:1.65;color:#dbe3da}
 .coda li{padding:7px 0;border-top:1px solid #ffffff22}
 .epilogue.week>section{overflow:auto}
@@ -79,21 +77,20 @@ nav.five button{font-size:.9rem}
 .epilogue.week .final-art{background-size:cover;background-position:70% 50%!important}
 /* Records. */
 .found{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px}
-.found li,.blank{color:#4c5a53;margin:0;min-height:32px}
+.found li,.vacant{color:#4c5a53;margin:0;min-height:32px}
 .records .row{margin-top:10px;flex-wrap:wrap}
 /* Settings. */
 fieldset{border:0;border-bottom:1px solid #7f8b8488;margin:0;padding:10px 0}
 legend{padding:0;font-weight:700}
 .pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .options .pick3 button{border:1px solid var(--wire);padding:8px 4px;justify-content:center;font-size:.92rem;width:auto}
-.options .pick3 button[aria-pressed=true]{background:#b9d7c5;color:var(--black)}
 .options .soon{color:var(--gold)}
 #caption:not(:empty){position:fixed;top:calc(var(--top) + 4px);left:50%;transform:translateX(-50%);background:#04090ad9;color:#dfe9e0;font-size:.86rem;padding:5px 12px;pointer-events:none;z-index:6;white-space:nowrap}
 /* Atmosphere. Each night has its own light; no information hides in it. */
 [data-night="2"] .hall{filter:hue-rotate(-12deg)}
 [data-night="3"] .hall{filter:brightness(.86) saturate(.7)}
 [data-night="4"] .rain{inset:0 0 40%;opacity:.3}
-[data-night="4"] .hall:before,[data-night="7"] .hall:before{background:linear-gradient(transparent 55%,#5fa4a326 76%,#0a1a1ccc),linear-gradient(#020c10bb,transparent 30%)}
+:is([data-night="4"],[data-night="7"]) .hall:before{background:linear-gradient(#020c10bb,transparent 16%,transparent 55%,#5fa4a326 76%,#0a1a1ccc)}
 [data-night="5"] .hall{filter:sepia(.4) hue-rotate(-28deg) brightness(.82)}
 [data-night="6"] .hall{filter:grayscale(.75) brightness(.8)}
 [data-night="7"] .hall{filter:brightness(.72) hue-rotate(14deg)}
@@ -132,7 +129,6 @@ legend{padding:0;font-weight:700}
   .sheet{padding:12px 18px}.sheet h1{font-size:22px;margin:4px 0}.sheet p{margin:.3em 0;font-size:14.5px;line-height:1.5}.sheet .row,.sheet .choice{margin-top:8px}
   [data-panel=camera] .hint{display:none}
 }
-.bar .receipt{white-space:nowrap;min-width:max-content}
 @media(max-width:1500px){nav.five:lang(en) .icon{display:none}}
 nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
 .epilogue.week .final-art:after{background:linear-gradient(90deg,#02090ef2,#02090eb8 42%,#02090e00 78%)}
@@ -144,11 +140,7 @@ nav.five:lang(en) button{flex:1 1 auto;letter-spacing:-.01em}
 
 /* Reviewable actions on the decision sheet share the document typography. */
 .memo strong{font-size:1.18em}
-.review-note{border-inline-start:2px solid var(--gold);padding:6px 10px;line-height:1.55;font-size:.92rem;overflow-wrap:anywhere}
-.review{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));margin-bottom:12px}
-.review .list{margin:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
-.review .list[aria-pressed=true]{background:var(--gold);color:#201807}
-.filing{display:block;line-height:1.5;overflow-wrap:anywhere}
-.custody{padding-block:8px;border-block:1px dotted currentColor}
-.deed>span{min-width:0;overflow-wrap:anywhere}
-.sign b,.decision .subhead{overflow-wrap:anywhere}
+.review-note{margin:8px 0;line-height:1.5;font-size:.92rem}
+.review{display:grid;gap:0 5px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.filing{display:block;line-height:1.5}
+.custody{padding:8px 0;border:solid #0004;border-width:1px 0}

@@ -6,16 +6,16 @@ import {line} from '../lines.js';
 import {nightOf} from '../engines/shift.js';
 
 const rules=[
-  line('여권을 스캔하고 한 가지 이상 질문하세요. 입국 도장은 현재 승인 명단 전원에게 문을 엽니다. 찍기 직전 인원과 좌석을 확인하세요.',
-    'Scan and ask at least one question. Your stamp opens the gate for everyone on the current list. Check the seats and count before stamping.'),
-  line('최초 접수표는 바뀌지 않습니다. 자료와 진술에서 핀을 눌러 두 출처를 대조하세요. 대조 탭에서 다시 볼 수 있습니다.',
-    'The paper slip never changes. Pin two different sources from files or testimony. Revisit them in Compare.'),
+  line('여권을 판독하면 지문과 얼굴이 함께 등록됩니다. 질문은 필요할 때만 하세요. 입국 도장은 현재 승인 명단 전원에게 문을 엽니다. 찍기 직전 인원과 좌석을 확인하세요.',
+    'Reading the passport also registers a print and a face. Ask only when you need to. Your stamp opens the gate for everyone on the current list. Check the seats and count before stamping.'),
+  line('최초 접수표는 바뀌지 않습니다. 지문이나 얼굴이 잘못 읽히는 일은 흔합니다. 그것만으로 정하지 말고 다른 기록과 대조하세요.',
+    'The paper slip never changes. Prints and photos misread all the time. Don’t decide on one alone; set it beside another record.'),
   line('빈 좌석에 붙는 것은 불허하면 다른 줄로 옮겨갑니다. 접수 후 이름이 늘었다면 출발지 원장과 대조하세요. 분리한 행만 국경 밖에 남고 나머지는 모두 통과합니다.',
     'A stowaway denied entry can move to another line. Check additions against departure sales. Separating a row keeps it out and admits ALL other rows.'),
-  line('격리실은 한 자리입니다. 인계 전까지 승객과 동반인 모두 대기합니다. 사망 기록이 보이면 당사자에게 알리지 말고 인계하세요. 만실이면 기록을 확인한 뒤 옛 표에 대해 물어 야간 인계선을 여세요.',
-    'There is one holding room. Referral detains the whole party. Refer deceased travelers discreetly. If full, check the death record and ask about the old ticket for the night escort.'),
-  line('사람을 대신해 타는 것은 앞서 들은 말을 따라 합니다. 시간과 목소리를 확인하고 사칭자는 불허하세요. 단순한 착오에는 다시 설명할 기회를 주세요.',
-    'An impostor in a stolen seat repeats what it hears. Verify times and voices. Deny impostors. Give genuine travelers a chance to explain discrepancies.')
+  line('격리실은 한 자리입니다. 인계 전까지 승객과 동반인 모두 대기합니다. 사망 기록이 보이면 당사자에게 알리지 말고 인계하세요. 만실이면 사망 기록과 옛 표를 확인해 야간 인계선을 여세요.',
+    'There is one holding room. Referral detains the whole party. Refer deceased travelers discreetly. If full, the death record and the old ticket open the night escort.'),
+  line('사람을 대신해 타는 것은 이 창구에서 실제로 오간 말과 지문을 따라 합니다. 시간을 맞춰 보고 사칭자는 불허하세요. 단순한 착오에는 설명할 기회를 주세요.',
+    'An impostor in a stolen seat copies words and prints left at this booth. Check the times. Deny impostors. Give genuine travelers a chance to explain discrepancies.')
 ];
 export function guide(){
   const later=week()&&app.s.day>1, night=week()?nightOf(app.s):null;

@@ -14,7 +14,7 @@ test('generated release shell and archival v6.1 bytes',()=>{
   assert.match(html,/<title>INAD — Night Shift<\/title>/);
   assert.equal(digest(read('legacy/v6.1/INAD_Article12_v6_1_KR.html')),'53bee5c1a4fe72a78f5e42eca1f3de0e11623e5d2ded752e995116c742a3a812');
 });
-const later=['week','1','2','3','4','5','6','7','archive'];
+const later=['week','1','2','3','4','5','6','7','archive','morning'];
 const forbidden=/INAD_SAVE_BUNDLE|startOverlay|inad-meta-v54|\/api\/|https?:\/\/(?!www\.w3\.org)/;
 test('module and stylesheet have content hashes and never boot the original desk',()=>{
   const files=readdirSync('dist/assets').filter(f=>!f.startsWith('night-'));assert.equal(files.length,2);
@@ -41,7 +41,7 @@ test('the week arrives in hashed parts, one night at a time, and the first downl
     assert.ok(!html.includes(file),'nothing of the week is loaded up front');
     assert.doesNotMatch(bytes.toString(),forbidden);
     const size=gzipSync(bytes).byteLength;total+=size;
-    assert.ok(size<({week:9000,archive:4000}[name]||26000),name+' is '+size);
+    assert.ok(size<({week:9000,archive:4000,morning:9000}[name]||26000),name+' is '+size);
   }
   assert.ok(total<150000,'the whole week is '+total);
   for(const secret of ['두 번째 퇴근','교대 완료','수하물 기생체','인영 복제체'])assert.ok(!app.includes(secret),secret);
@@ -88,6 +88,10 @@ test('every person, object, camera and ending of the week has its own picture, a
     }
   }
   assert.ok(total<3200000,'art of the week is '+total);
+});
+test('prints and photographs are drawn: no real camera, sensor, microphone or sign-in is ever asked for',()=>{
+  for(const file of readdirSync('dist/assets').filter(x=>x.endsWith('.js')))
+    assert.doesNotMatch(read('dist/assets/'+file).toString(),/getUserMedia|mediaDevices|navigator\.credentials|PublicKeyCredential|SpeechRecognition|ImageCapture/,file);
 });
 test('headers and server-side keys remain outside client code',()=>{
   assert.deepEqual(read('dist/_headers'),read('deploy/cloudflare/_headers'));

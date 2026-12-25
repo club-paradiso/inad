@@ -1,11 +1,15 @@
-import {line,doc} from '../lines.js';
+import {line,doc,sit} from '../lines.js';
 import {met,words,linkKey,flagValue} from './conditions.js';
 import {fate,tagsFor} from './entity-rules.js';
 export {linkKey,met,words,flagValue};
 
-// Load the six shared cases once, when either game first needs them.
+// Nights register themselves when their data arrives. What the desk sees of each case is joined here, so
+// the everyday questions travel once with the app and not again with every night.
 const nights=new Map();
-export const register=night=>{nights.set(night.day,night);return night;};
+export const register=({desk,...night})=>{
+  if(desk)night.roster=sit(night.roster,desk);
+  nights.set(night.day,night);return night;
+};
 export const known=day=>nights.has(day);
 export const nightOf=s=>nights.get(s.day);
 export const rosterOf=s=>s.level===null&&nightOf(s).shortRoster||nightOf(s).roster;
@@ -15,10 +19,11 @@ export const rulings = {
   hold:line('격리·인계','Refer'), split:line('분리','Separate')
 };
 // level: null for the original stand-alone episode, 0 guided, 1 standard, 2 expert.
+// reads: what the fingerprint reader and the face camera wrote down, each at the moment it happened.
 export const initial = ({day=1,level=null,carry=null}={}) => ({day,level,carry,start:{day,level,carry},
   flags:{},calls:[],vans:0,lines:0,
   events:[], history:[],result:null, trial:false, phase:'desk',
-  scanned:false, answers:[], testimony:[], reactions:{}, files:[], links:[], speaking:'first'});
+  scanned:false, reads:[], inked:false, answers:[], testimony:[], reactions:{}, files:[], links:[], speaking:'first'});
 
 // A case may be a different person, or hide a different truth, depending on earlier nights.
 export function caseAt(s,index) {
@@ -29,15 +34,19 @@ export function caseAt(s,index) {
 export const current = s => caseAt(s,s.history.length);
 export const last = (s,id) => s.history.find(r=>r.id===id);
 
+// `any` marks a line that was not on the intake slip. It says what brings it onto the list:
+// true once both devices are done, or a condition such as the ink pad being opened.
+export const registered = s => ['finger','shot'].every(id=>s.reads.some(r=>r.id===id));
 export function rows(s) {
   const c=current(s);
   if(!c.rows)return [{seat:c.seat,name:c.name,role:c.role||'human'}];
-  return (typeof c.rows==='function'?c.rows(s):c.rows).filter(row=>(!row.any||s.answers.length>0)&&met(row.if,s))
-    .map(row=>({name:c.name,...row}));
+  return (typeof c.rows==='function'?c.rows(s):c.rows).filter(row=>
+    (!row.any||(row.any===true?registered(s):met(row.any,s)))&&met(row.if,s)).map(row=>({name:c.name,...row}));
 }
 export const seats = s => rows(s).map(r=>r.seat);
 const baseRows = s => rows(s).filter(r=>!r.any).length;
 export const added = s => rows(s).some(r=>r.any);
+const inkTurns = s => !s.inked && String(seats({...s,inked:true}))!==String(seats(s));
 
 // One holding room each night. A night can begin with it already taken.
 export const locked = s => !!(nightOf(s).taken && !met(nightOf(s).freed,s));
@@ -53,16 +62,49 @@ export function handover(s) {
 const byVan = s => handover(s) && (busy(s)||!!current(s).van);
 
 const materialize = (v,s) => ({...v,title:words(v.title,s),body:words(v.body,s)});
+// What a passenger volunteers, if anything. Otherwise only what the officer can see them do.
+export const volunteered = s => words(current(s).first,s);
+export const observed = s => words(current(s).look,s);
+
+// The two devices. A case says only what is unusual about a reading; the rest is routine.
+// A second reading is written beside the first one, never over it, and says the same unless the case
+// has something else to show (`again`).
+export const readings={
+  ok:line('등록 완료','Registered'), again:line('다시 등록 필요','Read again'), blank:line('판독 불가','Unreadable'),
+  differ:line('기록 불일치','Does not match'), prior:line('이전 기록 확인 필요','Earlier record found')
+};
+const pickOne=(v,s)=>(Array.isArray(v)?v.find(x=>met(x.if,s)):v)||{};
+function reading(s,id) {
+  const device=id.replace('2',''), second=id!==device, c=current(s), base=pickOne(c.bio?.[device],s);
+  const r={state:'ok',time:c.time,...(second&&base.again?pickOne(base.again,s):base)}, count=baseRows(s);
+  const rest=words(r.body,s)||(device==='finger'?line('이전 기록 | 없음','Earlier record | none'):
+    line('인원 | '+count+'명\n시각 | '+r.time,'Count | '+count+'\nTime | '+r.time));
+  const [ko,en]=device==='finger'?['지문 기록','Fingerprint']:['얼굴 촬영','Face capture'], state=readings[r.state];
+  return {id,device,state:r.state,focus:r.focus,time:r.time,...(r.print&&{print:r.print}),title:second?line(ko+' · 다시',en+' · second'):line(ko,en),
+    body:line('상태 | '+state[0]+'\n'+rest[0],'State | '+state[1]+'\n'+rest[1])};
+}
+// Personal details as the reader prints them. Expiry dates are invented from the document's number.
+export function passport(s) {
+  const c=current(s), travel=/^[BHMN] /.test(c.passport), flying=/^\d+[A-K]$/.test(c.seat);
+  const list=[['성명','Name',c.name],['출생','Born',c.born],['번호','No.',c.passport]];
+  if(travel)list.push(['국적','Nation',c.country||line('대한민국','Rep. of Korea')],
+    ['만료','Until',c.until||2009+Number(c.passport.slice(2))%8+c.born.slice(4)]);
+  list.push(flying?['편명','Flight',nightOf(s).flight+' · '+c.seat]:['통로','Lane',c.seat]);
+  return list.map(([ko,en,v])=>[line(ko,en),Array.isArray(v)?v:line(v,v)]);
+}
 export function evidence(s) {
-  const c=current(s);
-  const first={id:'first',title:line('첫 진술','First statement'),body:words(c.first,s)};
+  const c=current(s), said=volunteered(s);
+  const first=said?{id:'first',title:line('첫 진술','First statement'),body:said}:
+    {id:'first',title:line('관찰','Observation'),body:observed(s)};
   if (!s.scanned) return [first];
   const party=baseRows(s)-1;
   const slip=c.slip?{id:'paper',title:line('최초 접수표','Intake slip'),body:words(c.slip,s)}:
     doc('paper','최초 접수표','Intake slip',
     c.time+'   '+c.name[0]+'   '+c.seat+'\n본인 1명  /  동반 '+party+'명   ·   '+c.booking,
     c.time+'   '+c.name[1]+'   '+c.seat+'\nSelf 1  /  Party +'+party+'   ·   '+c.booking);
-  return [first,slip,...s.testimony,...s.files];
+  const pass={id:'pass',title:line('여권 판독','Passport reading'),
+    body:line(...[0,1].map(i=>passport(s).map(([k,v])=>k[i]+' | '+v[i]).join('\n')))};
+  return [first,pass,slip,...s.reads,...s.testimony,...s.files];
 }
 export function questions(s) {
   if (!s.scanned) return [];
@@ -112,7 +154,9 @@ export function exchange(s,a,b) {
 }
 export function sourceOf(s,id) {
   const c=current(s);
-  if(id==='first'||c.questions.some(q=>q.id===id))return 'said';
+  if(c.questions.some(q=>q.id===id))return 'said';
+  if(id==='first')return volunteered(s)?'said':'seen';
+  if(/^(finger|shot)2?$/.test(id))return id.replace('2','');
   if(id.startsWith('live'))return 'terminal';
   if(id.startsWith('cam'))return 'cctv';
   const item=[...c.files,...(c.acts||[]),...(nightOf(s).calls||[])].find(d=>d.id===id);
@@ -165,13 +209,14 @@ function resolve(s,action) {
     visible:left.includes(list[0].seat), left, loose,
     seen:list.filter(row=>left.includes(row.seat)&&!row.unseen&&!row.any).map(row=>row.face??c.face),
     notes:evidence(s), links:s.links, stop:s.events.length};
+  r.asked=c.questions.filter(q=>s.answers.includes(q.id)).map(q=>q.title);
   if(s.level!==null){
     // What later nights may quote: only titles of questions that were really asked, and one that was not.
+    const left=c.questions.filter(q=>!s.answers.includes(q.id));
     r.name=list[0].name;
     // An unavailable receipt was never a clue the officer could have missed.
     r.unread=c.files.filter(f=>met(f.needs,s)&&!s.files.some(x=>x.id===f.id)).map(f=>f.title);
-    r.asked=c.questions.filter(q=>s.answers.includes(q.id)).map(q=>words(q.title,s));
-    r.skip=words(c.questions.find(q=>!s.answers.includes(q.id))?.title,s)||null;
+    r.skip=words((left.find(q=>!q.basic)||left[0])?.title,s)||null;
   }
   r.flags=marks(c.sets,s,r);
   // Resolve both languages before next clears the desk or a later call changes a flag.
@@ -184,8 +229,9 @@ function resolve(s,action) {
   return r;
 }
 export const ending = s => s.history.some(r=>r.breach)? 'inside' : s.history.some(r=>r.harm)? 'cost':'safe';
+// A ruling needs a scanned passport and both readings, whatever they say. It never needs an answer.
 export function permitted(s,mode) {
-  return s.phase==='desk' && s.scanned && s.answers.length>0 && typeof mode==='string' && Object.hasOwn(rulings,mode)
+  return s.phase==='desk' && s.scanned && registered(s) && typeof mode==='string' && Object.hasOwn(rulings,mode)
     && (mode!=='hold'|| !busy(s)||handover(s));
 }
 
@@ -206,7 +252,7 @@ export function step(s,a,restoring=false) {
   const go = patch => {
     const event={index:a.index,type:a.type};
     const fields={stamp:a.mode==='split'?['mode','target','proof','b']:s.level===null?['mode']:['mode','proof'],
-      look:['id'],talk:['id'],do:['id','b'],pair:['id','b'],pick:['id'],reply:['id','b'],
+      enroll:['id'],retake:['id'],look:['id'],talk:['id'],do:['id','b'],pair:['id','b'],pick:['id'],reply:['id','b'],
       next:s.level===null?[]:['level']}[a.type]||[];
     for(const k of keep)if(fields.includes(k)&&a[k]!==undefined&&a[k]!=='')event[k]=a[k];
     return {...s,...patch,events:[...s.events,event]};
@@ -241,12 +287,19 @@ export function step(s,a,restoring=false) {
   }
   if (type==='scan'&&!s.scanned) return go({scanned:true});
   if (!s.scanned) return s;
+  const has=key=>s.reads.some(r=>r.id===key);
+  if (type==='enroll' && ['finger','shot'].includes(id) && !has(id)) return go({reads:[...s.reads,reading(s,id)]});
+  if (type==='retake' && has(id) && !id.endsWith('2') && !has(id+'2')) return go({reads:[...s.reads,reading(s,id+'2')]});
+  // Opening the ink pad is only worth writing down when it changes who is on the list.
+  if (type==='ink' && registered(s) && inkTurns(s)) return go({inked:true});
+  // Talking takes longer than the devices do. Records made before the devices existed rely on this too.
   if (type==='talk' && !s.answers.includes(id)) {
     const q=questions(s).find(x=>x.id===id);
     if(!q)return s;
     // Capture both languages when spoken, before a later call or deed changes the facts.
     const answers=[...s.answers,id];
-    return go({answers,testimony:[...s.testimony,materialize(q,{...s,answers})],speaking:id});
+    return go({answers,testimony:[...s.testimony,materialize(q,{...s,answers})],speaking:id,
+      reads:[...s.reads,...['finger','shot'].filter(k=>!has(k)).map(k=>reading(s,k))]});
   }
   if (type==='look' && !s.files.some(x=>x.id===id) && availableFiles(s).some(x=>x.id===id))
     return go({files:[...s.files,inspect(s,id)]});
@@ -265,7 +318,8 @@ export function step(s,a,restoring=false) {
         speaking:reply?key:s.speaking});
     }
   }
-  if (type==='stamp' && permitted(s,a.mode)) {
+  // Nobody joins the list unseen: if the ink would bring someone, it has to be opened first.
+  if (type==='stamp' && permitted(s,a.mode) && !inkTurns(s)) {
     if (a.mode==='split' && !seats(s).includes(a.target)) return s;
     const check=challenge(s,a.mode), old=restoring&&a.b===undefined&&check;
     if(check&&!old&&a.b!==check.answer)return s;

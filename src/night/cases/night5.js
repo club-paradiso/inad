@@ -1,12 +1,12 @@
 // Night 5 · 2008.11.14 · Full house
 import {line,q,doc,match,when,deed} from '../lines.js';
+import desk from './desk5.js';
 
 const heart={
   id:'heart',face:'yuri',time:'01:10',seat:'03A',booking:'H2B2H',
   name:line('서유리','Seo Yuri'),passport:'H 741219',born:'1974.12.19',
   rows:[{seat:'03A',role:'guest',if:'!ems'},{seat:'03A',role:'ready',if:'ems'}],
-  first:line('예정일은 스무날이나 남았어요. …근데 얘가 스무날을 모르나 봐요.','I’m not due for twenty days. …I don’t think anyone’s told the baby.'),
-  handover:['vital|doctor','pain'],van:true,
+  handover:['vital|doctor','pain|vital+doctor'],van:true,
   dual:'ems',notices:[when('ems','출구 대기 인력 · 구급대 출동 요청 완료','Exit coverage · ambulance requested')],
   questions:[
     q('pain','진통이 몇 분 간격이에요?','How far apart are they?','십 분… 아니, 지금 팔 분. 말 시키지 마세요. 아니, 시키세요. 안 시키면 무서워요.','Ten minutes… no, eight now. Don’t talk to me. No, do. It’s scarier when you don’t.','',true),
@@ -39,8 +39,6 @@ const witness={
   variants:[{if:'^red>27A',face:2,seat:'V-27',name:line('한소라','Han Sora'),passport:'H 671043',born:'1980.11.09'}],
   slip:[when('^red>27A','번호 | V-27\n시각 | 01:31\n인원 | 1명\n용무 | 숙소 기록 정정, 유실물','No. | V-27\nTime | 01:31\nCount | 1\nPurpose | Correct lodging record, lost property'),
     when('','번호 | C-11\n시각 | 01:31\n인원 | 1명\n용무 | KP 417 승무원 진술','No. | C-11\nTime | 01:31\nCount | 1\nPurpose | Statement by KP 417 cabin crew')],
-  first:[when('^red>27A','나흘 전에 여기서 나간 사람이에요. 27A. 그런데 제 이름으로 두 사람이 퇴실했대요.','I left through here four nights ago. 27A. Now the inn says two people checked out under my name.'),
-    when('','그날 27열에 인사한 승무원이에요. 제가 누구한테 인사한 건지, 아직 모르겠어요.','I was the crew member who said goodbye to row 27 that night. I still don’t know who I said it to.')],
   questions:[
     q('that','그날 밤 일, 기억나세요?','Do you remember that night?',
       [when(['^red>27B','!^red>27A'],'한소라 님은 남았어요. 아무도 안 보이는데 출구는 한 번 울렸어요. 저는 기내에서 지켜본 승무원이에요.','Ms Han stayed behind. I saw no one pass, but the gate chimed once. I was on the crew.'),
@@ -68,7 +66,7 @@ const witness={
         when('','좌석 | 27A · 27B\n처리 | 불허\n통과 | 0명','Seat | 27A · 27B\nRuling | Denied\nPassed | 0')],undefined,{src:'journal'}),
     doc('stubfile','27열 표 조각','Row 27 ticket scrap','좌석 | 27B\n판매 | 이력 없음\n서명 | 없음\n글씨 | 뒷장까지 눌러쓴 숫자','Seat | 27B\nSale | none on record\nSignature | none\nWriting | digits pressed through the page',{needs:'@stub27',src:'stub'})
   ],
-  acts:[deed('proxyvoid','두 번째 서명을 무효로 돌리기','Void the second signature','대리 서명 무효','Proxy signature voided','서명 | 두 번째 줄 삭제\n사유 | 본인 아님\n시각 | 01:38\n비고 | 지운 자리에 눌린 자국은 남음','Signature | second line struck\nReason | not the person named\nTime | 01:38\nNote | the dent in the paper remains',{needs:'sign',on:'checkout',src:'desk',sets:[{flag:'proxyVoid'}]})],
+  acts:[deed('proxyvoid','두 번째 서명을 무효로 돌리기','Void the second signature','대리 서명 무효','Proxy signature voided','서명 | 두 번째 줄 삭제\n사유 | 본인 아님\n시각 | 01:38\n비고 | 지운 자리에 눌린 자국은 남음','Signature | second line struck\nReason | not the person named\nTime | 01:38\nNote | the dent in the paper remains',{needs:'sign|checkout+vital|checkout+log27',on:'checkout',src:'desk',sets:[{flag:'proxyVoid'}]})],
   cam:line('한 명이 서 있다. 센서도 한 번만 깜빡인다. 승객이 뒤를 한 번 본다.\n인원 | 1명\n감지선 | 1건','One person. One blink from the sensor. She looks over her shoulder once.\nCount | 1\nSensor | 1'),
   links:[
     match('checkout','vital','보세요, 하나죠. 저 하나죠?','Look, one. There’s just one of me?'),
@@ -87,7 +85,6 @@ const sealed={
   name:line('지상우','Ji Sangu'),passport:'N 770606',born:'1977.06.06',
   rows:[{seat:'S-19',role:'human'},{seat:'R-1',role:'cling',any:true,if:'!openroom',name:line('격리실 인원','Room occupant')}],
   slip:line('번호 | S-19\n시각 | 01:52\n인원 | 1명\n용무 | 격리실 청소','No. | S-19\nTime | 01:52\nCount | 1\nPurpose | Cleaning the holding room'),
-  first:line('격리실 청소하러 왔는데요. 안에 사람 있던데. …사람 맞죠?','I’m here to clean the holding room. There’s somebody in there. …It is somebody, right?'),
   questions:[
     q('inside','안에서 뭘 보셨어요?','What did you see inside?','담요가 사람 모양으로 접혀 있었어요. 말 걸었더니 제 이름을 물어보길래, 안 가르쳐 줬죠. 저 그런 거 잘해요.','A blanket folded in the shape of a person. I said hello and it asked my name. I didn’t tell it. I’m good at that.','',true),
     q('attach','승인 명단에 한 줄이 늘었는데요.','There’s a new line on your clearance.','저 혼자 왔는데? R… R이 뭔데요. 저 안 데려가요. 저 애도 있어요.','I came alone. R… what’s R? I’m not taking it with me. I’ve got a kid at home.','live2',true),
@@ -123,8 +120,7 @@ const child={
   id:'child',face:'haneul',time:'02:10',seat:'10A',booking:'보호',
   name:line('신하늘','Shin Haneul'),passport:'H 020505',born:'2002.05.05',
   rows:[{seat:'10A',role:'guest',if:'!guardian'},{seat:'10A',role:'ready',if:'guardian'}],
-  first:line('할머니가 여기 서 있으래요. 움직이면 안 된대요. 근데 쉬 마려워요.','Granny said stand right here. I’m not allowed to move. But I need to pee.'),
-  handover:['minor','word'],
+  handover:['minor','word|guardian'],
   questions:[
     q('word','할머니랑 정한 비밀 말이 있어?','Do you and Granny have a secret word?','있는데 말하면 안 되는데. …감자떡.','Yes, but I can’t tell. …Potato cake.','',true),
     q('voice','방송에서 누가 널 불렀어?','Who was calling you on the speaker?','저보다 작은 애요. 심심하대요. 자기는 오래 기다렸대요. 저는 두 시간 기다렸는데.','A kid littler than me. He’s bored. He said he’s waited a really long time. I’ve waited two hours.','pa5',true),
@@ -157,7 +153,6 @@ const child={
 const molt={
   id:'molt',face:'jihun',time:'02:31',seat:'21B',booking:'N3W0N',
   name:line('신지훈','Shin Jihun'),passport:'H 700913',born:'1970.09.13',role:'threat',
-  first:line('사진이 좀 다르죠? 요즘 살이 빠져서요.','Not much like the photo, is it? I’ve lost weight.'),
   questions:[
     q('job','하시는 일이 뭐예요?','What do you do?','신지훈입니다. 항구에서 하역합니다. 신지훈이 하던 거, 다 할 수 있습니다.','I’m Shin Jihun. I unload ships. Whatever Shin Jihun did, I can do.'),
     q('photo','사진과 귀 모양이 다른데요.','Your ears don’t match the photo.','아직 안 말라서 그래요. 내일이면 맞을 겁니다.','They’re not dry yet. They’ll match by tomorrow.','idcard',true),
@@ -188,9 +183,8 @@ const molt={
 const convoy={
   id:'convoy',face:'juntaek',time:'02:52',seat:'S-60',booking:'인계',
   name:line('오준택','Oh Juntaek'),passport:'N 590701',born:'1959.07.01',slipTo:'escape',
-  rows:[{seat:'S-60',role:'human'},{seat:'R-1',role:'cling',any:true,if:'@r1moved',name:line('격리실 인원','Room occupant')}],
+  rows:[{seat:'S-60',role:'human'},{seat:'R-1',role:'cling',any:'~ink|~ask',if:'@r1moved',name:line('격리실 인원','Room occupant')}],
   slip:line('번호 | S-60\n시각 | 02:52\n인원 | 1명\n용무 | 인계차 기사 · 서류 분실','No. | S-60\nTime | 02:52\nCount | 1\nPurpose | Escort driver, lost papers'),
-  first:line('인계차 기삽니다. 어제 태운 분이 내리면서 제 서류까지 들고 가셨어요.','I drive the escort car. My passenger last night walked off with my papers too.'),
   questions:[
     q('who','어제 누굴 태우셨는데요?','Who did you carry last night?',
       [when('@jihoHome','시계도 안 찬 남자분이요. 초등학교 앞에서 내려 달래요. 새벽 네 시에요. 교문 앞에 한참 서 있더라고요.','A man with no watch. Asked to be let off at an elementary school. At four in the morning. He stood at the gate a long time.'),
@@ -226,8 +220,6 @@ const greeter2={
   id:'greeter2',face:'oldman',time:'03:19',seat:'V-90',booking:'마중',role:'threat',
   name:line('마중객','The greeter'),passport:'—',born:'—',
   slip:line('번호 | V-90\n시각 | 03:19\n인원 | 1명\n용무 | 마중 · 06번 심사관','No. | V-90\nTime | 03:19\nCount | 1\nPurpose | Meeting booth 06 officer'),
-  first:[when('@greeterKnown','지난번엔 서명을 지우셨더군요. 괜찮습니다. 이번엔 심사관님 마중입니다.','You struck out my signature last time. No matter. This time I’ve come to meet you, officer.'),
-    when('','06번 심사관 마중 나왔습니다. 늦게까지 고생이 많으십니다.','I’m here to meet the officer from booth 06. You work so late.')],
   questions:[
     q('name','제 이름을 아세요?','Do you know my name?','여기서는 번호로 부르시지 않습니까. 댁에서도 이제 번호로 부릅니다.','Here they call you by number, don’t they? They do at home now, too.'),
     q('sent','누가 보냈습니까?','Who sent you?','가족이요. 명단에 가족 칸이 비어 있길래, 제가 적었습니다.','Family. The box on the form was empty, so I filled it in.','ledger5',true),
@@ -282,7 +274,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:2,cue:'knock',level:1},{at:5,cue:'lamp',level:2}],
-  roster:[heart,witness,sealed,child,molt,convoy,greeter2],
+  desk,roster:[heart,witness,sealed,child,molt,convoy,greeter2],
   receipt:[when('@void5','05:48 · 이름판 뒷면에 지운 글자의 눌린 자국만 남았다.','05:48 · Only the pressure of the erased name remains on the back of the board.'),when('','05:48 · 이름판 뒤 서명이 아직 마르지 않았다.','05:48 · The signature on the back is still wet.')],
   close:[
     when('@baby','해진의료원에서 팩스가 왔다. “04:40 · 3.1kg · 산모 건강함.” 아래에 볼펜으로, 이름은 아직.','A fax from Haejin Medical. “04:40. 3.1 kg. Mother well.” Below it in pen: no name yet.'),

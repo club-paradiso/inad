@@ -7,6 +7,10 @@
 //   =admit          the ruling of the case being closed
 //   >27B            this row went through the gate
 //   +harm +breach   the result carries this tag
+//   finger  shot2   a device has read this passenger, or read them again
+//   ~ask  ~ink      a question has been asked; the ink pad is open
+//   ~quiet          nobody has been asked anything tonight
+//   ~expert         the third difficulty. Only devices may read this, never the truth of a case
 //   ^red=split      an earlier passenger got this ruling; also ^red>27A (row passed),
 //                   ^red?sales (that record was really inspected), ^red+harm, ^red (was met at all)
 //   !x   a|b   [a,b]  not, or, and
@@ -26,6 +30,8 @@ function past(token,s){
   if(op==='?')return r.saw?r.saw.includes(value):r.notes.some(n=>n.id===value);
   return !!r[value];
 }
+const moments={ask:s=>s.answers.length>0,ink:s=>!!s.inked,
+  quiet:s=>!s.answers.length&&!s.history.some(r=>r.asked?.length),expert:s=>s.level===2};
 function atom(token,s,r){
   if(token[0]==='!')return !atom(token.slice(1),s,r);
   if(token.startsWith('@@'))return !!s.carry?.flags?.[token.slice(2)];
@@ -35,12 +41,13 @@ function atom(token,s,r){
     return limit===undefined?!!value:Number(value||0)>Number(limit);
   }
   if(token[0]==='^')return past(token.slice(1),s);
+  if(token[0]==='~')return !!moments[token.slice(1)]?.(s);
   if(token[0]==='=')return r?.mode===token.slice(1);
   if(token[0]==='>')return !!r?.left?.includes(token.slice(1));
   if(['+cell','+transfer','+escaped','+harm'].includes(token))return !!r?.[token.slice(1)];
   if(token==='+breach')return !!r?.breach;
   if(token.includes('+'))return s.links.includes(linkKey(...token.split('+')));
-  return token==='first'||(token==='paper'&&s.scanned)||s.answers.includes(token)||s.files.some(f=>f.id===token);
+  return token==='first'||((token==='paper'||token==='pass')&&s.scanned)||s.reads?.some(r=>r.id===token)||s.answers.includes(token)||s.files.some(f=>f.id===token);
 }
 export function met(cond,s,r){
   if(!cond||!cond.length)return true;

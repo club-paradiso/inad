@@ -1,14 +1,12 @@
 // Original fiction. Each observation has a source. Hidden records are never offered as pins.
-import {line,q,doc,match,when} from './lines.js';
-export {line,q,doc,match};
+import {line,q,doc,match,when,sit} from './lines.js';
+import desk from './cases/desk1.js';
 
 export const companion = {
   id:'red', face:2, kind:'host', time:'01:42', seat:'27A', booking:'F2K19',
   rows:[{seat:'27A',role:'human'},{seat:'27B',role:'cling',any:true,name:line('성명 미입력','No name')}],
   sets:[{if:'=deny',flag:'moved27'},{if:['=split','!>27B'],flag:'sora'},{if:'=admit',flag:'inside27'},{if:'=hold',flag:'held27'}],
   name:line('한소라','Han Sora'), passport:'H 671043', born:'1980.11.09',
-  first:line('혼자 왔어요. 그런데 아까부터 다들 제 일행이 어디 있냐고 물어보시네요.',
-    'I came alone. Why does everyone keep asking where my friend is?'),
   questions:[
     q('seat','옆자리는 비어 있었나요?','Was the seat next to you empty?',
     '네. 이 가방을 거기 뒀거든요. 착륙할 때까지요.',
@@ -48,7 +46,6 @@ const father = {
   id:'father',face:0,kind:'human',time:'01:17',seat:'11C',booking:'M5J20',
   sets:[{if:'=admit',flag:'myeongsu'}],
   name:line('오명수','Oh Myeongsu'),passport:'H 258711',born:'1954.03.22',
-  first:line('이거 여기 올려놓으면 돼요? 딸애는 저쪽 줄에 섰는데.','Do I put this down here? My daughter’s in the other line.'),
   questions:[
     q('where','따님과 어디서 만나세요?','Where are you meeting her?',
       '옛날 시계 밑이요. 제가 먼저 가면 삶은 달걀 두 개 사놓기로 했어요.',
@@ -81,7 +78,6 @@ const clerk = {
   id:'clerk',face:1,kind:'human',time:'01:29',seat:'04D',booking:'E81LA',
   sets:[{if:'=admit',flag:'taeseok'}],
   name:line('문태석','Moon Taeseok'),passport:'H 145216',born:'1979.07.16',
-  first:line('예약자는 제가 아닌데, 방은 제 거 맞아요. 여기 확인서요.','I didn’t book the room, but it’s for me. Here’s the voucher.'),
   questions:[
     q('office','출장 오신 건가요?','Here for business?',
       '네, 항만 냉동창고에 온도계 달러요. 오늘 여섯 시부터 일입니다.',
@@ -116,8 +112,7 @@ const clerk = {
 const returnee = {
   id:'returnee',face:3,kind:'return',role:'spirit',time:'02:08',seat:'08B',booking:'S0605',
   name:line('윤금옥','Yun Geumok'),passport:'H 030445',born:'1930.05.04',
-  first:line('바람이 세서 배 대신 비행기를 탔지. 얘, 지금도 터미널 앞에 버스 서니?','Too windy for the ferry. Dear, does the bus still stop out front?'),
-  handover:['civil','old'],sets:[{if:'=hold',flag:'momHome'}],
+  handover:['civil','old|ticket'],sets:[{if:'=hold',flag:'momHome'}],
   questions:[
     q('bus','어디까지 가세요?','Which stop do you need?',
       '소금밭 지난 첫 정류장. 아들이 우산 들고 마중 나온댔어.',
@@ -145,8 +140,8 @@ const returnee = {
   links:[match('civil','ticket','아유, 종이가 다 삭았네. 비에 젖어서 그렇지?','Oh, the paper is coming apart. Must be the rain.'),
     match('year','ticket','작년 가을이 엊그제 같네.','Last fall feels like yesterday.'),
     match('cam','bus','노란 우산 맞지? 애가 어릴 때부터 좋아했어.','It’s yellow, isn’t it? His favorite since he was little.')],
-  truth:line('귀환자는 자신의 죽음을 모른다. 사망 기록을 확인하고 옛 표를 물으면 격리실이 가득 차도 인계할 수 있다.',
-    'The returnee is unaware of her death. Check the identity archive and ask for the old ticket to arrange an escort even if the room is full.')
+  truth:line('귀환자는 자신의 죽음을 모른다. 사망 기록을 확인하고 옛 탑승권을 보거나 물으면 격리실이 가득 차도 인계할 수 있다.',
+    'The returnee is unaware of her death. Check the identity archive and see her old ticket, or ask for it, to arrange an escort even if the room is full.')
 };
 
 const record=(s,id)=>s.history.find(r=>r.id===id);
@@ -155,9 +150,6 @@ const family = {
   rows:[{seat:'18F',role:'human'},{seat:'27B',role:'cling',any:true,if:'@moved27',name:line('성명 미입력','No name')}],
   sets:[{if:'>18F',flag:'yujin'},{if:['@moved27','=split','!>27B'],flag:'late27'}],
   name:line('오유진','Oh Yujin'),passport:'H 791031',born:'1984.06.18',
-  first:s=>record(s,'father').visible?
-    line('아빠 먼저 갔죠? 노란 점퍼 입고, 이만한 통 하나 들고.','Was Dad here? Yellow windbreaker, carrying a tube about this long?'):
-    line('아빠가 전화를 안 받아요. 여기서 무슨 일 있었어요?','Dad’s not picking up. Did something happen here?'),
   questions:[
     q('meeting','어디서 만나기로 했나요?','Where are you meeting him?',
       '큰 시계 아래요. 먼저 온 사람이 삶은 달걀 두 개 사는 게 우리 규칙이에요.',
@@ -197,39 +189,40 @@ const mimic = {
   id:'copy',face:5,kind:'copy',role:'threat',time:'03:17',seat:'16A',booking:'A193C',
   sets:[{if:'+breach',flag:'copyIn'}],
   name:line('이진우','Lee Jinwoo'),passport:'H 104877',born:'1970.02.16',
-  first:s=>record(s,'red').target==='27A'?
-    line('아무도 안 지나갔는데, 문이 열렸죠? 저도 봤어요.','The gate opened for nobody, didn’t it? I saw that, too.'):
-    record(s,'red').exits===2 ?
-    line('두 번 울렸죠? 한 번 더 열어 주시면 됩니다.','Two chimes, right? Just open it once more.'):
-    record(s,'red').target==='27B'?
-    line('제 여권은요? …아, 제가 먼저 드려야죠.','What about my passport? …Oh, I have to give it to you first.'):
-    line('이거 여기 올려놓으면 돼요? 줄이 너무 길었네요.','Do I put this down here? Quite a line tonight.'),
   questions:[
     q('reason','오늘 일정이 어떻게 되세요?','What’s on your schedule?',
       '출장입니다. 여섯 시에 항만 냉동창고에서 온도계를 달고, 첫 배로 아버지 생신에 갑니다.',
       'Business. Fitting thermometers at the depot at six. Then the first ferry for my dad’s birthday.'),
     q('when','언제 심사장에 들어왔습니까?','When did you enter this hall?',
-      '한 시 십칠 분. 제가 이 창구 첫 손님이었잖아요. 시계 밑에서 달걀 두 개도 샀죠.',
-      'One seventeen. I was your first passenger. Even bought two eggs under the clock.'),
+      [when('^father?where','한 시 십칠 분. 제가 이 창구 첫 손님이었잖아요. 시계 밑에서 달걀 두 개도 샀죠.',
+        'One seventeen. I was your first passenger. Even bought two eggs under the clock.'),
+      when('','한 시 십칠 분. 제가 이 창구 첫 손님이었잖아요. 노란 점퍼 입고요.',
+        'One seventeen. I was your first passenger. In the yellow windbreaker.')]),
     q('voice','녹음에 왜 당신 목소리가 없죠?','Why isn’t your voice on tape?',
-      '아, 이거. 졸업장 든 통이에요. 꼭 쥐고 있어야지.',
-      'Oh! Her degree’s in that tube. I’d better hang on to that.','tape',true),
+      [when('^father?ticket','아, 이거. 졸업장 든 통이에요. 꼭 쥐고 있어야지.',
+        'Oh! Her degree’s in that tube. I’d better hang on to that.'),
+      when('','(하품을 참는다. 04D 승객이 하던 그대로다)','(Swallows a yawn, exactly the way 04D did)')],undefined,'tape',true),
     q('alone','그때 누가 옆에 있었죠?','Who was standing beside you?',
-      '제가 멈추면요. 그때 한 발 더 와요.',
-      'Only when I stop. Then it takes one more step.','timeline',true)
+      [when('^red?sound','제가 멈추면요. 그때 한 발 더 와요.','Only when I stop. Then it takes one more step.'),
+      when('','뒤에 있는 사람도 같이 찍어 주세요.','Get the one behind me in the picture, too.')],undefined,'timeline',true)
   ],
   files:[
     doc('timeline','시간 대조표','Timeline','01:17　창구 첫 접수　오명수 11C\n02:56　16A 구역 최초 진입　이진우\n03:17　16A 최초 접수',
       '01:17　First interview　Oh Myeongsu 11C\n02:56　16A first enters hall　Lee Jinwoo\n03:17　16A first scan'),
-    doc('tape','인터폰 음성 분석','Intercom tape','03:17　단독 화자 없음\n01:29 문태석 / 01:42 한소라의 음성 조각이 같은 숨소리까지 반복됨',
-      '03:17　No independent voice\nFragments of Moon at 01:29 and Han at 01:42 repeat, down to the same breaths.'),
+    // Only what the booth microphone really picked up tonight: words if they spoke, breaths if they did not.
+    doc('tape','인터폰 음성 분석','Intercom tape',s=>{
+      const said=['clerk','red'].filter(id=>record(s,id).asked?.length);
+      const [clerk,red]=['clerk','red'].map(id=>said.includes(id));
+      return line('03:17　단독 화자 없음\n01:29 문태석의 '+(clerk?'말소리':'헛기침')+' / 01:42 한소라의 '+(red?'말소리':'숨소리')+'가 같은 간격으로 반복됨',
+        '03:17　No independent voice\nMoon’s '+(clerk?'words':'cough')+' at 01:29 and Han’s '+(red?'words':'breaths')+' at 01:42 repeat at the same intervals.');
+    }),
     {id:'archive',title:line('창구 녹취 원본','Booth archive'),body:s=>{
       const earlier=record(s,'family');
       const voice=earlier.notes.find(n=>n.id==='meeting');
       const label=earlier.visible?line('통과','Passed'):line('미통과','Held back');
       const red=record(s,'red');
-      return line('01:42　통과 '+red.exits+'건\n02:31　오유진 '+label[0]+' · '+(voice?voice.body[0]:'약속에 대한 진술 없음'),
-        '01:42　'+red.exits+' gate signals\n02:31　Yujin '+label[1]+' · '+(voice?voice.body[1]:'No statement about the plan.'));
+      return line('01:42　통과 '+red.exits+'건\n02:31　오유진 '+label[0]+' · '+(voice?voice.body[0]:'말소리 없음'),
+        '01:42　'+red.exits+' gate signals\n02:31　Yujin '+label[1]+' · '+(voice?voice.body[1]:'No speech on tape.'));
     }},
     doc('sales','출발지 판매 원장','Departure ledger','23:10　16A 이진우 · 1석 판매\n개찰 영상의 탑승객이 도착 영상과 다름',
       '23:10　16A Lee Jinwoo · 1 assigned\nDifferent travelers on boarding and arrival footage')
@@ -238,17 +231,20 @@ const mimic = {
     record(s,'family').visible?line('오유진은 통과했다. 16A는 뒤늦게 그 자리에 섰다.','16A stepped into the space Yujin left behind.'):
     line('오유진이 유리 너머에 남아 있다. 16A의 입술이 그와 동시에 움직인다.','Yujin is still behind the glass. 16A mouths her words.'),
   links:[match('timeline','when','한 시 십칠 분. 한 시 십칠 분. 한 시 십칠 분.','One seventeen. One seventeen. One seventeen.'),
-    match('tape','reason','출장입니다. 출장입니다. 아버지 생신이요.','Business. Business. My dad’s birthday.'),
-    match('archive','when','제가 먼저 가면 삶은 달걀 두 개 사놓기로 했어요.','If I get there first, I’m to buy two boiled eggs.')],
+    match('tape','reason',[when(['^clerk?office','^red?visit'],'출장이요. 출장이요. 아버지 생신이요.','Work. Work. My dad’s birthday.'),
+      when('','(숨소리 두 개가 번갈아 난다. 입은 하나다)','(Two breaths take turns. There is only one mouth.)')]),
+    match('archive','when',[when('^father?where','제가 먼저 가면 삶은 달걀 두 개 사놓기로 했어요.','If I get there first, I’m to buy two boiled eggs.'),
+      when('','첫 손님은 저예요. 이거 여기 올려놓으면 돼요? 맞죠?','I was first. Do I put this down here? See?')]),
+    match('finger','timeline','그 손도 제 손이에요. 오늘은요.','That’s my hand, too. Tonight it is.')],
   linksPlus:[match('timeline','archive','한 번 더 들려주시면, 제가 더 잘할 수 있는데요.','Play it once more. I can do it better.'),
     match('timeline','sales','늦게 들어온 게 죄는 아니잖아요. 자리는 맞게 앉았고요.','Coming in late isn’t a crime. I sat in the right seat.')],
-  truth:line('16A는 탑승자를 대신했다. 본인이 주장한 첫 심사 시각과 입장 기록이 다르고 다른 사람들의 호흡까지 베꼈다. 불허하거나 격리할 수 있었다.',
-    '16A replaced a passenger. The timeline contradicts the first interview claim. The tape repeats other voices. Deny entry or contain him.')
+  truth:line('16A는 탑승자를 대신했다. 입장 기록보다 먼저 찍힌 지문은 오명수의 것이었고, 목소리는 다른 사람들의 숨까지 베낀 것이었다. 불허하거나 격리할 수 있었다.',
+    '16A replaced a passenger. The print on file came from Oh Myeongsu, before 16A ever entered the hall, and the tape repeats other people down to the breath. Deny entry or contain him.')
 };
-export const roster=[father,clerk,companion,returnee,family,mimic];
+export const roster=sit([father,clerk,companion,returnee,family,mimic],desk);
 
-// What the engine needs for the stand-alone episode. The week adds its own opening, calls and
-// morning from cases/night1.js, so players of the short episode never download them.
+// What the engine needs for the stand-alone episode. cases/night1.js adds the opening, calls and
+// morning of the week. Both arrive in one file, after the title screen.
 export const firstNight={
   day:1,date:'2008.11.10',flight:'KP 417',roster,
   title:line('빈 좌석','Empty seats')

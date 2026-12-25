@@ -101,6 +101,8 @@ export function play(name) {
   case 'hang':noise(700,0,.08,.3);note(210,120,.09,.12);break;
   case 'knock':for(const d of [0,.31,.74]){noise(180,d,.11,.5);note(92,55,.13,.24,d);}break;
   case 'lamp':note(118,58,1.1,.06,0,'sawtooth');noise(3000,.05,.16,.06);break;
+  case 'print':note(880,880,.07,.05);noise(1500,0,.06,.06);break;
+  case 'shutter':noise(2600,0,.05,.22);noise(1300,.07,.06,.16);break;
   case 'paper':noise(1950,0,.21,.14);noise(3700,.055,.24,.12);break;
   case 'ink':note(180,70,.15,.21);noise(620,0,.22,.23);break;
   case 'end':[148,155,220,294].forEach((h,i)=>note(h,h,4,.11,.39*i));break;

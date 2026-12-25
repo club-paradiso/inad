@@ -1,12 +1,11 @@
 // Night 2 · 2008.11.11 · Lost property 06
 import {line,q,doc,match,when,deed} from '../lines.js';
+import desk from './desk2.js';
 
 const umbrella={
   id:'umbrella',face:'jaeho',time:'01:12',seat:'V-01',booking:'유실물',
   name:line('정재호','Jeong Jaeho'),passport:'N 620714',born:'1967.05.21',
   slip:line('번호 | V-01\n시각 | 01:12\n인원 | 1명\n용무 | 보관소 출입 · 유실물 수령','No. | V-01\nTime | 01:12\nCount | 1\nPurpose | Storage room, lost property'),
-  first:[when('@momHome','제가 찾으러 온 건 우산이에요. 어머니는 어제 제가 모시고 갔는데요.','I came for an umbrella. I already took my mother home last night.'),
-    when('','어제 어머니가 여기서 기다리셨다고 해서요. 우산이라도 받아 가려고요.','I heard my mother was waiting here last night. I’d like her umbrella, at least.')],
   questions:[
     q('what','어떤 우산이죠?','What does it look like?',
       '노란 장우산이요. 손잡이에 제 이름이 파여 있어요. 문구용 칼로 파서 삐뚤빼뚤해요.',
@@ -53,7 +52,6 @@ const umbrella={
 const grip={
   id:'grip',face:'mingyeong',time:'01:24',seat:'26C',booking:'T7R31',
   name:line('차민경','Cha Mingyeong'),passport:'H 338120',born:'1977.09.02',
-  first:line('가방은 못 찾았어요. 일단 들어가도 되죠?','I couldn’t find my bag. I can still go in, can’t I?'),
   questions:[
     q('hands','두 손을 판독기에 올려 주시겠어요?','Would you put both hands on the reader?',
       '두 손 다요? 네. …저 아무것도 안 잡고 있는데, 소리 들리세요?','Both of them? Sure. …I’m not holding anything. Can you hear that?','',true),
@@ -97,7 +95,6 @@ const proxy={
   id:'proxy',face:'yeongbae',time:'01:41',seat:'V-04',booking:'유실물',
   name:line('조영배','Jo Yeongbae'),passport:'N 581102',born:'1958.11.02',
   slip:line('번호 | V-04\n시각 | 01:41\n인원 | 1명\n용무 | 보관소 출입 · 대리 수령','No. | V-04\nTime | 01:41\nCount | 1\nPurpose | Storage room, pickup by proxy'),
-  first:line('이거 제 이름 아니에요. 제 이름이면 오히려 이상하죠, 대신 받으러 온 건데.','That’s not my name on it. It’d be stranger if it were. I’m picking it up for someone.'),
   questions:[
     q('who','누구 짐을 받으러 오셨어요?','Whose parcel is it?',
       '우리 시장 표복순 할머니요. 생선 가게 옆 가게. 저는 생선 가게고요.','Pyo Boksun, from our market. Her stall’s next to mine. I sell fish.'),
@@ -128,7 +125,6 @@ const proxy={
 const dog={
   id:'dog',face:'daeun',time:'02:03',seat:'31F',booking:'B2W08',
   name:line('신다은','Shin Daeun'),passport:'H 902277',born:'1985.03.30',
-  first:line('소리 나는 거요? 애가 자는 소리예요. 깨우지 말아 주세요.','That sound? She’s asleep. Please don’t wake her.'),
   questions:[
     q('who','이동장에 누가 있죠?','Who’s in the carrier?',
       '보리요. 열일곱 살. 사람으로 치면 저희 할머니보다 언니예요.','Bori. She’s seventeen. In dog years she outranks my grandmother.'),
@@ -161,7 +157,6 @@ const dog={
 const greeter={
   id:'greeter',face:'gicheol',time:'02:29',seat:'14B',booking:'S9K44',
   name:line('남기철','Nam Gicheol'),passport:'M 114905',born:'1961.12.19',
-  first:line('마중 나올 사람 없어요. 없는데, 밖에 누가 제 이름을 들고 서 있대요.','Nobody’s meeting me. Nobody would. But they say someone’s out there holding my name.'),
   questions:[
     q('who','마중 나올 분이 있나요?','Is anyone meeting you?',
       '없어요. 배 타는 사람은 배가 마중하고 배가 배웅해요.','No one. If you work on ships, the ship sees you off and the ship takes you back.'),
@@ -200,7 +195,6 @@ const cleaner={
   id:'cleaner',face:'malsun',time:'03:20',seat:'S-11',booking:'청소',
   name:line('고말순','Go Malsun'),passport:'직원 0311',born:'1946.02.08',
   slip:line('번호 | S-11\n시각 | 03:20\n인원 | 1명\n용무 | 직원 통로 · 습득물 신고','No. | S-11\nTime | 03:20\nCount | 1\nPurpose | Staff passage, found property'),
-  first:line('나 청소하는 사람이에요. 가방을 주웠는데, 만 원짜리 두 장이 빈다고들 해서.','I clean here. I turned in a bag and now they’re saying two bills are missing.'),
   questions:[
     q('where','가방은 어디서 주우셨어요?','Where did you find it?',
       '스물일곱째 줄 밑에. 엎드려야 보이는 데. 남들은 거길 안 닦아요.','Under row 27. You have to lie down to see it. Nobody else mops there.'),
@@ -222,8 +216,8 @@ const cleaner={
         when('','출발 | 31kg\n도착 | 31kg\n차이 | 0kg','Out | 31 kg\nBack | 31 kg\nChange | 0 kg')],undefined)
   ],
   acts:[
-    deed('stub','표 조각을 봉투에 보관하기','Keep the ticket scrap in an envelope','증거 보관 · 표 조각 원본','Evidence · ticket scrap','좌석 | 27B\n판매 | 이력 없음\n글씨 | 인쇄가 아니라 볼펜으로 눌러쓴 숫자\n보관 | 06번 창구','Seat | 27B\nSale | none on record\nWriting | not printed, pressed in with a pen\nKept at | booth 06',{needs:'ticket',on:'found',src:'object',sets:[{flag:'stub27'}]}),
-    deed('payback','변상 약속을 메모로 받기','Take a note promising repayment','민원 메모 · 변상','Service note · repayment','성명 | 고말순\n현금 | 20,000원, 월급날 갚음\n글씨 | “미안합니다. 손자한테는 말하지 말아 주세요.”','Name | Go Malsun\nCash | 20,000 won, repaid on payday\nWritten | “I’m sorry. Please don’t tell my grandson.”',{needs:'money',on:'owner',src:'desk',sets:[{flag:'payback'}]}),
+    deed('stub','표 조각을 봉투에 보관하기','Keep the ticket scrap in an envelope','증거 보관 · 표 조각 원본','Evidence · ticket scrap','좌석 | 27B\n판매 | 이력 없음\n글씨 | 인쇄가 아니라 볼펜으로 눌러쓴 숫자\n보관 | 06번 창구','Seat | 27B\nSale | none on record\nWriting | not printed, pressed in with a pen\nKept at | booth 06',{needs:'ticket|found',on:'found',src:'object',sets:[{flag:'stub27'}]}),
+    deed('payback','변상 약속을 메모로 받기','Take a note promising repayment','민원 메모 · 변상','Service note · repayment','성명 | 고말순\n현금 | 20,000원, 월급날 갚음\n글씨 | “미안합니다. 손자한테는 말하지 말아 주세요.”','Name | Go Malsun\nCash | 20,000 won, repaid on payday\nWritten | “I’m sorry. Please don’t tell my grandson.”',{needs:'money|found+owner',on:'owner',src:'desk',sets:[{flag:'payback'}]}),
     deed('cartout','카트를 세워 두고 사람만 지나가게 하기','Leave the cart. Let only the person through','통과 대상 변경 · 카트 제외','Gate list · cart excluded',[when('@bagLeft','시각 | 03:24\n카트 | 창구 앞에 고정\n무게 | 혼자 18kg이 늘었다 줄었다 함\n받은 사람 | 배순임','Time | 03:24\nCart | locked at the booth\nWeight | gaining and losing 18 kg by itself\nReceived by | Bae Sunim'),
       when('','시각 | 03:24\n카트 | 창구 앞에 고정\n무게 | 31kg 그대로\n비고 | 고말순이 걸레만 챙김','Time | 03:24\nCart | locked at the booth\nWeight | still 31 kg\nNote | Go took only the mop')],undefined,{needs:'cart',on:'cart',src:'baggage'})
   ],
@@ -276,7 +270,7 @@ export default {
   ],
   // Atmosphere on arrival: never tied to who is lying, only to the hour or to what was already let in.
   moments:[{at:5,if:'@bagLeft',cue:'knock',level:1},{at:3,cue:'lamp',level:2}],
-  roster:[umbrella,grip,proxy,dog,greeter,cleaner],
+  desk,roster:[umbrella,grip,proxy,dog,greeter,cleaner],
   close:[
     when('^grip+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),
     when('^cleaner+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),

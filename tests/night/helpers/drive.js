@@ -7,7 +7,26 @@ import {replay} from '../../../src/night/engines/shift.js';
 import {fresh,nextDay,closeNight,finale,carryInto} from '../../../src/night/engines/campaign.js';
 
 export const button=(p,k)=>p.locator('[data-do="'+k+'"]:visible').last();
-export const hit=async(p,...keys)=>{for(const k of keys)await button(p,k).click({timeout:8000});};
+// The page ignores a second tap on the same spot within 300 ms when another button has moved in there.
+// A person looks first; this waits just as long, and only in that case.
+const lately=new WeakMap();
+export async function press(p,key,how='click'){
+  const b=button(p,key);
+  // The desk may redraw itself between the two questions, so ask again if the button has just moved.
+  let box=null;
+  for(let i=0;i<5&&!box;i++){await b.waitFor({timeout:9000});await b.scrollIntoViewIfNeeded().catch(()=>{});box=await b.boundingBox();}
+  const was=lately.get(p), x=box.x+box.width/2, y=box.y+box.height/2;
+  if(was&&was.key!==key&&Math.hypot(x-was.x,y-was.y)<20)await p.waitForTimeout(Math.max(0,330-(Date.now()-was.at)));
+  await b[how]({timeout:9000});
+  lately.set(p,{key,x,y,at:Date.now()});
+}
+export const hit=async(p,...keys)=>{for(const k of keys)await press(p,k);};
+// Questions wait in a drawer: three everyday ones first, the rest one tap further.
+export const ask=async(p,...ids)=>{for(const id of ids){
+  if(!await p.locator('.askbox').count())await hit(p,'talk');
+  if(!await button(p,'ask:'+id).count())await hit(p,'more');
+  await hit(p,'ask:'+id);
+}};
 const outcome=s=>JSON.stringify([s.flags,s.history.map(r=>[r.mode,r.target,r.harm,r.breach,r.exits])]);
 
 // Drop every step that does not change what the night leads to, so a run takes minutes, not an hour.
@@ -22,7 +41,7 @@ export function shorten(save,n,all=false){
   const goal=outcome(replay(events,start));
   if(all)return events;
   for(let i=events.length-1;i>=0;i--){
-    if(['scan','stamp','next'].includes(events[i].type))continue;
+    if(['scan','enroll','stamp','next'].includes(events[i].type))continue;
     // Performing a deed opens its document. A side feed also opens the main
     // camera. These inspections affect the next night's audit and double.
     const e=events[i], c=nights[n.day-1].roster[e.index];
@@ -47,12 +66,16 @@ export function plan(level=0,ruler=endgame('split'),full=[]){
   }
   return {save,end:finale(s),nights};
 }
-const open=async(p,tab)=>{if(await button(p,'tab:'+tab).getAttribute('aria-pressed')!=='true')await hit(p,'tab:'+tab);};
+const open=async(p,tab)=>{if(await p.locator('#stage').getAttribute('data-panel')!==tab)await hit(p,'tab:'+tab);};
+const written=(p,e)=>p.evaluate(([k,e])=>JSON.parse(localStorage.getItem(k)).run.events.some(x=>
+  x.index===e.index&&(x.type==='talk'||x.type==='enroll'&&x.id===e.id)),[slot,e]);
 export async function perform(p,day,e){
   const c=nights[day-1].roster[e.index];
   switch(e.type){
     case 'scan':return hit(p,'scan');
-    case 'talk':await open(p,'talk');return hit(p,'ask:'+e.id);
+    case 'enroll':return expect.poll(()=>written(p,e),{timeout:9000}).toBe(true);   // the devices need no one
+    case 'retake':await open(p,'file');return hit(p,'file:'+e.id,'retake:'+e.id);
+    case 'talk':return ask(p,e.id);
     case 'look':
       if(e.id.startsWith('cam')){await open(p,'camera');return;}
       if(c.files.find(f=>f.id===e.id)?.feed){await open(p,'camera');return hit(p,'feed:f-'+e.id);}
@@ -71,8 +94,11 @@ export async function perform(p,day,e){
       if(await button(p,'unpin').count())await hit(p,'unpin');
       return hit(p,'pin:'+e.id,'pin:'+e.b);          // anything already opened is on the list
     }
+    case 'ink':                                       // someone joined the list: look before stamping
+      await open(p,'stamp');await hit(p,'choose:admit','ink');
+      await expect(p.locator('.turned')).toBeVisible();return expect(button(p,'stamp')).toHaveCount(0);
     case 'stamp':
-      await hit(p,'tab:stamp','choose:'+e.mode);
+      await open(p,'stamp');await hit(p,'choose:'+e.mode);
       if(e.target)await hit(p,'seat:'+e.target);
       if(e.proof)await hit(p,'proof:'+e.proof);
       if(e.b)await hit(p,'mark:'+e.b);
@@ -94,7 +120,7 @@ export async function sound(p,where){
   const bad=await p.evaluate(()=>{
     const out=[];
     if(document.documentElement.scrollWidth>innerWidth)out.push('page is wider than the screen');
-    for(const el of document.querySelectorAll('main,.console,.pane,.booth,.end,.footage,.reader,.sheet,nav,.bar'))
+    for(const el of document.querySelectorAll('main,.console,.pane,.booth,.end,.footage,.reader,.sheet,nav,.bar,.askbox,.passport,.facts,.facts div,.reading,.roll,.plateview'))
       if(el.scrollWidth>el.clientWidth+2)out.push(el.className+' overflows');
     for(const b of document.querySelectorAll('button')){
       if(!b.offsetWidth)continue;

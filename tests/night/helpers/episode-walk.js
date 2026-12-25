@@ -1,24 +1,25 @@
 // Walks every ruling of the original six-passenger episode through the public engine API and
-// folds what a player could observe into one digest. Recorded from commit 067b004 before the
-// campaign engine existed, so a refactor cannot quietly change the short episode.
+// folds it into digests. `rulings` holds what every stamp led to and was recorded from commit 41da275,
+// when a question was still required. `digest` also holds every line of text.
 import {createHash} from 'node:crypto';
 
-export function episodeDigest(engine,roster) {
+export function episodeDigest(engine,roster,silent=false) {
   const {initial,act,current,evidence,questions,availableFiles,permitted,ending,seats,exchange,replay}=engine;
-  const hash=createHash('sha256');
+  const hash=createHash('sha256'), fates=createHash('sha256');
   const totals={runs:0,safe:0,cost:0,inside:0};
   const pick=r=>[r.id,r.mode,r.target,r.proof,r.cell,r.transfer,!!r.extra,r.breach,r.harm,!!r.move,!!r.escaped,r.exits,r.visible];
   function open(s) {
     let a=act(s,'scan');
-    a=act(a,'talk',{id:questions(a)[0].id});
+    if(silent)for(const id of ['finger','shot'])a=act(a,'enroll',{id});
+    else a=act(a,'talk',{id:questions(a)[0].id});
     for(const f of availableFiles(a))a=act(a,'look',{id:f.id});
-    if(current(a).id==='returnee')a=act(a,'talk',{id:'old'});
+    if(!silent&&current(a).id==='returnee')a=act(a,'talk',{id:'old'});
     return act(a,'pair',{id:'first',b:'paper'});
   }
   (function walk(s) {
     if(s.phase==='end') {
       totals.runs++;totals[ending(s)]++;
-      hash.update(JSON.stringify(s.history.map(pick))+ending(s));
+      for(const h of [hash,fates])h.update(JSON.stringify(s.history.map(pick))+ending(s));
       return;
     }
     const a=open(s),c=current(a);
@@ -33,5 +34,5 @@ export function episodeDigest(engine,roster) {
   for(const c of roster) {s=open(s);s=act(act(s,'stamp',{mode:c.id==='returnee'?'hold':'admit'}),'next');}
   hash.update(JSON.stringify(s.events));
   hash.update(String(replay(JSON.parse(JSON.stringify(s.events))).history.length));
-  return {digest:hash.digest('hex'),totals};
+  return {digest:hash.digest('hex'),rulings:fates.digest('hex'),totals};
 }

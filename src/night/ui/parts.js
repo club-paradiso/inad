@@ -6,7 +6,7 @@ export const control=(action,id,title)=>btn(action,icon(id),'tool',`aria-label="
 export const arrow=()=>icon('arrow');
 const wing='<img class="wing" alt="" src="art/wing.svg">';
 export const hall=()=>'<div class="hall"><i class="beacon"></i><i class="rain"></i></div>';
-export const strip=(items,chosen)=>`<div class="strip">${items.map(([a,b,c])=>btn(a,b,'',`aria-pressed="${c===chosen}"`)).join('')}</div>`;
+export const strip=(items,chosen)=>`<div class="strip">${items.map(([a,b,c,off=''])=>btn(a,b,'',`aria-pressed="${c===chosen}" ${off}`)).join('')}</div>`;
 export const noteFor=id=>evidence(app.s).find(n=>n.id===id);
 const flight=()=>app.s.trial?t('연습','Practice'):week()?nightOf(app.s).flight:'KP 417';
 // Sensor times run past the minute when many things pass.
