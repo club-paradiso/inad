@@ -424,7 +424,7 @@ function command(action) {
       if(!shot)return;
       dialog([t('여권 사진 ↔ 촬영본','Passport ↔ camera'),
         `<div style="display:grid;place-items:center">${idPhoto(s)}${frame(s,shot)}</div>
-        <label>${t('촬영본 비율','Camera opacity')}<input type="range" style="width:100%;height:44px"></label>`]);
+        <label>${t('촬영본 비율','Camera opacity')}<input type="range" style="width:100%;height:44px;accent-color:var(--gold)"></label>`]);
       for(const el of sheet.querySelectorAll('.idphoto,.lens'))el.style.cssText='grid-area:1/1;width:min(52vw,40vh,224px)';
       const slider=sheet.querySelector('input'), lens=sheet.querySelector('.lens');
       slider.oninput=()=>{lens.style.opacity=slider.value/100;};

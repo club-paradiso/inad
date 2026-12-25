@@ -58,3 +58,18 @@ test('three people on the floor camera and one shadow, as the log says',async({p
   await expect(p.locator('.walker')).toHaveCount(3);
   expect(await p.locator('.walker').evaluateAll(all=>all.map(el=>el.hasAttribute('data-shade')))).toEqual([false,true,false]);
 });
+
+test('the choir opens its eyes on the second exposure and the original stays on file',async({page:p})=>{
+  const errors=listen(p);
+  await p.setViewportSize({width:390,height:844});
+  await arrive(p,3,3);await hit(p,'tab:file','file:shot','overlay');
+  await expect(p.locator('#sheet .lens ellipse')).toHaveCount(6);
+  await hit(p,'close','retake:shot','overlay');
+  await expect(p.locator('#sheet .lens')).toBeVisible();
+  await expect(p.locator('#sheet .lens ellipse')).toHaveCount(0);
+  await hit(p,'close');
+  await expect(p.locator('.record .plateview').first()).toContainText('셋 다 뜨고 있음');
+  await expect(p.locator('.record .plateview').last()).toContainText('셋 다 감고 있음');
+  await expect(p.locator('.record .plateview').last().locator('.lens ellipse')).toHaveCount(6);
+  expect(errors).toEqual([]);
+});

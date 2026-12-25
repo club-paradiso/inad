@@ -48,7 +48,9 @@ export function idPhoto(s){
 const boxes={back:[46,18,22,28],empty:[12,34,34,38],low:[14,46,38,28],glass:[36,14,30,42]};
 const corners=([x,y,w,h])=>`<path d="M${x} ${y+9}v-9h9M${x+w-9} ${y}h9v9M${x+w} ${y+h-9}v9h-9M${x+9} ${y+h}h-9v-9"/>`;
 const drawn={
-  choir:'<path stroke="#081416" stroke-width="3" d="M8 32h13M28 26h13M49 32h13"/>',
+  // Eyelids in the 70 × 90 lens, with the middle singer standing one step higher.
+  choir:[[8,41.7],[17.6,41.7],[29,36.3],[38.7,36.3],[50,41.7],[59.7,41.7]].map(([x,y])=>
+    `<g transform="translate(${x} ${y})"><ellipse rx="3.15" ry="1.12" stroke="none" fill="#9fbdb6"/><path d="M-3 -.1Q0 1.12 3 -.1" stroke="#142423" stroke-width=".56"/></g>`).join(''),
   seam:'<path stroke="#0a1c1e" d="M23 33C23 49 28 54 35 54S47 49 47 33M21 38l5 2m-4 2 5 2m-4 2 5 1"/>'};
 const overlay=(focus,n,second)=>`<svg viewBox="0 0 70 90" fill="none" stroke="#bfeeddcc" stroke-width="1.4" aria-hidden="true"><g${second&&focus==='seam'?' transform="translate(70 0) scale(-1 1)"':''}>${drawn[focus]||''}</g>${focus==='swap'?'':corners(boxes[focus]||(n>1?[5,14,60,46]:[17,14,36,42]))}</svg>`;
 export function frame(s,r){

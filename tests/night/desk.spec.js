@@ -348,3 +348,12 @@ test('a control tip can point straight to a remote camera',async({page:p})=>{
   expect((await events(p,slot)).at(-1).id).toBe('pillar');
   expect(errors).toEqual([]);
 });
+
+for(const left of [true,false])test('a bag behind the cart follows the previous ruling and seal, left='+left,async({page:p})=>{
+  const ruler=s=>current(s).id==='grip'&&left?outcomes(s).find(o=>o.mode==='deny'&&!o.chosen.length).s:best(s);
+  const errors=await arrive(p,standing(2,'cleaner',ruler));
+  await hit(p,'scan','tab:camera');
+  await expect(p.locator('.monitor .thing-bag')).toHaveCount(left?1:0);
+  await expect(p.locator('.pane .note').first()).toContainText(left?'남색 가방':'걸레 자국');
+  expect(errors).toEqual([]);
+});
