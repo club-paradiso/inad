@@ -248,9 +248,9 @@ export default {
   title:line('만실','No vacancy'),
   open:[
     when('@mirrorOut','옆 통로 유리 앞을 지나던 직원들이 요즘 자꾸 부딪힌다. 유리 속에 사람이 서 있는 줄 알고 비켜서다가.','Staff keep bumping into things near the side corridor. They step aside for someone in the glass.'),
-    when('^locker=admit','배순임이 오늘은 장갑을 한 켤레만 꼈다.','Bae Sunim is wearing only one pair of gloves today.'),
+    when('^locker=admit',"배순임 씨가 동생한테 줄 거라며 구내식당에서 반찬을 따로 쌌다.","Sunim wrapped a second portion at the canteen. “For my little brother.”"),
     when('','보관함이 있던 자리에 네모난 물자국 열아홉 개가 남아 있다. 아무리 닦아도 다시 생긴다.','Nineteen square water marks where the lockers stood. They come back however often they’re wiped.')],
-  openMore:line('출근하자마자 격리실이 차 있다. 이름은 R-1. 누가 넣었는지 아무도 모른다. 오늘 밤은 가둘 곳이 없다.','The holding room is full before you start. The name is R-1. No one knows who put it in. Tonight there is nowhere to keep anyone.'),
+  openMore:line("오늘은 격리실부터 들렀다. 문패에 R-1. 배식구로 식판을 밀어 넣는데 안에서 누가 받았다. 근무 일지의 입실 칸은 비어 있다.","I stop by the holding room first. R-1 on the door. Someone takes the tray from my hands through the hatch. The intake column is blank."),
   memo:[
     line('격리실이 차 있어도, 보호가 필요한 사람은 인계차로 보낼 수 있다. 서류와 사정을 확인하면 길이 열린다.','Even with the room full, people who need protection can go by escort car. Confirm their papers and their situation first.'),
     line('방이 정말 찼는지도 확인할 것. 기록이 그렇다는 것과 사람이 있다는 것은 다르다.','Check whether the room is really full. A record saying so and a person being there are different things.'),
@@ -279,7 +279,6 @@ export default {
     when('@baby','해진의료원에서 팩스가 왔다. “04:40 · 3.1kg · 산모 건강함.” 아래에 볼펜으로, 이름은 아직.','A fax from Haejin Medical. “04:40. 3.1 kg. Mother well.” Below it in pen: no name yet.'),
     when('','해진의료원 팩스가 백지로 나온다. 세 장째 백지다.','The fax from Haejin Medical comes out blank. That’s the third blank page.')],
   closeMore:[
-    when('@moltloose','화장실 쓰레기통에서 신지훈의 웃옷이 나왔다. 단추가 안쪽에서 채워져 있었다.','Shin Jihun’s jacket turned up in the washroom bin. It was buttoned from the inside.'),
-    when('@kidHeard','제2방송실 문 앞에 누가 사탕을 하나 놓았다. 아침에는 껍질만 있었다.','Someone left a sweet outside PA room 2. By morning there was only the wrapper.'),
-    when('','강도윤이 달력에 동그라미를 쳤다. 일요일이다. 뭘 하는 날인지는 적지 않았다.','Doyun has circled Sunday on the calendar. He hasn’t written why.')]
+    when("@harin","하린이가 아빠한테 전해 달란다. “나 이제 혼자 학교 갈 수 있으니까, 아빠 보고 아침에 좀 자라고 해 주세요.”","Harin leaves a message. “Tell Dad I can walk to school on my own now. He can sleep in the morning.”"),
+    when("","집에 가려고 일어서는데 강도윤 씨가 퇴근부를 달라고 했다. “먼저 가세요. 제가 해 놓을게요.” 나는 펜을 쥔 채 서 있었다.","Doyun asks for the sign-out book. “Go on ahead. I’ll do it for you.” I stand there with the pen in my hand.")]
 };

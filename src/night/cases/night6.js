@@ -133,7 +133,7 @@ const seomungi={
   slip:line('번호 | 06\n시각 | 02:08\n인원 | 1명\n용무 | 06번 심사관 교대','No. | 06\nTime | 02:08\nCount | 1\nPurpose | Relieving officer, booth 06'),
   handover:['duty03','lastseal|seal19'],
   questions:[
-    q('lastseal','마지막으로 찍은 도장이 뭡니까?','What was the last thing you stamped?','열아홉 장이요. 비가 너무 와서, 줄 세우기 미안해서 미리 찍어 뒀어요. 오면 바로 들어가시라고. …안 오시더라고.','Nineteen slips. It was pouring. I didn’t want them to queue, so I stamped them ahead of time. So they could walk right in. …They never came.','',true),
+    q('lastseal','마지막으로 찍은 도장이 뭡니까?','What was the last thing you stamped?','열아홉 장이요. 손님들 비 맞고 기다릴까 봐 미리 찍었죠. 비행기가 뜨기도 전에. 그게 아직 제 책상에 있어요.','Nineteen slips. To spare them a queue in the rain I stamped them before takeoff. They’re still on my desk.','',true),
     q('where','그러고 어디로 가셨어요?','Where did you go then?','마중이요. 우산 하나 들고 활주로 끝까지. 거기 아무도 없으면 돌아오려고 했는데, 아직 덜 갔나 봐요.','To meet them. I took an umbrella and walked to the end of the runway. I meant to turn back if no one was there. I guess I haven’t got to the end yet.'),
     q('proxy','퇴근 서명은 본인이 하셨습니까?','Did you sign yourself out?','아뇨. 저 아직 근무 중인데요. …누가 대신 찍어 줬어요? 착하네. 나 혼날까 봐.','No. I’m still on duty. …Somebody signed for me? That was kind. They didn’t want me in trouble.','duty03',true)
   ],
@@ -232,12 +232,12 @@ const quitting={
   name:line('강도윤','Kang Doyun'),passport:'직원 0205',born:'1973.10.10',
   slip:line('번호 | S-05\n시각 | 03:24\n인원 | 1명\n용무 | 직원 통로 · 퇴직','No. | S-05\nTime | 03:24\nCount | 1\nPurpose | Staff passage, resigning'),
   questions:[
-    q('sheet','이 종이, 뭡니까?','What is this paper?','2003년 퇴근부 원본이요. 서 선배 퇴근 도장, 제가 찍었습니다. 잠깐 나간 줄 알고요. 혼날까 봐요. 그래서 아무도 안 찾았습니다.','The original sign-out sheet from 2003. I stamped him out. I thought he’d just stepped away. I didn’t want him in trouble. So no one ever looked.','',true),
+    q('sheet','왜 대신 찍으셨어요?','Why did you sign for him?','차는 와 있지, 반장님은 다 나갔냐고 하지. 금방 올 줄 알고 다 나갔다고 했어요. 그러니까 아무도 찾으러 안 가더라고요.','The bus was here. The chief asked if we were all out. I thought he’d be right back, so I said yes. Nobody went to look for him.','',true),
     q('harin','하린이한테는 뭐라고 하실 거예요?','What will you tell Harin?',[when('@harin','어제 전화했다면서요. …걔가 그러더라고요. 아빠, 미안한 거 있으면 확인하지 말고 말을 하라고.','I heard she called you. …She told me, Dad, if you’re sorry about something, don’t confirm it. Say it.'),
       when('','아직 말 안 했습니다. 아빠가 뭘 잘못했는지부터 말해야 해서요.','I haven’t told her. I’d have to start with what I did wrong.')],undefined),
     q('one','하루만 더 나오실 수 있어요?','Could you come in one more night?',[when('@doyun>1','…내일이 그날이죠. 네. 나오겠습니다. 이번에는 제가 직접 서명하겠습니다.','…Tomorrow’s the night, isn’t it. Yes. I’ll come. This time I’ll sign with my own name.'),
       when('@doyun>-1','…생각해 보겠습니다. 전화는 켜 놓겠습니다.','…I’ll think about it. I’ll keep my phone on.'),
-      when('','저를 왜요. 이 주 동안 저한테 그런 말 처음 하셨어요.','Why me? That’s the first time you’ve said anything like that to me.')],undefined,'sheet',true)
+      when('','제가요? 저랑 같이 일하기 싫으신 줄 알았는데.','Me? I thought you couldn’t stand working with me.')],undefined,'sheet',true)
   ],
   files:[
     doc('signout','2003년 퇴근부 원본','Original 2003 sign-out sheet','성명 | 서문기, 06번\n시각 | 2003.11.11 06:00\n도장 | 강도윤이 대신 찍음\n상태 | 오 년 동안 05번 서랍에 있었음','Name | Seomun Gi, booth 06\nTime | 2003.11.11 06:00\nStamp | made by Kang Doyun on his behalf\nState | in booth 05’s drawer for five years'),
@@ -294,11 +294,10 @@ export default {
   receipt:[when('@signout','서류함 · 퇴근부 원본 인수 완료','Drawer · original sign-out sheet filed'),
     when('@signoutCopy','서류함 · 4일차 보관함에서 받은 퇴근부 사본 1부','Drawer · sign-out copy from night 4'),
     when('','서류함 · 퇴근부 미확보. 원본 인수는 6일차, 사본은 4일차 기록에서 확인할 수 있다.','Drawer · no sign-out paper. Check night 6 for the original or night 4 for a copy.')],
+  fork:[line("“시간 되면 출발하세요.”","“Leave on time.”"),line("“제가 모시고 올게요.”","“I’ll bring him.”")],
   close:[
     when('^seal+breach','서랍 속 도장이 말라 있다. 오늘 일곱 번 찍었는데, 인주를 묻힌 자국이 없다.','The stamp in your drawer is dry. You used it seven times tonight, but there’s no trace of ink.'),
-    when('@sealCopy','근무 일지에 내일 날짜가 벌써 적혀 있다. 당신 글씨다.','Tomorrow’s date is already in the journal. In your handwriting.'),
+    when('@sealCopy',"내일 근무 일지에 벌써 내 서명이 있다. 볼펜이 안 나와서 귀퉁이에 그어 본 동그라미까지.","I’ve already signed tomorrow’s log. Even the loops I draw in the corner to get the pen working are there."),
     when('','서랍에 도장이 하나. 왼쪽 아래에 흠집. 세 번 확인하고 잠갔다.','One stamp in the drawer. Nick at the lower left. You check three times before locking it.')],
-  closeMore:[
-    when('@doyunComes','05번 근무표, 내일 칸에 강도윤이 자기 이름을 썼다. 이번에는 도장 말고 글씨로.','On tomorrow’s roster for booth 05, Doyun has written his own name. By hand this time, not with a stamp.'),
-    when('','05번 근무표, 내일 칸이 비어 있다.','Booth 05 is blank on tomorrow’s roster.')]
+  closeMore:line("기사님이 낡은 운행일지를 꺼냈다. “도윤이가 다 탔다기에 그냥 출발했지. 서 선생 집 앞에서야 안 탄 걸 알았어.” 손가락이 서문기 세 글자 위에 멎는다. “내일도 한 자리 비워 놔?”","The driver opens an old log. “Doyun said everyone was on. I didn’t know we’d left Mr Seomun until I pulled up at his house.” His finger rests on the name. “Save his seat tomorrow?”")
 };

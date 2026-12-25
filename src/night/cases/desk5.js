@@ -18,7 +18,7 @@ export default {
     bio:{finger:{state:'again',focus:'held',body:line('지문 | 직원 기록과 일치\n접촉 | 손을 뗀 뒤에도 1건 유지','Print | matches staff record\nContact | 1 still held after the hand was lifted'),
       again:[{if:'openroom'},{if:'',state:'again',focus:'held',body:line('지문 | 직원 기록과 일치\n접촉 | 1건 유지, 장갑 자국 없음','Print | matches staff record\nContact | 1 still held, no glove texture')}]}}},
   child:{pace:'B',
-    first:line('할머니가 여기 서 있으래요.','Grandma said to stand right here.'),
+    first:line("할머니가 이 줄에 서래요. 저, 여기서도 할머니 보여요?","Gran said to queue here. Can you see her from there?"),
     look:line('목걸이 지갑에서 여권을 꺼내 두 손으로 올린다. 창구 턱에 이마만 보인다.','Takes a passport from a neck pouch and lifts it up with both hands. Only a forehead shows over the counter.'),
     links:[match('shot','pillar','쟤는 사진 안 찍는대요. 저보다 더 작아요.','He says he doesn’t want his picture taken. He’s even smaller than me.')],
     basic:[line('할머니 보러요!','To see Grandma!'),line('엄마가 데리러 올 때까지요.','Until Mom comes to get me.'),line('할머니 집이요. 강아지 있어요.','Grandma’s. She has a puppy.')],

@@ -19,7 +19,7 @@ export default {
     basic:[line('잠깐 바람 좀 쐬려고요.','Just getting some air.'),line('십 분이요. 확인.','Ten minutes. Confirm.'),line('공중전화까지요.','As far as the pay phone.')],
     bio:{finger:{body:line('이전 기록 | 11.11 21:58 출근 지문과 일치','Earlier record | matches the 21:58 clock-in, Nov 11')}}},
   choir:{pace:'A',
-    first:line('저희는 / 합창단 / 이에요. (세 사람이 한 마디씩 나눠 말한다)','We are / the choir / from school. (Three people, one phrase each)'),
+    first:line("“저희가” “합창단” “인데요.” 세 사람이 한 번씩 입을 연다.","“We’re” “with the” “choir.” Three voices take turns."),
     look:line('여권 세 권이 한꺼번에 올라온다. 세 사람이 같은 순간에 눈을 깜빡인다.','Three passports land at once. Three people blink at the same moment.'),
     links:[match('finger','sales','한 명이 / 탔고 / 셋이 왔어요.','One of us / got on. / Three arrived.'),
       match('shot','breath','셋으로 / 보여요? / 다행이다.','Do we / look like three? / Oh, good.')],

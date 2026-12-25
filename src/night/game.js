@@ -1,6 +1,6 @@
 // The controller: turns taps into events for the shift engine, saves, and puts a screen up.
 import {initial,register,act,current,availableFiles,exchange,seats,ending,practice,rosterOf,nightOf,ringing,openCall,deeds,met,replay,handover,busy,linesLeft,vansLeft,words,rows,registered} from './engines/shift.js';
-import {fresh,resume,hold,closeNight,openNight,nextDay,rewind,recall,adopt,readable,finale,coda,LAST_NIGHT} from './engines/campaign.js';
+import {fresh,resume,hold,closeNight,depart,openNight,nextDay,rewind,recall,adopt,readable,finale,coda,LAST_NIGHT} from './engines/campaign.js';
 import {app,t,tr,num,week,dayName,levels,saveOptions} from './ui/app.js';
 import {btn,hall,head,note,fields,arrow,noteFor,control} from './ui/parts.js';
 import {icon,cast} from './ui/visuals.js';
@@ -255,8 +255,8 @@ async function enterNight(day){
   if(here!==generation)return;
   if(!night||!kit){app.failed=true;app.screen='waiting';render('retry',true);return;}
   const save=app.week.value||fresh(app.level());
-  if(save.run){
-    const s=resume(save);
+  if(save.run||save.pending){
+    const s=save.pending?recall(save,day):resume(save);
     if(!s){app.screen='start';render();dialog(kit.damaged(day));return;}
     if(s.phase==='end'){app.s=s;endNight();return;}
     if(s.events.length){switchOn(s);return;}
@@ -290,7 +290,7 @@ async function endNight(){
     if(!told){app.failed=true;render('retry',true);return;}
     app.s=s;
   }
-  app.book=s;app.week.write(closeNight(app.week.value,s));
+  app.book=s;app.week.write(closeNight(app.week.value,s,true));
   room(false);cancel();clearUI();app.from='closing';
   app.screen=nightOf(s).final?'last':'closing';
   const end=finale(s);
@@ -374,12 +374,14 @@ function command(action) {
     case 'trial':switchOn(practice(app.book,Number(id)));return;
     case 'back':app.s=app.book;cancel();app.screen='report';render(undefined,true);return;
     // The week.
-    case 'campaign':enterNight(app.week.value?.run?.day||nextDay(app.week.value||fresh()));if(app.week.blocked)command('saveInfo');return;
+    case 'campaign':enterNight(app.week.value?.pending||app.week.value?.run?.day||nextDay(app.week.value||fresh()));if(app.week.blocked)command('saveInfo');return;
     case 'retry':app.resume();return;
     case 'enter':
       if(!app.week.value)app.week.write(fresh(app.level()));
       write();switchOn(app.s);return;
-    case 'tomorrow':enterNight(nextDay(app.week.value));return;
+    case 'tomorrow':
+      if(app.week.value.pending)app.week.write(depart(app.week.value,id==='wait'));
+      enterNight(nextDay(app.week.value));return;
     case 'final':ui.acted=true;play('hang');render('records',true);return;
     case 'journal':app.s=app.book;app.screen='report';play('paper');render(undefined,true);return;
     case 'leave':

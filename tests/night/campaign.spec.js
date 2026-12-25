@@ -234,3 +234,21 @@ test('audit comparison in either order leads to the four rows without auto-corre
     expect((await read(p)).run.events.at(-1).type).toBe('pair');
   }
 });
+
+test('leaving the bus stop open across reload preserves the choice and the next shift remembers it',async({page:p})=>{
+  const week=plan(0),day=week.nights[0];
+  const save={...week.save,endings:[],nights:[],
+    run:{day:1,level:0,events:day.events.slice(0,-1)}};
+  await p.setViewportSize({width:375,height:667});
+  await comfort(p,{lang:0,reduced:true,sound:false});
+  await p.goto('./');
+  await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[slot,save]);
+  await p.reload();
+  await hit(p,'campaign','next');
+  await expect(button(p,'tomorrow:wait')).toBeVisible();
+  await shot(p,'bus');
+  await p.reload();
+  await hit(p,'campaign','tomorrow:wait');
+  await expect(p.locator('.sheet')).toContainText('시동');
+  expect((await read(p)).nights[0].stayed).toBe(true);
+});

@@ -247,8 +247,10 @@ export default {
   open:[
     when('^red=deny','어젯밤 불허한 27B가 어디로 갔는지, 아침 회의에서는 아무도 묻지 않았다.','At the morning meeting nobody asked where the 27B you denied had gone.'),
     when('^red>27B','어젯밤 출구가 한 번 더 열렸다. 아침 회의록에는 “기기 오류”라고 적혔다.','Last night the exit opened one extra time. The morning minutes say “equipment error.”'),
-    when('','어젯밤 06번 창구에서 나온 의자 하나가 젖어 있다. 닦은 사람도, 앉은 사람도 기록에 없다.','One chair in front of booth 06 is wet this evening. No record of who sat there or who wiped it.')],
-  openMore:line('오늘부터 06번 창구가 유실물 보관소 출입도 본다. 서식은 다르지만 도장은 똑같다. 명단에 있는 건 전부 들어간다.','From tonight booth 06 also handles the lost property room. The form is different. The stamp is not. Whatever is on the list goes in.'),
+    when('',"야간반이 다 같이 먹는 첫 저녁이다. 도윤 씨는 버스 얘기만 나오면 빈 그릇을 들고 일어난다.","My first supper with the night crew. Every time the bus comes up, Doyun gets up to clear plates.")],
+  openMore:[
+    when("@wait1","기사님은 시동까지 끄고 기다려 줬다. 끝내 아무도 오지 않았다. 오늘은 유실물계 출입도 맡는다. 첫 손님은 노란 우산을 찾는다.","The driver cut the engine. Nobody came. Tonight I cover Lost Property too. A man wants a yellow umbrella."),
+    when("","출근길에 기사님이 명단을 보여 줬다. 내 이름 위에 한 줄이 그어져 있다. 오늘은 유실물계 출입도 맡는다. 첫 손님은 노란 우산을 찾는다.","The driver showed me his list. The name above mine was crossed out. I cover Lost Property tonight too. A man wants a yellow umbrella.")],
   memo:[
     line('물건을 찾으러 온 사람도 같은 도장으로 통과한다. 접수표의 용무를 먼저 볼 것.','People collecting property pass on the same stamp. Read the purpose on the slip first.'),
     line('전화와 무전은 통화 탭에 남는다. 끊긴 통화도 다시 읽을 수 있다.','Calls stay under Phone. You can reread them after they end.'),
@@ -275,11 +277,9 @@ export default {
   close:[
     when('^grip+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),
     when('^cleaner+breach','퇴근길 버스에서 누군가 가방을 끈다. 뒤돌아보면 전부 앉아 있다.','On the bus home, someone is wheeling a bag. When you look back, everyone is sitting down.'),
-    when('@bagSealed','수하물실 문 앞에 배순임이 의자를 놓고 앉아 있다. “무거운 건 괜찮아요. 가벼워질 때가 문제지.”','Bae Sunim has put a chair outside the baggage room. “Heavy is fine. It’s when it gets light that I worry.”'),
+    when('@bagSealed',"배순임 씨가 수하물실 앞에 의자를 갖다 놨다. “내가 지킬 테니까 가서 자요. 눈이 다 빨개.”","Sunim pulls up a chair outside baggage. “I’ll watch it. Get some sleep. Look at your eyes.”"),
     when('','수하물실 저울이 밤새 0을 가리킨다. 아무도 끄지 않았다.','The baggage room scale reads zero all night. No one switched it off.')],
   closeMore:[
-    when('^greeter+harm','남기철의 숙소에서 연락이 왔다. 짐만 와 있고 사람은 아직이라고.','Nam Gicheol’s inn called. His bag arrived. He hasn’t.'),
-    when('@payback','고말순이 창구에 빼빼로 한 갑을 놓고 갔다. 영수증도 같이.','Go Malsun left a box of Pepero at your booth, with the receipt.'),
-    when('@umbrella','버스 정류장에 노란 우산이 하나 서 있다. 비는 오지 않는다.','A yellow umbrella stands at the bus stop. It isn’t raining.'),
-    when('','강도윤이 빈 커피믹스 봉지를 네 번 접어 버린다. 매일 네 번이다.','Doyun folds an empty coffee stick four times before throwing it away. Always four.')]
+    when("@umbrella","정재호 씨가 우산을 펴서 보여 줬다. ‘금옥세탁소’. “이게 우리 엄마 글씨예요. 저 획을 저렇게 길게 빼요.”","Jaeho opened the umbrella for me. GEUMOK LAUNDRY. “That’s Mum’s writing. See that long tail?”"),
+    when("","선반에 남은 우산을 펴서 말렸다. 안쪽에 적힌 이름은 윤금옥. 어제 내 창구에 온 할머니다.","I opened the umbrella to dry it. Inside, a name. Yun Geumok, the old lady at my booth last night.")]
 };

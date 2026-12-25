@@ -31,7 +31,7 @@ export default {
     look:line('선원 수첩을 여권 위에 포개 낸다. 출구 쪽은 보지 않는다.','Lays a seaman’s book over his passport. Doesn’t look toward the exit.'),
     basic:[line('쉬러 왔어요. 석 달 만에 땅이네.','Shore leave. First dry land in three months.'),line('닷새요.','Five days.'),line('선원 회관이요.','The seamen’s hostel.')]},
   cleaner:{pace:'C',staff:true,
-    first:line('가방 하나 주웠어요.','I found a bag.'),
+    first:line("주운 가방은 어디다 맡겨요?","Where do I hand in a bag I found?"),
     look:line('갈색 가방을 창구에 올려놓는다. 지퍼 사이로 찢어진 표 조각이 보인다. 앞치마 주머니를 자꾸 누른다.','Puts a brown bag on the counter. A torn ticket shows through the zip. Keeps pressing one apron pocket flat.'),
     basic:[line('습득물 신고요.','Handing in lost property.'),line('금방요. 화장실 세 칸 남았어.','Not long. I’ve three stalls left.'),line('위층이요. 걸레 들고.','Upstairs, with my mop.')]}
 };
