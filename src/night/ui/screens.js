@@ -18,7 +18,7 @@ export function title(){
   return `${hall()}${head()}<section class="intro">
     <div class="titleblock">
       ${logo}<div class="subtitle">NIGHT SHIFT</div>
-      <div class="episode">${going&&!over?dayName(day)+' &nbsp; / &nbsp; '+tr(titles[day-1]):t('일곱 밤, 마흔여덟 명','SEVEN NIGHTS, 48 PASSENGERS')}</div>
+      <div class="episode">${going&&!over?dayName(day)+' &nbsp; / &nbsp; '+tr(titles[day-1]):t('일곱 밤, 마흔여덟 건의 심사','SEVEN NIGHTS, 48 CASES')}</div>
     </div>
     <div class="slogan">${t('어제 내가 입국시킨 사람이','The person I let in yesterday')}<br>${t('오늘 내 도장을 들고 출근했다.','came to work today with my stamp.')}</div>
     <div class="menu">
@@ -53,7 +53,7 @@ export function consequence(s,r) {
   return line('출구가 닫혔다.','The doors close.');
 }
 export function exitLog(){
-  const hits=app.ui.hits, mark=i=>`<span>${moment(current(app.s).time,36+2*i)} &nbsp; ${t('통과','PASS')} ${num(i+1)}</span>`;
+  const hits=app.ui.hits, mark=i=>`<span>${moment(current(app.s).time,36+2*i)} &nbsp; ${t('감지','SIGNAL')} ${num(i+1)}</span>`;
   if(hits>4)return mark(0)+'<i>…</i>'+mark(hits-1);
   return Array.from({length:hits},(_,i)=>mark(i)).join('')||'···';
 }
@@ -122,26 +122,26 @@ export function report(){
     <small>HJX &nbsp; / &nbsp; 06 &nbsp; · &nbsp; ${s.trial?t('연습','Practice'):story?'05:48':n.date}</small>
     <h1>${heading}</h1>
     ${s.trial?'':`${story?`<p>${t('탑승 기록 189장, 도착 감지 190건. 귀환자와 모방체는 좌석이 있었다. 표 없이 따라붙은 것은 하나였다.','189 boarding passes. 190 arrivals. The returnee and the impostor occupied seats. Only one presence had no ticket.')}</p>`:''}
-    <p>${t('우리 창구 통과','Our gate')}　${s.history.reduce((k,r)=>k+r.exits,0)}　·　${t('피해','Harmed')}　${harms.join(', ')||'—'}</p>`}
+    <p>${t('출구 센서 합계','Exit signals')}　${s.history.reduce((k,r)=>k+r.exits,0)}　·　${t('피해','Harmed')}　${harms.join(', ')||'—'}</p>`}
     ${s.history.map((r,i)=>{
       if(s.trial&&i<s.history.length-1)return '';
       const c=caseAt(s,i);
       const cited=r.proof?.split('+').map(id=>tr(r.notes.find(x=>x.id===id).title)).join(' × ');
       return `<div class="entry"><div class="between"><b>${num(i+1)}　${tr(c.name)}</b><b>${stampLabel(r.mode)} ${r.target||''}</b></div>
-      ${!story&&c.group?`<small class="filing">${t('처리 1건 · 대상 '+c.group+'명','One entry · '+c.group+' people')}</small>`:''}
+      ${!story&&c.group?`<small class="filing">${t('처리 1건 · 대상 '+c.group+'명','One entry · '+c.group+' people')}${r.mode==='admit'?t(' · 입국 처리 '+c.group+'명 · 영상 0명',' · '+c.group+' cleared · 0 on camera'):''}</small>`:''}
       ${!story&&r.mode==='split'?`<small class="filing">${t('남음 ','Stayed ')}${r.target} · ${t('통과 ','Passed ')}${r.left.join(', ')}</small>`:''}
       ${r.notes.filter(x=>x.label).map(x=>`<small class="filing">✓ ${tr(x.title)}${x.chosen?' · '+x.chosen:''}</small>`).join('')}
       ${r.review?`<small class="filing">${t('인용한 행','Cited row')} ${r.review}</small>`:''}
       ${r.cell||r.transfer?`<small class="filing">${r.cell?t('격리실 1자리','One holding space'):t('인계차 1대','One escort car')}</small>`:''}
       ${cited?`<small>${cited}</small>`:''}
-      <p>${tr(consequence(s,r))} · ${t('통과','Passed')} ${r.exits} ${r.harm?t(' / 피해',' / Harm'):''} ${r.breach?t(' / 침투',' / Breach'):''}</p>
+      <p>${tr(consequence(s,r))} · ${t('출구 신호','Exit signals')} ${r.exits} ${r.harm?t(' / 피해',' / Harm'):''} ${r.breach?t(' / 침투',' / Breach'):''}</p>
       <details><summary>${t('확인한 기록과 놓친 단서','Inspected records and clues')}</summary>
       ${r.notes.map(x=>note(x,false)).join('')}
       ${story?'':missed(r)}
       <b>${t('사건의 전말','What happened')}</b><p>${truth(s,r,i)}</p></details>
       ${!s.trial?btn('trial:'+i,t('이 사건만 다시 연습','Practice this case'),'ghost'):''}</div>`;
     }).join('')}
-    <div class="row">${s.trial?btn('back',t('본편 일지','Main journal'),'gold'):story?btn('reset',t('새 근무','New shift'),'gold'):btn('leave',t('일지 덮기','Close journal'),'gold')}${btn('home',t('제목 화면','Title'),'ghost')}</div></section></div>`;
+    <div class="row">${s.trial?btn('back',t('일지로','Back to journal'),'gold'):story?btn('reset',t('새 근무','New shift'),'gold'):btn('leave',t('일지 덮기','Close journal'),'gold')}${btn('home',t('제목 화면','Title'),'ghost')}</div></section></div>`;
 }
 // Records that existed but were never opened, by title only.
 function missed(r){

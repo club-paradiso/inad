@@ -21,7 +21,7 @@ export const rulings = {
 // level: null for the original stand-alone episode, 0 guided, 1 standard, 2 expert.
 // reads: what the fingerprint reader and the face camera wrote down, each at the moment it happened.
 export const initial = ({day=1,level=null,carry=null}={}) => ({day,level,carry,start:{day,level,carry},
-  flags:{},calls:[],vans:0,lines:0,
+  flags:{},calls:[],vans:0,lines:0,referral:null,
   events:[], history:[],result:null, trial:false, phase:'desk',
   scanned:false, reads:[], inked:false, answers:[], testimony:[], reactions:{}, files:[], links:[], speaking:'first'});
 
@@ -53,7 +53,8 @@ export const locked = s => !!(nightOf(s).taken && !met(nightOf(s).freed,s));
 export const busy = s => locked(s) || s.history.some(r=>r.cell);
 const allowance = (v,s) => Array.isArray(v)?v[s.level??1]:v;
 export const vansLeft = s => (allowance(nightOf(s).vans,s)??9)+(flagValue(s,'moreVans')||0)-s.vans;
-// Outside inquiries are rationed for experts only.
+// Only a control-room search spends a credit. Emergency and story calls stay available.
+// A referral to records gives no testimony, citation or clearance on its own.
 export const linesLeft = s => s.level===2&&nightOf(s).lines!=null?nightOf(s).lines-s.lines:Infinity;
 export function handover(s) {
   const c=current(s);
@@ -117,7 +118,12 @@ export const availableFiles = s => [
 ];
 // Things an officer can do besides asking and stamping: seal, call, hand over, close, keep.
 export const deeds = s => !s.scanned?[]:(current(s).acts||[]).filter(d=>met(d.needs,s)&&!s.files.some(f=>f.id===d.id));
-export const deedOpen = (s,d) => !d.cost || linesLeft(s)>=d.cost;
+export const deedOpen = (s,d) => deeds(s).includes(d);
+function referral(s){
+  const docs=current(s).files.filter(f=>met(f.needs,s));
+  const linked=pairs(s).find(p=>sourceOf(s,p.a)!==sourceOf(s,p.b)&&[p.a,p.b].every(k=>docs.some(d=>d.id===k)));
+  return linked?[linked.a,linked.b]:docs.slice(0,2).map(d=>d.id);
+}
 
 function traces(s,lang){
   if(s.level===null)return '';
@@ -131,8 +137,8 @@ function clearance(s,id) {
     c.name[1]+'   '+c.seat+(added(s)?'\nNo name   27B   ·   Party +1'+traces(s,1):'   ·   Party +0'));
   const list=rows(s);
   return doc(id,'승인 명단','Clearance list',
-    list.map(r=>r.seat+' | '+r.name[0]).join('\n')+'\n인원 | '+list.length+'명',
-    list.map(r=>r.seat+' | '+r.name[1]).join('\n')+'\nCount | '+list.length);
+    list.map(r=>r.seat+' | '+r.name[0]).join('\n')+'\n인원 | '+(c.group||list.length)+'명',
+    list.map(r=>r.seat+' | '+r.name[1]).join('\n')+'\nCount | '+(c.group||list.length));
 }
 function inspect(s,id) {
   const c=current(s);
@@ -230,8 +236,9 @@ function resolve(s,action) {
 }
 export const ending = s => s.history.some(r=>r.breach)? 'inside' : s.history.some(r=>r.harm)? 'cost':'safe';
 // A ruling needs a scanned passport and both readings, whatever they say. It never needs an answer.
-export function permitted(s,mode) {
+export function permitted(s,mode,restoring=false) {
   return s.phase==='desk' && s.scanned && registered(s) && typeof mode==='string' && Object.hasOwn(rulings,mode)
+    && (mode!=='split'||s.level===null||restoring||seats(s).length>1)
     && (mode!=='hold'|| !busy(s)||handover(s));
 }
 
@@ -301,14 +308,16 @@ export function step(s,a,restoring=false) {
     return go({answers,testimony:[...s.testimony,materialize(q,{...s,answers})],speaking:id,
       reads:[...s.reads,...['finger','shot'].filter(k=>!has(k)).map(k=>reading(s,k))]});
   }
+  if(type==='consult'&&s.level!==null&&s.day>1&&registered(s)&&!s.referral&&linesLeft(s)>0)
+    return go({referral:referral(s),lines:s.lines+1});
   if (type==='look' && !s.files.some(x=>x.id===id) && availableFiles(s).some(x=>x.id===id))
     return go({files:[...s.files,inspect(s,id)]});
   if (type==='do') {
     const deed=deeds(s).find(d=>d.id===id);
-    if(!deed||!deedOpen(s,deed))return s;
+    if(!deed)return s;
     if(deed.review&&!(restoring&&a.b===undefined)&&deed.review(s).answer!==a.b)return s;
-    const done={...s,files:[...s.files,{...materialize(deed,s),chosen:deed.review?a.b:undefined}],lines:s.lines+(deed.cost||0)};
-    return go({files:done.files,lines:done.lines,flags:{...s.flags,...marks(deed.sets,done)}});
+    const done={...s,files:[...s.files,{...materialize(deed,s),chosen:deed.review?a.b:undefined}]};
+    return go({files:done.files,flags:{...s.flags,...marks(deed.sets,done)}});
   }
   if (type==='pair' && id!==a.b && [id,a.b].every(k=>evidence(s).some(x=>x.id===k))) {
     const key=linkKey(id,a.b);
@@ -319,7 +328,7 @@ export function step(s,a,restoring=false) {
     }
   }
   // Nobody joins the list unseen: if the ink would bring someone, it has to be opened first.
-  if (type==='stamp' && permitted(s,a.mode) && !inkTurns(s)) {
+  if (type==='stamp' && permitted(s,a.mode,restoring) && !inkTurns(s)) {
     if (a.mode==='split' && !seats(s).includes(a.target)) return s;
     const check=challenge(s,a.mode), old=restoring&&a.b===undefined&&check;
     if(check&&!old&&a.b!==check.answer)return s;

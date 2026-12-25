@@ -20,7 +20,9 @@ const rules=[
 export function guide(){
   const later=week()&&app.s.day>1, night=week()?nightOf(app.s):null;
   // From the second night the briefing starts with tonight's notes. The standing rules stay below.
-  const list=[...(night?.memo||[]),...(later?[rules[0],rules[1]]:rules)];
+  const list=[...(night?.memo||[]),...(later?[line(
+    '등록 후 전화로 관제실에 대조할 자료를 문의할 수 있습니다. 심야에는 횟수가 제한됩니다. 구조와 인계는 조회 횟수를 쓰지 않습니다.',
+    'After registration, ask control which files to compare. Expert limits these tips. Rescue and handover never spend them.'),rules[0],rules[1]]:rules)];
   return [t('야간 인계 메모','Night briefing'),`<div class="manual"><small>HJX &nbsp; / &nbsp; 06 &nbsp; · &nbsp; ${night?night.date:'2008.11.10'}</small>${list.map((r,i)=>`<p><b>${num(i+1)}</b>${tr(r)}</p>`).join('')}</div>`,'paper-dialog'];
 }
 export const saveWarning=()=>t('기존 저장을 읽을 수 없거나 다른 창에서 진행 중입니다. 저장을 보호하려고 이 탭에서만 진행합니다. 새로 고침하면 이번 진행은 사라집니다.','Save unavailable, incompatible or changed in another tab. This run stays in memory only. Reloading will discard it.');

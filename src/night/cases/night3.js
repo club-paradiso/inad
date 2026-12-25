@@ -6,7 +6,6 @@ const interp={
   id:'interp',face:'lan',time:'01:08',seat:'09A',booking:'K3M77',
   name:line('응우옌 티 란','Nguyen Thi Lan'),passport:'B 4471902',born:'1980.08.14',
   questions:[
-    q('why','무슨 일로 오셨어요?','What brings you here?','해진김 가공. 김 말립니다. 아침 여섯 시. 잘 부탁드립니다.','Haejin Seaweed. I dry seaweed. Six in the morning. I am in your care.'),
     q('again','방금 하신 말, 다시 해 주시겠어요?','Could you say that once more?','저는 한국어 통역 필요 없습니다. (손에 쥔 카드를 슬쩍 뒤집는다)','I do not need a Korean interpreter. (She sneaks a look at the back of a card.)','',true),
     q('card','그 카드 좀 봐도 될까요?','May I see that card?','(웃는다) 남편이 썼어요. 7번이 제일 좋다고. 근데 아무도 안 웃어요.','(laughs) My husband wrote it. He said number 7 is the best one. But nobody laughs.','cards'),
     q('husband','남편분은 어디 계세요?','Where is your husband?','밖에. 트럭. 자고 있어요, 아마. 어제도 배 탔어요.','Outside. In the truck. Asleep, maybe. He was on the boat yesterday too.','relay')
@@ -16,7 +15,7 @@ const interp={
     doc('invite','고용 확인서','Employment letter','성명 | 응우옌 티 란\n일터 | 해진김 가공\n시작 | 11.13 06:00\n숙소 | 배우자와 같은 주소','Name | Nguyen Thi Lan\nWork | Haejin Seaweed\nStart | Nov 13, 06:00\nLodging | same address as spouse'),
     doc('voice','인터폰 음성 분석','Intercom analysis','화자 | 1명, 독립\n문장 | 7번 문장 2회\n호흡 | 두 번 모두 다름\n겹치는 녹음 | 없음','Speakers | 1, independent\nPhrase | no. 7, twice\nBreath | different each time\nMatching tape | none')
   ],
-  acts:[deed('relay','전화로 통역 연결하기','Connect a phone interpreter','통역 통화 기록','Interpreter call','성명 | 본인이 말한 이름과 여권 일치\n일터 | 본인 진술과 일치\n본인 말 | “7번이 무슨 뜻인지 이제 알았어요. 남편을 가만두지 않겠어요.”','Name | matches passport\nWork | matches her statement\nIn her words | “Now I know what number 7 means. My husband is in trouble.”',{needs:'',on:'phone',src:'interpreter',cost:1})],
+  acts:[deed('relay','전화로 통역 연결하기','Connect a phone interpreter','통역 통화 기록','Interpreter call','성명 | 본인이 말한 이름과 여권 일치\n일터 | 본인 진술과 일치\n본인 말 | “7번이 무슨 뜻인지 이제 알았어요. 남편을 가만두지 않겠어요.”','Name | matches passport\nWork | matches her statement\nIn her words | “Now I know what number 7 means. My husband is in trouble.”',{needs:'',on:'phone',src:'interpreter'})],
   cam:line('여행객이 카드 한 장을 엄지로 넘긴다. 입술이 먼저 움직이고 소리가 뒤따른다.\n인원 | 1명\n감지선 | 1건','She thumbs a small card. Her lips rehearse, then the sound follows.\nCount | 1\nSensor | 1'),
   links:[
     match('voice','cards','…들켰어요? 7번?','…You found out? Number 7?'),
@@ -44,7 +43,7 @@ const courier={
     doc('permit','장기 운송 증명서','Organ transport permit','품목 | 각막 2\n운송인 | 권유정\n유효 | 11.12 05:20까지\n받는 곳 | 해진의료원 안과','Item | 2 corneas\nCourier | Kwon Yujeong\nValid | until Nov 12, 05:20\nTo | Haejin Medical, ophthalmology'),
     doc('exts','공항 내선 목록','Airport extension list','05번 | 05번 창구\n09번 | 2005년 등록 폐지\n21번 | 수하물\n병원 | 내선 없음, 외선만','05 | booth 05\n09 | delisted in 2005\n21 | baggage\nHospital | no extension, outside line only',{src:'directory'})
   ],
-  acts:[deed('hospital','병원 대표번호로 직접 걸기','Call the hospital’s main number','병원 회신','Hospital reply','시각 | 01:25\n운송인 | 권유정, 도착 대기 중\n받는 곳 | 안과 당직\n비고 | 공항에 전화한 적 없음','Time | 01:25\nCourier | Kwon Yujeong, expected\nTo | ophthalmology on call\nNote | never phoned the airport',{on:'phone',src:'hospital',cost:1})],
+  acts:[deed('hospital','병원 대표번호로 직접 걸기','Call the hospital’s main number','병원 회신','Hospital reply','시각 | 01:25\n운송인 | 권유정, 도착 대기 중\n받는 곳 | 안과 당직\n비고 | 공항에 전화한 적 없음','Time | 01:25\nCourier | Kwon Yujeong, expected\nTo | ophthalmology on call\nNote | never phoned the airport',{on:'phone',src:'hospital'})],
   cam:line('흰 상자를 두 팔로 안고 있다. 온도계 바늘이 초록 칸에 있다.\n인원 | 1명\n감지선 | 1건','The traveler holds a white box in both arms. The thermometer sits in the green.\nCount | 1\nSensor | 1'),
   links:[
     match('permit','hospital','네, 저 맞아요. 이제 가도 돼요?','Yes, that’s me. Can I go now?'),
@@ -126,7 +125,6 @@ const sisters={
   name:line('표복순','Pyo Boksun'),passport:'H 119340',born:'1938.04.17',
   rows:[{seat:'12A',role:'human'},{seat:'12B',role:'human',name:line('표복희','Pyo Bokhui'),face:'bokhui'}],
   questions:[
-    q('where','어디 다녀오세요?','Where have you been?','뭍에 시집간 막내네요. 얘가 이모할머니 된 기념으로다가.','Our youngest’s place on the mainland. My sister’s a great-aunt now.'),
     q('direct','표복희 씨에게 필담으로 여쭤볼까요?','May I ask Bokhui in writing?',[when('@kimchi','표복희 필담 · “언니가 국물부터 마셨어요. 인수증은 11월 11일 01:41.”','Bokhui writes · “She drank the brine first. Receipt dated Nov 11, 01:41.”'),when('','(표복희가 종이에 쓴다) “언니는 말이 길어요. 저한테 물으면 빨라요.”','(Bokhui writes on paper) “My sister talks too much. Ask me, it’s faster.”')],undefined,'',true),
     q('same','두 분, 손이 똑같이 움직이시네요.','Your hands move at the same time.','오십 년을 같이 떠들면 그렇게 돼요. 얘가 먼저 시작하고 나는 받아쓰는 거지.','Fifty years of chattering together. She starts. I just take dictation.','cam')
   ],
@@ -163,7 +161,7 @@ const mother={
     doc('lostkid','미아 보호 대장','Lost children register','시각 | 2003.11.10 23:40\n나이 | 여섯 살쯤\n이름 | 말하지 않음\n찾아간 사람 | 없음\n기다린 곳 | 제2방송실','Time | Nov 10, 2003, 23:40\nAge | about six\nName | would not say\nCollected by | no one\nWaited in | PA room 2')
   ],
   acts:[
-    deed('homecall','집에 전화를 연결해 주기','Put a call through to her home','집 통화 기록','Call home','시각 | 02:55\n받은 사람 | 남편, 아이\n아이 말 | “엄마 언제 와아” (바람 새는 소리)\n집에 있음 | 확인','Time | 02:55\nAnswered by | husband, child\nChild said | “Mommy, when are you coming?” (whistling)\nAt home | confirmed',{on:'phone',src:'home',cost:1}),
+    deed('homecall','집에 전화를 연결해 주기','Put a call through to her home','집 통화 기록','Call home','시각 | 02:55\n받은 사람 | 남편, 아이\n아이 말 | “엄마 언제 와아” (바람 새는 소리)\n집에 있음 | 확인','Time | 02:55\nAnswered by | husband, child\nChild said | “Mommy, when are you coming?” (whistling)\nAt home | confirmed',{on:'phone',src:'home'}),
     deed('closehall','제2방송실 통로 닫기','Close the corridor to PA room 2','통로 폐쇄 기록','Corridor closed','장소 | 제2방송실 앞\n시각 | 02:56\n상태 | 셔터 내림\n비고 | 안쪽에서 문을 두드리다 멈춤','Place | PA room 2\nTime | 02:56\nState | shutter down\nNote | knocking from inside, then none',{needs:'pa',on:'pa',src:'door'})],
   cam:line('승객이 자꾸 천장 스피커를 본다. 복도 끝 문이 한 뼘 열려 있다.\n인원 | 1명\n감지선 | 1건','She keeps looking up at the speaker. A door at the end of the hall is open a hand’s width.\nCount | 1\nSensor | 1'),
   hazards:[{clear:'homecall|closehall',out:['harm']}],

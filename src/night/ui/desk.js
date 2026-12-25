@@ -6,7 +6,7 @@ import {camera} from './camera.js';
 import {line} from '../lines.js';
 import {inspection,print,frame,latest} from './devices.js';
 import {words,current,caseAt,evidence,questions,availableFiles,exchange,busy,seats,rows,permitted,rulings,handover,
-  deeds,deedOpen,challenge,met,linkKey,linesLeft,vansLeft,ringing,citable,needsProof,registered,volunteered,observed} from '../engines/shift.js';
+  deeds,challenge,met,linkKey,vansLeft,ringing,citable,needsProof,registered,volunteered,observed} from '../engines/shift.js';
 
 export const stampLabel=v=>tr(rulings[v]);
 // Words appear only when somebody has said them. Otherwise the officer just watches.
@@ -32,9 +32,8 @@ function asking(){
 // Actions sit under the record they act on, and disappear into a record of their own once done.
 export function deedButtons(on){
   const {s}=app;
-  const left=linesLeft(s);
   return deeds(s).filter(d=>d.on===on).map(d=>d.review?
-    rowButtons(d.review(s),'do:'+d.id,tr(d.label)):btn('do:'+d.id,`<span>${tr(d.label)}</span>${d.cost&&left<Infinity?`<small>${t('남은 외부 조회 ','Calls left ')}${left}</small>`:''}${icon(on==='phone'?'phone':'arrow')}`,'deed',deedOpen(s,d)?'':'disabled')).join('');
+    rowButtons(d.review(s),'do:'+d.id,tr(d.label)):btn('do:'+d.id,tr(d.label)+icon(on==='phone'?'phone':'arrow'),'deed')).join('');
 }
 function rowButtons(check,key,title,chosen=''){
   const items=check.items.map(([id,label])=>btn(key+':'+id,tr(label),'list',key==='mark'?`aria-pressed="${chosen===id}"`:''));
@@ -61,13 +60,13 @@ function files(c){
   const said=['first',...s.answers];
   // Both devices have their place from the start, so nothing moves under a finger when one finishes.
   const opts=[['file:paper',t('접수표','Slip'),'paper'],...['finger','shot'].map(id=>['file:'+id,id==='finger'?t('지문','Print'):t('얼굴','Face'),id,latest(s,id)?'':'disabled']),
-    ['file:said',s.answers.length?t('진술 ','Said ')+s.answers.length:t('관찰','Seen'),'said'],...availableFiles(s).filter(f=>!f.id.startsWith('cam')&&!f.feed).map(f=>['file:'+f.id,tr(f.title)+(pending.has(f.id)?' ＋':''),f.id]),
+    ['file:said',s.answers.length?t('진술 ','Said ')+s.answers.length:t('관찰','Seen'),'said'],...availableFiles(s).filter(f=>!f.id.startsWith('cam')&&!f.feed).map(f=>['file:'+f.id,tr(f.title)+(pending.has(f.id)?' ＋':s.files.some(x=>x.id===f.id)?' ✓':''),f.id]),
     ...done.map(f=>['file:'+f.id,icon('check')+tr(f.title),f.id])];
   if(s.history.length&&s.day===1) opts.push(['file:fax',t('공항 공지','Bulletin'),'fax']);
   const id=ui.item, again=noteFor(id+'2');
   const content=id==='paper'?paper(c):id==='fax'?fax():
     id==='said'?`${volunteered(s)?`<p class="seen">${tr(observed(s))}</p>`:''}${said.reverse().map(k=>note(noteFor(k),!!(k!=='first'))).join('')}`:
-    ['finger','shot'].includes(id)?(again?reading(s,id+'2'):'')+reading(s,id)+(again?'':btn('retake:'+id,(id==='finger'?t('지문 다시 등록','Take the print again'):t('얼굴 다시 촬영','Photograph again'))+icon(id==='finger'?'stamp':'camera'),'deed')):
+    ['finger','shot'].includes(id)?(again?reading(s,id+'2'):'')+reading(s,id)+(id==='shot'?btn('overlay',t('여권 사진 겹쳐 보기','Compare passport photo'),'deed'):'')+(again?'':btn('retake:'+id,(id==='finger'?t('지문 다시 등록','Take the print again'):t('얼굴 다시 촬영','Photograph again'))+icon(id==='finger'?'stamp':'camera'),'deed')):
     note(noteFor(id),true,deedButtons(id)+follow(id));
   return `${strip(opts,id)}<div class="record">${content}</div>`;
 }
@@ -76,7 +75,7 @@ export function logs(s,history){
   return history.flatMap(r=>Array.from({length:r.exits},(_,j)=>{
     const c=person(r);
     const who=s.day===1&&s.level===null?(c.seat===r.target||j?'27B':c.seat):(r.left[j]||'—');
-    return `<div class="between"><span>${moment(c.time,36+j*2)} &nbsp; · &nbsp; ${who}</span><b>${t('통과','PASS')}　${num(j+1)}</b></div>`;
+    return `<div class="between"><span>${moment(c.time,36+j*2)} &nbsp; · &nbsp; ${who}</span><b>${t('감지','HIT')}　${num(j+1)}</b></div>`;
   })).reverse().join('')||'—';
 }
 function security(c){
@@ -91,7 +90,7 @@ function security(c){
   return `${strip([['feed:now',t('현재 창구','Now'),'now'],...feeds.map(f=>['feed:f-'+f.id,tr(f.title),'f-'+f.id]),
       ...s.history.map((r,i)=>['feed:'+i,caseAt(s,i).time,String(i)])],ui.cam)}
      ${feed?`<div class="monitor still" style="background-image:url(art/scene/${scene}.webp),url(art/hall.webp)"><b>● REC</b><time>${cc.time}</time></div>`:
-      camera(cc,prior?(s.level===null?(prior.visible?[cc.face]:[]):prior.seen):people,ui.frame,ui.frame===2,0,view.thing?[view.thing]:[],true)}
+      camera(cc,prior?(s.level===null?(prior.visible?[cc.face]:[]):prior.seen):people,ui.frame,ui.frame===2,0,view.thing&&met(view.if,s)?[view.thing]:[],true)}
      ${prior?`<div class="log">${logs(s,[prior])}</div>`:note(noteFor(feed?feed.id:cam.id),true,deedButtons(feed?feed.id:cam.id)+follow(feed?feed.id:cam.id))}
      <div class="subhead">${t('출구 센서 기록','Exit sensors')}</div><div class="log">${logs(s,s.history)}</div>`;
 }
@@ -155,7 +154,7 @@ function decide(c){
     ${ui.turned?`<p role="status" class="turned">${t(`인주를 여는 사이 명단이 바뀌었다. 지금 ${count}줄.`,`The list changed while you opened the ink. ${count} lines now.`)}</p>`:''}
     ${campaign?deskNotes(c):''}
     ${hold?`<p>${campaign?app.kit.roomLine(s):handover(s)?t('야간 인계선 연결됨 · 격리실 불필요','Night escort ready · no cell needed'):t('만실 · 사망 기록과 옛 표를 확인하면 야간 인계선을 부를 수 있다','Full · the death record and the old ticket open the night escort')}</p>`:''}
-    <div class="rulings">${Object.keys(rulings).map(k=>btn('choose:'+k,k==='split'&&campaign?t('한 행 분리','Separate row'):stampLabel(k),'',`aria-pressed="${ui.mode===k}" ${permitted(s,k)&&!(campaign&&k==='split'&&count<2)?'':'disabled'}`)).join('')}</div>
+    <div class="rulings">${Object.keys(rulings).map(k=>btn('choose:'+k,k==='split'&&campaign?t('한 행 분리','Separate row'):stampLabel(k),'',`aria-pressed="${ui.mode===k}" ${permitted(s,k)?'':'disabled'}`)).join('')}</div>
     ${split?`<div class="subhead step" ${ui.target?'':'data-empty="1"'}>${t('남겨 둘 행','Keep this row out')}</div>
     ${strip(list.map(({seat})=>['seat:'+seat,seat,seat]),ui.target)}`:''}
     ${proof?`<div class="subhead step" ${ui.proof&&citable(s,ui.proof)?'':'data-empty="1"'}>${t('인용할 대조 기록','Cite a comparison')}</div>
@@ -182,7 +181,11 @@ export function device(c){
     <p role="status">${!s.history.length||s.level===0&&!s.trial?t('여권을 눌러 판독하세요.','Tap the passport to read it.'):''}</p></div>`;
   const content=({desk:inspection,file:files,camera:security,pair:compare,phone:app.kit?.phone,stamp:decide})[ui.tab](c);
   const badge={pair:ui.pins.length,phone:ringing(s).length};
-  return `<nav class="${phoneOn(s)?'five':''}">${Object.entries(tabs).map(([k,v])=>btn('tab:'+k,icon(k==='desk'?'passport':k)+v+(badge[k]?`<sup>${badge[k]}</sup>`:''),k==='phone'&&badge.phone?'calling':'',`aria-pressed="${ui.tab===k}"`)).join('')}</nav>
+  for(const d of deeds(s)){
+    const tab=d.on==='phone'?'phone':'file';
+    if(!badge[tab])badge[tab]='+';
+  }
+  return `<nav class="${phoneOn(s)?'five':''}">${Object.entries(tabs).map(([k,v])=>btn('tab:'+k,icon(k==='desk'?'passport':k)+v+(badge[k]?`<sup>${badge[k]}</sup>`:''),k==='phone'&&badge.phone>0?'calling':'',`aria-pressed="${ui.tab===k}"`)).join('')}</nav>
      <div class="pane" tabindex="0">${app.kit&&week()?app.kit.hint():firstSteps(s)}${content}</div>${ui.asking?asking():''}
      <div class="bar">${btn('talk',ui.asking?icon('clear')+t('질문 닫기','Close'):icon('talk')+t('질문하기','Ask'),'ghost',`aria-expanded="${!!ui.asking}"`)}
      ${ui.tab==='stamp'?btn('tab:desk',icon('back')+t('심사로','Back'),'ghost'):btn('tab:stamp',icon('stamp')+t('심사 결정','Decide'),'gold')}</div>`;

@@ -14,7 +14,7 @@ test('generated release shell and archival v6.1 bytes',()=>{
   assert.match(html,/<title>INAD — Night Shift<\/title>/);
   assert.equal(digest(read('legacy/v6.1/INAD_Article12_v6_1_KR.html')),'53bee5c1a4fe72a78f5e42eca1f3de0e11623e5d2ded752e995116c742a3a812');
 });
-const later=['week','1','2','3','4','5','6','7','archive','morning'];
+const later=['week','1','2','3','4','5','6','7','archive','morning','overtime'];
 const forbidden=/INAD_SAVE_BUNDLE|startOverlay|inad-meta-v54|\/api\/|https?:\/\/(?!www\.w3\.org)/;
 test('module and stylesheet have content hashes and never boot the original desk',()=>{
   const files=readdirSync('dist/assets').filter(f=>!f.startsWith('night-'));assert.equal(files.length,2);
@@ -40,7 +40,9 @@ test('the week arrives in hashed parts, one night at a time, and the first downl
     assert.ok(app.includes('./'+file),'the entry knows where '+name+' is');
     assert.ok(!html.includes(file),'nothing of the week is loaded up front');
     assert.doesNotMatch(bytes.toString(),forbidden);
-    const size=gzipSync(bytes).byteLength;total+=size;
+    const size=gzipSync(bytes).byteLength;
+    if(name==='overtime')assert.ok(size<12000,'postgame is '+size);
+    else total+=size;
     assert.ok(size<({week:9000,archive:4000,morning:9000}[name]||26000),name+' is '+size);
   }
   assert.ok(total<150000,'the whole week is '+total);

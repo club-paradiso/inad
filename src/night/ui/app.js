@@ -19,11 +19,11 @@ export const t=(ko,en)=>app.lang?en:ko;
 export const tr=v=>v?v[app.lang]:'';
 export const num=n=>String(n).padStart(2,'0');
 export const week=()=>app.s?.level!==null&&app.s?.level!==undefined;
-export const dayName=n=>t(n+'일차','Night '+n);
+export const dayName=n=>n===8?t('재근무','Overtime'):t(n+'일차','Night '+n);
 export const levels=[
   {name:['첫 근무','First shift'],note:['다음 할 일을 한 줄로 알려 준다. 두 기록에서 다른 곳을 표시한다.','Shows the next step in one line and marks where two records differ.']},
   {name:['야간근무','Night shift'],note:['불허·격리·분리에는 근거 비교를 하나 붙인다.','Cite one comparison to deny, refer or separate.']},
-  {name:['심야 당직','Graveyard shift'],note:['표시가 거의 없다. 근거는 서로 다른 출처 두 개. 인계차와 외부 조회가 적다.','Almost no marks. Cite two independent sources. Fewer escort cars and outside calls.']}
+  {name:['심야 당직','Graveyard shift'],note:['표시가 거의 없다. 근거는 서로 다른 출처 두 개. 인계차와 관제실 조회가 제한된다.','Almost no marks. Cite two independent sources. Limited escort cars and hints from control.']}
 ];
 export const fears=[
   {name:['잔잔하게','Quiet'],note:['갑작스러운 소리와 화면 변화를 뺀다. 내용은 같다.','No sudden sounds or flickers. The story is the same.']},

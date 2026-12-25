@@ -175,7 +175,7 @@ const nineteen={
   id:'nineteen',face:'sera',time:'02:41',seat:'082',booking:'단체',
   group:19,
   name:line('오세라 외 HS 082 승객','Oh Sera and the passengers of HS 082'),passport:'HS 0412',born:'1976.04.12',
-  rows:[{seat:'082',role:'spirit',name:line('HS 082 · 전원','HS 082, all aboard')}],
+  rows:[{seat:'082',role:'spirit',unseen:true,name:line('HS 082 · 전원','HS 082, all aboard')}],
   slip:line('번호 | 082\n시각 | 02:41\n인원 | 19명\n편명 | HS 082','No. | 082\nTime | 02:41\nCount | 19\nFlight | HS 082'),
   handover:['list7','swap7'],
   questions:[
@@ -236,7 +236,7 @@ const seo={
   ],
   acts:[
     deed('call05','05번 강도윤을 부르기','Call Kang Doyun from booth 05','강도윤 통화','Call to Kang Doyun',[when('@doyunComes','시각 | 03:09\n통화 | “…네. 앞에 있습니다. 들어가겠습니다.”\n가져온 것 | 퇴근부, 펜 한 자루','Time | 03:09\nCall | “…Yes. I’m right outside. I’m coming in.”\nBrought | the sign-out sheet and a pen'),
-      when('','시각 | 03:09\n통화 | (자동응답) “강도윤입니다. 하린이면 자라.” 삼십 초 뒤, 그가 뛰어 들어온다.\n가져온 것 | 퇴근부, 펜 한 자루','Time | 03:09\nCall | (answering machine) “This is Doyun. If it’s Harin, go to sleep.” Thirty seconds later he runs in.\nBrought | the sign-out sheet and a pen')],undefined,{needs:['roll7','@doyun>-3'],on:'phone',src:'line',cost:1,sets:[{flag:'doyunThere'}]}),
+      when('','시각 | 03:09\n통화 | (자동응답) “강도윤입니다. 하린이면 자라.” 삼십 초 뒤, 그가 뛰어 들어온다.\n가져온 것 | 퇴근부, 펜 한 자루','Time | 03:09\nCall | (answering machine) “This is Doyun. If it’s Harin, go to sleep.” Thirty seconds later he runs in.\nBrought | the sign-out sheet and a pen')],undefined,{needs:['roll7','@doyun>-3'],on:'phone',src:'line',sets:[{flag:'doyunThere'}]}),
     deed('signoff','대리 도장을 지우고 본인이 서명하게 하기','Strike the proxy stamp and let him sign','고친 퇴근부','Corrected sign-out','성명 | 서문기, 06번\n퇴근 | 2008.11.16 03:12, 본인 서명\n확인 | 06번 창구 접수\n지운 것 | 2003.11.11 대리 도장','Name | Seomun Gi, booth 06\nOff | 2008.11.16 03:12, own signature\nFiled | booth 06\nStruck | proxy stamp of 2003.11.11',{needs:['roll7','call05|@signout|@signoutCopy'],on:'roll7',src:'desk',sets:[{flag:'signoff'}]})],
   cam:line('젖은 우산 하나. 그 옆에 순찰 구두가 창구를 보고 서 있다.\n인원 | 0명\n감지선 | 1건','One wet umbrella. Beside it, a pair of patrol shoes faces the booth.\nCount | 0\nSensor | 1'),
   view:{seen:0,hits:1,thing:'umbrella'},
@@ -266,21 +266,31 @@ const remembered=s=>{
   return spoken.length<3?[...spoken,...pick(s,3-spoken.length,r=>!r.asked.length)]:spoken;
 };
 const slipAt=s=>{
-  const list=remembered(s), at=list.findIndex(r=>r.skip);
+  const list=remembered(s);
+  // Keep the same line on a reload. Do not correlate the line with the A/B bit or with silence.
+  if(s.carry.revised)return (seed(s)>>>8)%list.length;
+  const at=list.findIndex(r=>r.skip);
   return at<0?Math.min(1,list.length-1):at;
 };
-const claims=(s,copy)=>{
+const silence=line('아무것도 묻지 않음','asked nothing');
+// Both renderings and the accessible comparison share the same claims. Compare question identity,
+// never punctuation, translated headings, speaker prefixes or the size of the interview.
+function recollections(s){
   const list=remembered(s), slip=slipAt(s);
   return list.map((r,i)=>{
-    // Even a thorough officer hears a plausible question, borrowed from a different interview.
-    const q=copy&&i===slip ? r.skip||list.flatMap(p=>p.asked)
-      .find(x=>r.asked.every(y=>x[0]!==y[0]&&x[1]!==y[1]))||line('언제 퇴근하세요?','When do you clock out?') : r.asked[0];
-    const quote=q?ask(q):line('아무것도 묻지 않음','asked nothing');
-    return [label(r),line(rulingName[r.mode][0]+' · '+quote[0],rulingName[r.mode][1]+' · '+quote[1])];
+    const other=r.skip||list.flatMap(p=>p.asked)
+      .find(x=>r.asked.every(y=>x[0]!==y[0]&&x[1]!==y[1]))||line('언제 퇴근하세요?','When do you clock out?');
+    const stamp=rulingName[r.mode];
+    const entry=stamp.map((m,k)=>m+' · '+(r.asked.length?(k?'asked: ':'물은 것: ')+r.asked.map(x=>ask(x)[k]).join(' '):silence[k]));
+    const voices=[true,false].map(a=>{
+      const q=i===slip&&copyIsA(s)===a?other:r.asked[0], quote=q?ask(q):silence;
+      return {agrees:q?r.asked.includes(q):!r.asked.length,quote,text:stamp.map((m,k)=>m+' · '+quote[k])};
+    });
+    return {name:label(r),entry,voices};
   });
-};
+}
 const speech=(s,copy)=>{
-  const t=table(claims(s,copy));
+  const t=table(recollections(s).map(r=>[r.name,r.voices[copy===copyIsA(s)?0:1].text]));
   return line('세 사람만 말할게요.\n'+t[0],'I’ll name three of them.\n'+t[1]);
 };
 const mark=(s,a)=>{
@@ -289,7 +299,7 @@ const mark=(s,a)=>{
 };
 const self={
   id:'self',face:'self',time:'05:40',seat:'06-A',booking:'퇴근',
-  expertPair:'journal7+tape7',oldProof:'marks+register7',
+  recollections,expertPair:'journal7+tape7',oldProof:'marks+register7',
   review:s=>({label:line('기억이 어긋난 줄','Which recollection conflicts?'),answer:String(slipAt(s)+1),
     items:remembered(s).map((r,i)=>[String(i+1),label(r)])}),
   name:line('06번 심사관','Officer, booth 06'),passport:'직원 0006',born:'—',
@@ -298,19 +308,12 @@ const self={
   questions:[
     q('a','A. 이번 주에 만난 사람들을 말해 보세요.','A. Tell me about the people you met this week.',s=>speech(s,copyIsA(s)),undefined),
     q('b','B. 이번 주에 만난 사람들을 말해 보세요.','B. Tell me about the people you met this week.',s=>speech(s,!copyIsA(s)),undefined),
-    q('why','왜 나가려고 하세요?','Why do you want to leave?','A “집에 가려고요.”\nB “집에 가려고요.”\n(한 박자 뒤, 둘 다 당신을 본다)','A: “To go home.”\nB: “To go home.”\n(A beat later, both of them look at you.)','a|b',true)
   ],
   files:[
     doc('audit7','감사 정정 영수증','Audit correction receipt',s=>s.carry?.past?.auditor?.correction||line('보관 | 6일차 감사본 정정 완료\n원본 | 질문과 도장 기록 보존','Filed | night 6 audit copy corrected\nOriginal | questions and rulings preserved'),undefined,{needs:'@ledgerFixed',src:'audit'}),
-    doc('journal7','내 근무 일지','Your own journal',s=>table(remembered(s).map(r=>[label(r),
-      line(rulingName[r.mode][0]+' · '+(r.asked.length?'물은 것: '+r.asked.map(x=>ask(x)[0]).join(' '):'아무것도 묻지 않음'),
-        rulingName[r.mode][1]+' · '+(r.asked.length?'asked: '+r.asked.map(x=>ask(x)[1]).join(' '):'asked nothing'))])),undefined,{src:'journal'}),
-    doc('tape7','창구 녹취','Booth recording',s=>{
-      // One passenger per line, both voices under the same name, so the journal can be laid beside it.
-      const [x,y]=[claims(s,copyIsA(s)),claims(s,!copyIsA(s))];
-      const rows=x.flatMap(([k,v],i)=>[[k,line('A '+v[0],'A '+v[1])],[k,line('B '+y[i][1][0],'B '+y[i][1][1])]]);
-      return table(rows);
-    },undefined,{src:'tape'}),
+    doc('journal7','내 근무 일지','Your own journal',s=>table(recollections(s).map(r=>[r.name,r.entry])),undefined,{src:'journal'}),
+    doc('tape7','창구 녹취','Booth recording',s=>table(recollections(s).flatMap(r=>r.voices.map((v,i)=>
+      [r.name,v.text.map(x=>(i?'B ':'A ')+x)]))),undefined,{src:'tape'}),
     doc('marks','도장 자국 비교','Stamp marks compared',s=>line('06-A | '+mark(s,true)[0]+'\n06-B | '+mark(s,false)[0]+(s.carry?.flags?.sealCopy?'\n비고 | 무효로 돌리지 않은 복제 도장이 흠집까지 고쳤다':''),
       '06-A | '+mark(s,true)[1]+'\n06-B | '+mark(s,false)[1]+(s.carry?.flags?.sealCopy?'\nNote | the copied stamp you never voided has corrected its nick':'')),undefined,{src:'marks'}),
     doc('register7','도장 대장','Stamp register','번호 | 06번\n등록 | 1점\n흠집 | 왼쪽 아래','No. | 06\nRegistered | 1\nNick | lower left')

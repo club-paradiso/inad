@@ -97,7 +97,6 @@ const couple={
     {seat:'27B',role:'cling',any:'~ink|~ask',if:'@proxy27',name:line('이름 없음 · 뒷장까지 눌린 글씨','No name · pressed through the page')}],
   questions:[
     q('swap','여권 사진이 서로 바뀌었는데요.','Your passport photos are swapped.','(윤세미) 봐, 내가 자기 가방에 넣지 말랬지. (강태오) 자기가 넣었잖아. (둘 다 웃음을 참는다)','(Semi) See, I told you not to put them in your bag. (Taeo) You put them there. (Both are trying not to laugh.)','slipscan',true),
-    q('where','어디 다녀오세요?','Where have you been?','신혼여행이요. 사흘 내내 싸웠어요. 비 와서. 근데 재밌었어요.','Honeymoon. We fought for three days because it rained. It was fun, though.'),
     q('third','세 번째 분은 누구세요?','Who is the third person?','셋이요? 저희 둘인데. …자기야, 그 여관. 이불을 세 채 깔아 줬었잖아. 하나는 아침까지 개켜진 채로 있고.','Three? It’s just us. …Honey, that inn. They laid out three sets of bedding. One was still folded in the morning.','live2',true),
     q('ring','반지를 안 끼셨네요.','You’re not wearing a ring.','얼굴에 바르는 거 바르다가 뺐는데… 어디 뒀더라. 자기야, 나 어디 뒀지?','I took it off to put on sunscreen and… where is it? Honey, where did I put it?')
   ],

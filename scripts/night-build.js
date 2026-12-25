@@ -21,7 +21,7 @@ async function bundle(name,src,ext,define={}){
 // The week is a set of separate files, fetched when the player gets there. The entry bundle only
 // knows their names, so finishing the short episode never downloads the rest.
 const later={week:'./'+await bundle('night-week','ui/week.js','js')};
-for(const file of readdirSync(folder+'/cases').filter(f=>/^(night[1-7]|archive|morning)\.js$/.test(f)).sort()){
+for(const file of readdirSync(folder+'/cases').filter(f=>/^(night[1-7]|archive|morning|overtime)\.js$/.test(f)).sort()){
   const name=file.slice(0,-3);
   later[name]='./'+await bundle('night-'+name.replace('night',''),'cases/'+file,'js');
 }
